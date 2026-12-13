@@ -214,6 +214,11 @@ function getMedallionColors(status: ConquestStatus) {
   return { bg: '#FFFDF8', border: '#8E8677', stroke: '#1E242B', accent: '#D97706' };
 }
 
+function getMaxScale(mode: MapMode): number {
+  if (mode === 'europe') return 48;
+  return 90; // london & world (resolves Trafalgar<->National Gallery 1.32px & US DC<->MD 1.23px on 390px mobile)
+}
+
 const ScreenFlagGlyph: React.FC<{
   x: number;
   y: number;
@@ -262,8 +267,16 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   const vpSizeRef = useRef(vpSize);
   vpSizeRef.current = vpSize;
 
+  const modeRef = useRef<MapMode>(mode);
+  modeRef.current = mode;
+
   const camRef = useRef({ tx: 0, ty: 0, scale: 1 });
+  const lastSettledScaleRef = useRef(1);
   const [settledCam, setSettledCam] = useState({ tx: 0, ty: 0, scale: 1 });
+  const commitSettledCam = useCallback((cam: { tx: number; ty: number; scale: number }) => {
+    lastSettledScaleRef.current = cam.scale;
+    setSettledCam(cam);
+  }, []);
   const wheelSyncTimerRef = useRef<number | null>(null);
   const tweenRafRef = useRef<number | null>(null);
   const pendingRenderRafRef = useRef<number | null>(null);
@@ -398,7 +411,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
   const clampCamera = useCallback((tx: number, ty: number, scale: number) => {
     const { w, h } = vpSizeRef.current;
-    const clampedScale = Math.max(0.85, Math.min(14, scale));
+    const clampedScale = Math.max(0.85, Math.min(getMaxScale(modeRef.current), scale));
     const fitScale = Math.min(w / LOGICAL_W, h / LOGICAL_H);
     const offsetX = (w - LOGICAL_W * fitScale) / 2;
     const offsetY = (h - LOGICAL_H * fitScale) / 2;
@@ -446,20 +459,6 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     [computeSvgMapping]
   );
 
-  const scheduleCameraRender = useCallback(
-    (tx: number, ty: number, scale: number) => {
-      if (pendingRenderRafRef.current !== null) return;
-      pendingRenderRafRef.current = window.requestAnimationFrame(() => {
-        pendingRenderRafRef.current = null;
-        const c = camRef.current;
-        renderCameraImmediate(c.tx, c.ty, c.scale);
-      });
-      // Also update immediately when called synchronously if needed
-      renderCameraImmediate(tx, ty, scale);
-    },
-    [renderCameraImmediate]
-  );
-
   const cancelAnimation = useCallback(() => {
     if (tweenRafRef.current !== null) {
       window.cancelAnimationFrame(tweenRafRef.current);
@@ -476,7 +475,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         camRef.current = target;
         renderCameraImmediate(target.tx, target.ty, target.scale);
         if (syncSettled) {
-          setSettledCam(target);
+          commitSettledCam(target);
         }
         return;
       }
@@ -501,13 +500,13 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         } else {
           tweenRafRef.current = null;
           camRef.current = target;
-          setSettledCam(target);
+          commitSettledCam(target);
         }
       };
 
       tweenRafRef.current = window.requestAnimationFrame(step);
     },
-    [cancelAnimation, clampCamera, renderCameraImmediate, scheduleCameraRender]
+    [cancelAnimation, clampCamera, renderCameraImmediate, commitSettledCam]
   );
 
   const flyToLngLat = useCallback(
@@ -574,7 +573,19 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   // Fly smoothly when parent triggers flyTarget
   useEffect(() => {
     if (!flyTarget) return;
-    const defaultZoom = mode === 'london' ? 2.9 : mode === 'europe' ? 2.5 : 3.1;
+    const isMobile = vpSizeRef.current.w < 680;
+    const defaultZoom =
+      mode === 'london'
+        ? isMobile
+          ? 6.5
+          : 4.2
+        : mode === 'europe'
+          ? isMobile
+            ? 4.8
+            : 3.5
+          : isMobile
+            ? 5.5
+            : 4.0;
     flyToLngLat(flyTarget.lng, flyTarget.lat, flyTarget.zoom || defaultZoom, true, true);
   }, [flyTarget, flyToLngLat, mode]);
 
@@ -586,7 +597,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       const cx = clientX - rect.left;
       const cy = clientY - rect.top;
       const cur = camRef.current;
-      const nextScale = Math.max(0.85, Math.min(14, cur.scale * factor));
+      const nextScale = Math.max(0.85, Math.min(getMaxScale(modeRef.current), cur.scale * factor));
       const ratio = nextScale / cur.scale;
       applyCamera(
         cx - (cx - cur.tx) * ratio,
@@ -684,13 +695,16 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
         const cur = camRef.current;
         const factor = dist / Math.max(10, g.lastDist);
-        const nextScale = Math.max(0.85, Math.min(14, cur.scale * factor));
+        const nextScale = Math.max(0.85, Math.min(getMaxScale(modeRef.current), cur.scale * factor));
         const ratio = nextScale / cur.scale;
 
         const nextTx = curMidX - (prevMidX - cur.tx) * ratio;
         const nextTy = curMidY - (prevMidY - cur.ty) * ratio;
 
         applyCamera(nextTx, nextTy, nextScale, false, false);
+        if (Math.abs(Math.log2(nextScale / Math.max(0.1, lastSettledScaleRef.current))) >= 0.35) {
+          commitSettledCam({ ...camRef.current });
+        }
         g.lastDist = dist;
         g.lastMidX = midX;
         g.lastMidY = midY;
@@ -707,7 +721,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         gestureRef.current.moved = 999;
       } else if (e.touches.length === 0) {
         gestureRef.current.mode = 'none';
-        setSettledCam({ ...camRef.current });
+        commitSettledCam({ ...camRef.current });
       }
     };
 
@@ -728,7 +742,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     const onMouseUp = () => {
       if (gestureRef.current.mode === 'pan') {
         gestureRef.current.mode = 'none';
-        setSettledCam({ ...camRef.current });
+        commitSettledCam({ ...camRef.current });
       }
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
@@ -753,12 +767,12 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       cancelAnimation();
-      const speed = e.ctrlKey ? 0.01 : 0.0022;
+      const speed = e.ctrlKey ? 0.012 : 0.0026;
       const factor = Math.exp(-e.deltaY * speed);
       zoomAtPoint(e.clientX, e.clientY, factor, false);
       if (wheelSyncTimerRef.current) window.clearTimeout(wheelSyncTimerRef.current);
       wheelSyncTimerRef.current = window.setTimeout(() => {
-        setSettledCam({ ...camRef.current });
+        commitSettledCam({ ...camRef.current });
       }, 140);
     };
 
@@ -934,90 +948,117 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       vpSize.h
     );
 
+    const s = settledCam.scale;
+    const minVisX = -0.65 * vpSize.w;
+    const maxVisX = 1.65 * vpSize.w;
+    const minVisY = -0.65 * vpSize.h;
+    const maxVisY = 1.65 * vpSize.h;
+
     const placedMedallions: Array<{ id: string; sx: number; sy: number }> = [];
     const placedLabelBoxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
 
-    const medallionMinDist = mapGeometry.kind === 'london' ? 30 : 34;
+    const medallionMinDist =
+      s >= 28 ? 16 : s >= 14 ? 20 : s >= 6 ? 24 : mapGeometry.kind === 'london' ? 28 : 32;
 
-    const pass1 = candidates.map((item) => {
+    const visibleCandidates = [];
+    for (const item of candidates) {
       const sx = totalTx + item.lx * totalScale;
       const sy = totalTy + item.ly * totalScale;
-      const hasFlag = item.kaoriFlag || item.meFlag;
       const isActive = item.isSelected || item.isHovered;
-      const isVisited = item.status !== 'none';
+      if (!isActive && (sx < minVisX || sx > maxVisX || sy < minVisY || sy > maxVisY)) {
+        continue;
+      }
+      visibleCandidates.push({
+        ...item,
+        sx,
+        sy,
+        hasFlag: item.kaoriFlag || item.meFlag,
+        isActive,
+        isVisited: item.status !== 'none',
+      });
+    }
 
+    const pass1 = visibleCandidates.map((item) => {
       // Check medallion collision in 1:1 screen pixels
       const collidesMedallion = placedMedallions.some(
-        (m) => Math.hypot(m.sx - sx, m.sy - sy) < medallionMinDist
+        (m) => Math.hypot(m.sx - item.sx, m.sy - item.sy) < medallionMinDist
       );
 
       let showMedallion = false;
-      if (isActive) {
+      if (item.isActive) {
         showMedallion = true;
       } else if (mapGeometry.kind === 'london') {
-        showMedallion = !collidesMedallion && (isVisited || hasFlag || settledCam.scale >= 1.7);
+        showMedallion = !collidesMedallion && (item.isVisited || item.hasFlag || s >= 1.5);
       } else if (mapGeometry.kind === 'europe') {
         showMedallion =
           !collidesMedallion &&
-          (isVisited || hasFlag || settledCam.scale >= 1.4 || PRIORITY_EUROPE.has(item.id));
+          (item.isVisited || item.hasFlag || s >= 1.3 || PRIORITY_EUROPE.has(item.id));
       } else {
         showMedallion =
           !collidesMedallion &&
-          (isVisited || hasFlag || settledCam.scale >= 2.0 || PRIORITY_WORLD.has(item.id));
+          (item.isVisited || item.hasFlag || s >= 1.75 || PRIORITY_WORLD.has(item.id));
       }
 
       if (showMedallion) {
-        placedMedallions.push({ id: item.id, sx, sy });
+        placedMedallions.push({ id: item.id, sx: item.sx, sy: item.sy });
       }
 
       return {
         ...item,
-        sx,
-        sy,
-        hasFlag,
-        isActive,
-        isVisited,
         showMedallion,
       };
     });
 
     return pass1.map((item) => {
-      // Check label collision box against both placed labels and placed medallions in 1:1 screen pixels
+      // Check label collision box (below primary, above fallback) against placed labels & medallions
       const labelW = Math.max(42, item.label.length * 11 + 8);
-      const labelYOffset = item.showMedallion ? 23 : 15;
-      const box = {
+      const belowOffset = item.showMedallion ? 23 : 15;
+      const aboveOffset = item.showMedallion ? -16 : -9;
+      const makeBox = (yOff: number) => ({
         x1: item.sx - labelW / 2,
-        y1: item.sy + labelYOffset - 10,
+        y1: item.sy + yOff - 10,
         x2: item.sx + labelW / 2,
-        y2: item.sy + labelYOffset + 4,
-      };
-      const collidesLabel = placedLabelBoxes.some(
-        (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)
-      );
-      const collidesOtherMedallion = placedMedallions.some(
-        (m) =>
-          m.id !== item.id &&
-          !(box.x2 < m.sx - 13 || box.x1 > m.sx + 13 || box.y2 < m.sy - 13 || box.y1 > m.sy + 13)
-      );
+        y2: item.sy + yOff + 4,
+      });
+      const fitsBox = (box: { x1: number; y1: number; x2: number; y2: number }) =>
+        !placedLabelBoxes.some(
+          (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)
+        ) &&
+        !placedMedallions.some(
+          (m) =>
+            m.id !== item.id &&
+            !(box.x2 < m.sx - 13 || box.x1 > m.sx + 13 || box.y2 < m.sy - 13 || box.y1 > m.sy + 13)
+        );
+
+      const belowBox = makeBox(belowOffset);
+      const aboveBox = makeBox(aboveOffset);
+      let chosenBox = belowBox;
+      let labelYOffset = belowOffset;
+      let hasFreeSlot = fitsBox(belowBox);
+      if (!hasFreeSlot && fitsBox(aboveBox)) {
+        chosenBox = aboveBox;
+        labelYOffset = aboveOffset;
+        hasFreeSlot = true;
+      }
 
       let showLabel = false;
       if (item.isActive) {
         showLabel = true;
-      } else if (!collidesLabel && !collidesOtherMedallion) {
+      } else if (hasFreeSlot) {
         if (mapGeometry.kind === 'london') {
-          showLabel = item.showMedallion || settledCam.scale >= 3.2;
+          showLabel = item.showMedallion || s >= 2.6;
         } else if (mapGeometry.kind === 'europe') {
-          showLabel = item.showMedallion || settledCam.scale >= 2.1;
+          showLabel = item.showMedallion || s >= 1.75;
         } else {
           showLabel =
             item.isVisited ||
             item.hasFlag ||
-            (item.id.startsWith('us-') ? settledCam.scale >= 2.15 : settledCam.scale >= 1.9);
+            (item.id.startsWith('us-') ? s >= 2.0 : s >= 1.7);
         }
       }
 
       if (showLabel) {
-        placedLabelBoxes.push(box);
+        placedLabelBoxes.push(chosenBox);
       }
 
       return {
@@ -1274,7 +1315,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                   {!item.showMedallion && isVisibleDot && (
                     <g>
                       {mapGeometry.kind === 'london' && (
-                        <circle cx="0" cy="0" r="10" fill="transparent" />
+                        <circle cx="0" cy="0" r="11" fill="transparent" />
                       )}
                       <circle
                         cx="0"
@@ -1356,7 +1397,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             aria-label="ズームイン"
             onClick={() => {
               const rect = canvasRef.current?.getBoundingClientRect();
-              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.4, true, true);
+              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.55, true, true);
             }}
           >
             <Plus size={17} />
@@ -1367,7 +1408,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             aria-label="ズームアウト"
             onClick={() => {
               const rect = canvasRef.current?.getBoundingClientRect();
-              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.72, true, true);
+              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.65, true, true);
             }}
           >
             <Minus size={17} />

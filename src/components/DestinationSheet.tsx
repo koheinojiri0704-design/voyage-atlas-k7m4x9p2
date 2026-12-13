@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
+  Camera,
   Check,
   CloudSun,
   Compass,
+  ExternalLink,
   Flag,
   MapPin,
   NotebookPen,
@@ -15,6 +17,16 @@ import {
 import { Actor, AnyDestination, IconKey, PlaceRecord, ProfileSettings } from '../data/types';
 import { BoroughStat, getConquestStatus } from '../lib/stats';
 import { PlaceIllustrationBadge, resolveDestinationIcon } from './PlaceIllustration';
+import placePhotosRaw from '../data/placePhotos.json';
+
+interface PlacePhotoMeta {
+  url: string;
+  caption: string;
+  wiki: string;
+  portrait?: boolean;
+}
+
+const placePhotos = placePhotosRaw as Record<string, PlacePhotoMeta>;
 
 interface DestinationSheetProps {
   destination: AnyDestination | null;
@@ -43,13 +55,25 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
 }) => {
   const [memoDraft, setMemoDraft] = useState(record?.memo || '');
   const [dateDraft, setDateDraft] = useState(record?.date || '');
+  const [photoLoaded, setPhotoLoaded] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   const destId = destination?.item.id || null;
+  const photo = destId ? placePhotos[destId] : undefined;
 
   useEffect(() => {
     setMemoDraft(record?.memo || '');
     setDateDraft(record?.date || '');
   }, [destId, record?.memo, record?.date]);
+
+  useEffect(() => {
+    setPhotoLoaded(false);
+    setPhotoError(false);
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setPhotoLoaded(true);
+    }
+  }, [destId, photo?.url]);
 
   if (!destination) {
     return (
@@ -173,6 +197,50 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
         </div>
 
         <div className="sheet-body">
+          {/* Iconic Landmark Hero Photo */}
+          {photo && !photoError ? (
+            <div className="sheet-photo-card">
+              {!photoLoaded && <div className="sheet-photo-shimmer" aria-hidden="true" />}
+              <img
+                ref={imgRef}
+                key={photo.url}
+                src={photo.url}
+                alt={photo.caption}
+                referrerPolicy="no-referrer"
+                decoding="async"
+                className={`sheet-photo-img ${photoLoaded ? 'loaded' : ''} ${photo.portrait ? 'portrait' : ''}`}
+                onLoad={() => setPhotoLoaded(true)}
+                onError={() => setPhotoError(true)}
+              />
+              <div className="sheet-photo-scrim">
+                <span className="sheet-photo-caption">
+                  <Camera size={12} />
+                  <span>{photo.caption}</span>
+                </span>
+                <a
+                  href={photo.wiki}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sheet-photo-credit"
+                >
+                  Wikipedia <ExternalLink size={11} />
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div className="sheet-photo-fallback">
+              <PlaceIllustrationBadge icon={iconKey} status={status} size={36} />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--ink)' }}>
+                  {photo ? photo.caption : title}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                  {photoError ? 'オフラインのため写真プレビューを待機中' : subtitle}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className={`status-banner ${status}`}>
             <span>{statusText}</span>
           </div>

@@ -1351,3 +1351,111 @@
     gap: 5px;
   }
 }
+
+/* === DESTINATION HERO PHOTO CARD === */
+.sheet-photo-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 210px;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: #ede8dc;
+  border: 1px solid var(--border);
+}
+
+.sheet-photo-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, #ede8dc 25%, #f6f2e9 45%, #ede8dc 65%);
+  background-size: 200% 100%;
+  animation: photoShimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes photoShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.sheet-photo-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  display: block;
+}
+
+.sheet-photo-img.loaded {
+  opacity: 1;
+}
+
+.sheet-photo-img.portrait {
+  object-position: center 22%;
+}
+
+.sheet-photo-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 26px 12px 9px;
+  background: linear-gradient(
+    to top,
+    rgba(16, 21, 27, 0.72),
+    rgba(16, 21, 27, 0.22) 60%,
+    transparent
+  );
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.sheet-photo-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.sheet-photo-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.68rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.sheet-photo-credit:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.sheet-photo-fallback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f8f5ec;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
