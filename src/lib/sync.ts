@@ -64,6 +64,7 @@ const VAULT_META_KEY = 'va_vault_meta_v1';
 const SESSION_PASS_KEY = 'va_session_pass_v1';
 const CIPHER_PREFIX = 'va_cipher_v1_';
 const BC_NAME = 'voyage-atlas-live-v1';
+export const OPEN_ACCESS_KEY = 'voyage-atlas-open-k7m4x9p2';
 
 export function createEmptyState(): VoyageState {
   return {

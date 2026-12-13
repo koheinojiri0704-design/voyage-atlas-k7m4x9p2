@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Calendar,
   Camera,
   Check,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { Actor, AnyDestination, IconKey, PlaceRecord, ProfileSettings } from '../data/types';
+import { getTravelAdvisory } from '../lib/advisories';
 import { getMultiCurrencyCost } from '../lib/currency';
 import { BoroughStat, getConquestStatus } from '../lib/stats';
 import { PlaceIllustrationBadge, resolveDestinationIcon } from './PlaceIllustration';
@@ -92,6 +94,7 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
   const meFlag = Boolean(record?.meFlag);
   const mutualFlag = kaoriFlag && meFlag;
   const costBreakdown = getMultiCurrencyCost(destination);
+  const advisory = getTravelAdvisory(destination.item.id);
 
   let kicker = '';
   let title = '';
@@ -242,6 +245,17 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
           <div className={`status-banner ${status}`}>
             <span>{statusText}</span>
           </div>
+
+          {advisory && (
+            <div className={`advisory-banner level-${advisory.level}`} role="note">
+              <div className="advisory-head">
+                <AlertTriangle size={15} />
+                <span>{advisory.badgeText}：{advisory.title}</span>
+              </div>
+              <p className="advisory-detail">{advisory.detail}</p>
+              <p className="advisory-hint">{advisory.sourceHint}</p>
+            </div>
+          )}
 
           {/* 1-tap Conquest Buttons */}
           <div className="action-grid">

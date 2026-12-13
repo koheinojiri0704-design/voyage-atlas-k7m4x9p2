@@ -1516,4 +1516,87 @@
   color: var(--muted);
 }
 
+/* === TRAVEL SAFETY ADVISORY INDICATORS === */
+.dot-adv {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: #ece3d5;
+  border: 1.5px dashed #c2410c;
+  display: inline-block;
+  flex-shrink: 0;
+}
 
+.advisory-banner {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+  border: 1px solid;
+}
+
+.advisory-banner.level-high {
+  background: #fff5f2;
+  border-color: #f2c6b6;
+  color: #7c2d12;
+}
+
+.advisory-banner.level-caution {
+  background: #fffbeb;
+  border-color: #f4d38c;
+  color: #78350f;
+}
+
+.advisory-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.advisory-banner.level-high .advisory-head {
+  color: #9a3412;
+}
+
+.advisory-banner.level-caution .advisory-head {
+  color: #92400e;
+}
+
+.advisory-detail {
+  margin: 0 0 4px;
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.advisory-hint {
+  margin: 0;
+  font-size: 0.69rem;
+  opacity: 0.85;
+  font-weight: 600;
+}
+
+.explore-adv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+  border: 1px solid;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.explore-adv-pill.high {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.explore-adv-pill.caution {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}

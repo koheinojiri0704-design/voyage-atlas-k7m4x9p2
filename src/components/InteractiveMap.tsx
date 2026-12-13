@@ -31,6 +31,7 @@ import {
   ProfileSettings,
 } from '../data/types';
 import { BoroughStat, getConquestStatus } from '../lib/stats';
+import { AdvisoryLevel, getTravelAdvisory } from '../lib/advisories';
 import { PlaceGlyphSvg, resolveDestinationIcon } from './PlaceIllustration';
 
 const LOGICAL_W = 1000;
@@ -108,8 +109,11 @@ const PRIORITY_EUROPE = new Set([
   'eu-tbilisi',
   'eu-marrakech',
   'eu-tunis',
+  'eu-tripoli',
   'eu-cairo',
   'eu-petra',
+  'eu-damascus',
+  'eu-isfahan',
   'eu-samarkand',
   'eu-almaty',
 ]);
@@ -167,6 +171,7 @@ interface MarkerCandidate {
   icon: IconKey;
   priority: number;
   status: ConquestStatus;
+  advisoryLevel?: AdvisoryLevel;
   kaoriFlag: boolean;
   meFlag: boolean;
   isSelected: boolean;
@@ -177,21 +182,30 @@ interface MarkerCandidate {
 function statusFill(
   status: ConquestStatus,
   hasFlag: boolean,
-  isMutualFlag: boolean
+  isMutualFlag: boolean,
+  advisoryLevel?: AdvisoryLevel
 ): string {
   if (status === 'both') return '#7C3AED';
   if (status === 'kaori') return '#E1495E';
   if (status === 'me') return '#2B7AE8';
   if (isMutualFlag) return '#F9E7B2';
   if (hasFlag) return '#FBF2DA';
+  if (advisoryLevel === 'high') return '#ECE3D5';
+  if (advisoryLevel === 'caution') return '#F3EBDD';
   return '#F7F4EC';
 }
 
-function statusStroke(status: ConquestStatus, hasFlag: boolean): string {
+function statusStroke(
+  status: ConquestStatus,
+  hasFlag: boolean,
+  advisoryLevel?: AdvisoryLevel
+): string {
   if (status === 'both') return '#F5EFFF';
   if (status === 'kaori') return '#FFF5F6';
   if (status === 'me') return '#F2F8FF';
   if (hasFlag) return '#D97706';
+  if (advisoryLevel === 'high') return '#C48B5C';
+  if (advisoryLevel === 'caution') return '#CCA570';
   return '#CFC7B8';
 }
 
@@ -249,6 +263,27 @@ const ScreenFlagGlyph: React.FC<{
         strokeLinejoin="round"
       />
       {mutual && <circle cx="3.8" cy="-9.2" r="1.2" fill="#FFFBEB" />}
+    </g>
+  );
+};
+
+const ScreenAdvisoryGlyph: React.FC<{
+  x: number;
+  y: number;
+  level: AdvisoryLevel;
+}> = ({ x, y, level }) => {
+  const fill = level === 'high' ? '#C2410C' : '#D97706';
+  return (
+    <g transform={`translate(${x}, ${y})`} pointerEvents="none" aria-hidden="true">
+      <path
+        d="M 0 -5.6 L 5.2 3.8 L -5.2 3.8 Z"
+        fill={fill}
+        stroke="#FFFFFF"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <line x1="0" y1="-2.3" x2="0" y2="0.6" stroke="#FFFFFF" strokeWidth="1.25" strokeLinecap="round" />
+      <circle cx="0" cy="2.15" r="0.68" fill="#FFFFFF" />
     </g>
   );
 };
@@ -862,6 +897,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       for (const city of mapGeometry.cities) {
         const rec = records[city.id];
         const status = getConquestStatus(rec);
+        const advisoryLevel = getTravelAdvisory(city.id)?.level;
         const kaoriFlag = Boolean(rec?.kaoriFlag);
         const meFlag = Boolean(rec?.meFlag);
         const isSelected = selectedId === city.id;
@@ -881,6 +917,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           icon: resolveDestinationIcon({ icon: city.icon, continent: 'ヨーロッパ' }),
           priority,
           status,
+          advisoryLevel,
           kaoriFlag,
           meFlag,
           isSelected,
@@ -894,6 +931,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         if (!meta) continue;
         const rec = records[c.id];
         const status = getConquestStatus(rec);
+        const advisoryLevel = getTravelAdvisory(c.id)?.level;
         const kaoriFlag = Boolean(rec?.kaoriFlag);
         const meFlag = Boolean(rec?.meFlag);
         const isSelected = selectedId === c.id;
@@ -914,6 +952,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           icon: resolveDestinationIcon({ icon: meta.icon, continent: meta.continent }),
           priority,
           status,
+          advisoryLevel,
           kaoriFlag,
           meFlag,
           isSelected,
@@ -927,6 +966,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         if (!meta) continue;
         const rec = records[co.id];
         const status = getConquestStatus(rec);
+        const advisoryLevel = getTravelAdvisory(co.id)?.level;
         const kaoriFlag = Boolean(rec?.kaoriFlag);
         const meFlag = Boolean(rec?.meFlag);
         const isSelected = selectedId === co.id;
@@ -939,6 +979,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           icon: resolveDestinationIcon({ icon: meta.icon, continent: meta.continent }),
           priority: 22 + (status !== 'none' ? 65 : 0) + (kaoriFlag || meFlag ? 45 : 0) + (isSelected ? 200 : 0),
           status,
+          advisoryLevel,
           kaoriFlag,
           meFlag,
           isSelected,
@@ -1155,7 +1196,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               </g>
             )}
 
-            {/* EUROPE TERRAIN (106 Real NUTS-3 City-Regions) */}
+            {/* EUROPE & NEIGHBORS TERRAIN (134 Regions) */}
             {mapGeometry.kind === 'europe' && (
               <g>
                 <path
@@ -1169,6 +1210,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                 {mapGeometry.regions.map((reg) => {
                   const rec = records[reg.id];
                   const status = getConquestStatus(rec);
+                  const advisory = getTravelAdvisory(reg.id);
                   const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
                   const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
                   const isSelected = selectedId === reg.id;
@@ -1179,13 +1221,20 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                       d={reg.d}
                       data-place-id={reg.id}
                       className={`geo-land ${isSelected ? 'selected' : ''}`}
-                      fill={statusFill(status, hasFlag, mutualFlag)}
+                      fill={statusFill(status, hasFlag, mutualFlag, advisory?.level)}
                       stroke={
                         isSelected
                           ? '#1E242B'
                           : isHovered
                             ? '#1E242B'
-                            : statusStroke(status, hasFlag)
+                            : statusStroke(status, hasFlag, advisory?.level)
+                      }
+                      strokeDasharray={
+                        status === 'none' && !hasFlag && advisory
+                          ? advisory.level === 'high'
+                            ? '3.5 2'
+                            : '4.5 2.5'
+                          : undefined
                       }
                       strokeWidth={isSelected ? 1.8 : isHovered ? 1.4 : 0.85}
                       vectorEffect="non-scaling-stroke"
@@ -1223,6 +1272,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                 {mapGeometry.countries.map((c) => {
                   const rec = records[c.id];
                   const status = getConquestStatus(rec);
+                  const advisory = getTravelAdvisory(c.id);
                   const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
                   const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
                   const isSelected = selectedId === c.id;
@@ -1233,13 +1283,20 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                       d={c.d}
                       data-place-id={c.id}
                       className={`geo-land ${isSelected ? 'selected' : ''}`}
-                      fill={statusFill(status, hasFlag, mutualFlag)}
+                      fill={statusFill(status, hasFlag, mutualFlag, advisory?.level)}
                       stroke={
                         isSelected
                           ? '#1E242B'
                           : isHovered
                             ? '#1E242B'
-                            : statusStroke(status, hasFlag)
+                            : statusStroke(status, hasFlag, advisory?.level)
+                      }
+                      strokeDasharray={
+                        status === 'none' && !hasFlag && advisory
+                          ? advisory.level === 'high'
+                            ? '3.5 2'
+                            : '4.5 2.5'
+                          : undefined
                       }
                       strokeWidth={isSelected ? 1.8 : isHovered ? 1.3 : 0.65}
                       vectorEffect="non-scaling-stroke"
@@ -1362,6 +1419,15 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                     />
                   )}
 
+                  {/* Travel Safety Advisory Marker */}
+                  {item.advisoryLevel && (item.showMedallion || isVisibleDot) && (
+                    <ScreenAdvisoryGlyph
+                      x={item.showMedallion ? -9.5 : 5.5}
+                      y={item.showMedallion ? -8.5 : -5.5}
+                      level={item.advisoryLevel}
+                    />
+                  )}
+
                   {/* Razor-sharp 1:1 Retina Japanese Label */}
                   {item.showLabel && (
                     <text
@@ -1395,6 +1461,11 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             <span className="dot-b" /> 2人制覇
           </span>
           <span className="legend-item">🚩 行きたい</span>
+          {mode !== 'london' && (
+            <span className="legend-item">
+              <span className="dot-adv" /> 渡航注意・非推奨
+            </span>
+          )}
         </div>
       </div>
 

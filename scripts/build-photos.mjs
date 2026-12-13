@@ -198,6 +198,13 @@ const PHOTO_SPECS = {
   'eu-bishkek': { title: 'Issyk-Kul', captionJa: '天山山脈とイシククル湖' },
   'eu-ashgabat': { title: 'Darvaza gas crater', captionJa: '地獄の門（ダルヴァザ）' },
   'eu-dushanbe': { title: 'Pamir Mountains', captionJa: 'パミール高原（タジキスタン）' },
+  'eu-tripoli': { title: 'Leptis Magna', captionJa: 'レプティス・マグナ古代ローマ遺跡（リビア）' },
+  'eu-damascus': { title: 'Palmyra', captionJa: 'パルミラ遺跡（シリア）', fallbackTitles: ['Krak des Chevaliers'] },
+  'eu-beirut': { title: 'Baalbek', captionJa: 'バールベック神殿遺跡（レバノン）', fallbackTitles: ['Jeita Grotto'] },
+  'eu-jerusalem': { title: 'Old City (Jerusalem)', captionJa: 'エルサレム旧市街＆テルアビブ（イスラエル）' },
+  'eu-bethlehem': { title: 'Dome of the Rock', captionJa: 'ベツレヘム＆歴史地区（パレスチナ）', fallbackTitles: ['Church of the Nativity'] },
+  'eu-baghdad': { title: 'Great Ziggurat of Ur', captionJa: 'ウルのジッグラト＆バビロン（イラク）', fallbackTitles: ['Babylon'] },
+  'eu-isfahan': { title: 'Naqsh-e Jahan Square', captionJa: 'イスファハーン・イマーム広場（イラン）' },
 
   // === US STATES (51) ===
   'us-NY': { title: 'Statue of Liberty', captionJa: '自由の女神＆ニューヨーク' },

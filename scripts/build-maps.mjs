@@ -380,12 +380,19 @@ const EUROPE_NEIGHBOR_COUNTRIES = [
   { id: 'eu-tbilisi', matchId: '268' },
   { id: 'eu-yerevan', matchId: '051' },
   { id: 'eu-baku', matchId: '031' },
-  // North Africa & Near East (5)
+  // North Africa & Near East (12)
   { id: 'eu-marrakech', matchId: '504' },
   { id: 'eu-algiers', matchId: '012' },
   { id: 'eu-tunis', matchId: '788' },
+  { id: 'eu-tripoli', matchId: '434' },
   { id: 'eu-cairo', matchId: '818' },
   { id: 'eu-petra', matchId: '400' },
+  { id: 'eu-damascus', matchId: '760' },
+  { id: 'eu-beirut', matchId: '422' },
+  { id: 'eu-jerusalem', matchId: '376' },
+  { id: 'eu-bethlehem', matchId: '275' },
+  { id: 'eu-baghdad', matchId: '368' },
+  { id: 'eu-isfahan', matchId: '364' },
   // Central Asia (5)
   { id: 'eu-samarkand', matchId: '860' },
   { id: 'eu-almaty', matchId: '398' },

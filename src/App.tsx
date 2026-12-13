@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Globe, Landmark, Lock, Map, Search, Share2 } from 'lucide-react';
+import { Globe, Landmark, Map, Search, Share2 } from 'lucide-react';
 import {
   Actor,
   AnyDestination,
@@ -15,28 +15,27 @@ import { LONDON_LANDMARKS } from './data/londonLandmarks';
 import { EUROPE_CITIES } from './data/europeCities';
 import { WORLD_COUNTRY_BY_ID } from './data/worldCountries';
 import worldGeoRaw from './data/geo/world.geo.json';
-import { decryptPayload, deriveRoomId, encryptPayload } from './lib/crypto';
+import { decryptPayload, deriveRoomId } from './lib/crypto';
+import { getTravelAdvisory } from './lib/advisories';
 import {
   computeLondonBoroughStats,
   computeModeStats,
   getCoupleTitle,
 } from './lib/stats';
 import {
-  clearSessionPasscode,
   createEmptyState,
   createSampleState,
   diffRemoteEvents,
   ensureRoomSalt,
   getPlaceLabel,
-  InvitePayload,
   loadLocalEnvelope,
   loadSavedPasscode,
   loadVaultMeta,
   mergeStates,
   normalizeProfile,
+  OPEN_ACCESS_KEY,
   parseInviteFromLocation,
   RealtimeSyncClient,
-  saveLocalEnvelope,
   saveSessionPasscode,
   saveVaultMeta,
   SyncStatus,
@@ -46,7 +45,6 @@ import { FlyTarget, InteractiveMap } from './components/InteractiveMap';
 import { DestinationSheet } from './components/DestinationSheet';
 import { ExploreDrawer } from './components/ExploreDrawer';
 import { SyncModal } from './components/SyncModal';
-import { LockGate } from './components/LockGate';
 import { ToastBanner } from './components/ToastBanner';
 
 const worldCentroidLookup: Record<string, [number, number]> = Object.fromEntries(
@@ -83,7 +81,6 @@ function getCoordinatesForId(mode: MapMode, id: string): [number, number] | null
 }
 
 export const App: React.FC = () => {
-  const [invitePayload, setInvitePayload] = useState<InvitePayload | null>(null);
   const [vaultMeta, setVaultMeta] = useState<VaultMeta | null>(() => loadVaultMeta());
   const [unlockedPasscode, setUnlockedPasscode] = useState<string | null>(null);
   const [booting, setBooting] = useState(true);
@@ -114,44 +111,93 @@ export const App: React.FC = () => {
     }, 4500);
   }, []);
 
-  // Boot: check URL invite fragment & saved session passcode
+  // Seamless password-free boot: accept invite link or auto-open saved / fresh room directly
   useEffect(() => {
     const init = async () => {
       const parsedInvite = parseInviteFromLocation();
       const existingMeta = loadVaultMeta();
 
       if (parsedInvite) {
-        setInvitePayload(parsedInvite);
+        const salt = parsedInvite.s;
+        const pass = parsedInvite.p || OPEN_ACCESS_KEY;
+        const firebaseConfig = parsedInvite.fb ?? existingMeta?.firebaseConfig ?? null;
+        const actor: Actor = existingMeta?.actor || 'kaori';
+
+        let initialState = createEmptyState();
+        try {
+          const roomId = await deriveRoomId(pass, salt);
+          const env = loadLocalEnvelope(roomId);
+          if (env) {
+            const dec = await decryptPayload<VoyageState>(env, pass, salt);
+            initialState = { ...dec, profile: normalizeProfile(dec.profile) };
+          }
+        } catch {
+          // Ignore decrypt errors on mismatched cached envelope
+        }
+
+        const nextMeta: VaultMeta = {
+          roomSalt: salt,
+          actor,
+          requireLockEachOpen: false,
+          firebaseConfig,
+        };
+        saveVaultMeta(nextMeta);
+        saveSessionPasscode(pass, false);
+        setVaultMeta(nextMeta);
+        setState(initialState);
+        setUnlockedPasscode(pass);
         setBooting(false);
+        pushToast({
+          id: `invite-${Date.now()}`,
+          title: '✨ 招待リンクから2人の旅マップに参加しました！',
+          tone: 'info',
+        });
         return;
       }
 
-      if (existingMeta) {
-        const savedPass = loadSavedPasscode(existingMeta.requireLockEachOpen);
-        if (savedPass) {
-          try {
-            const roomId = await deriveRoomId(savedPass, existingMeta.roomSalt);
-            const env = loadLocalEnvelope(roomId);
-            if (env) {
-              const dec = await decryptPayload<VoyageState>(
-                env,
-                savedPass,
-                existingMeta.roomSalt
-              );
-              setState({ ...dec, profile: normalizeProfile(dec.profile) });
-            }
-            setUnlockedPasscode(savedPass);
-          } catch {
-            clearSessionPasscode();
+      const salt = existingMeta?.roomSalt || ensureRoomSalt();
+      const candidatePass = loadSavedPasscode(false) || loadSavedPasscode(true) || OPEN_ACCESS_KEY;
+      let activePass = candidatePass;
+      let loadedState = createEmptyState();
+
+      try {
+        const roomId = await deriveRoomId(activePass, salt);
+        const env = loadLocalEnvelope(roomId);
+        if (env) {
+          const dec = await decryptPayload<VoyageState>(env, activePass, salt);
+          loadedState = { ...dec, profile: normalizeProfile(dec.profile) };
+        }
+      } catch {
+        activePass = OPEN_ACCESS_KEY;
+        try {
+          const fallbackRoomId = await deriveRoomId(activePass, salt);
+          const env = loadLocalEnvelope(fallbackRoomId);
+          if (env) {
+            const dec = await decryptPayload<VoyageState>(env, activePass, salt);
+            loadedState = { ...dec, profile: normalizeProfile(dec.profile) };
           }
+        } catch {
+          loadedState = createEmptyState();
         }
       }
+
+      const nextMeta: VaultMeta = {
+        roomSalt: salt,
+        actor: existingMeta?.actor || 'me',
+        requireLockEachOpen: false,
+        firebaseConfig: existingMeta?.firebaseConfig ?? null,
+      };
+      saveVaultMeta(nextMeta);
+      saveSessionPasscode(activePass, false);
+      setVaultMeta(nextMeta);
+      setState(loadedState);
+      setUnlockedPasscode(activePass);
       setBooting(false);
     };
     init();
-  }, []);
+  }, [pushToast]);
 
-  // Start / restart RealtimeSyncClient when unlocked
+  // Start / restart RealtimeSyncClient when booted
   useEffect(() => {
     if (!unlockedPasscode || !vaultMeta) return;
 
@@ -209,45 +255,6 @@ export const App: React.FC = () => {
     vaultMeta?.firebaseConfig,
     pushToast,
   ]);
-
-  const handleUnlock = async (params: {
-    passcode: string;
-    actor: Actor;
-    requireLockEachOpen: boolean;
-    useSamplePreview?: boolean;
-  }) => {
-    const salt = invitePayload?.s || vaultMeta?.roomSalt || ensureRoomSalt();
-    const firebaseConfig = invitePayload?.fb ?? vaultMeta?.firebaseConfig ?? null;
-    const roomId = await deriveRoomId(params.passcode, salt);
-
-    let initialState = createEmptyState();
-    if (params.useSamplePreview) {
-      initialState = createSampleState();
-    } else {
-      const existingEnv = loadLocalEnvelope(roomId);
-      if (existingEnv) {
-        const dec = await decryptPayload<VoyageState>(existingEnv, params.passcode, salt);
-        initialState = { ...dec, profile: normalizeProfile(dec.profile) };
-      }
-    }
-
-    const nextMeta: VaultMeta = {
-      roomSalt: salt,
-      actor: params.actor,
-      requireLockEachOpen: params.requireLockEachOpen,
-      firebaseConfig,
-    };
-
-    const env = await encryptPayload(initialState, params.passcode, salt);
-    saveLocalEnvelope(roomId, env);
-    saveVaultMeta(nextMeta);
-    saveSessionPasscode(params.passcode, params.requireLockEachOpen);
-
-    setInvitePayload(null);
-    setVaultMeta(nextMeta);
-    setState(initialState);
-    setUnlockedPasscode(params.passcode);
-  };
 
   const commitState = useCallback((updater: (prev: VoyageState) => VoyageState, immediate = true) => {
     setState((prev) => {
@@ -370,12 +377,15 @@ export const App: React.FC = () => {
           ? EUROPE_CITIES.map((c) => c.id)
           : Object.keys(WORLD_COUNTRY_BY_ID);
 
+    const safePool = poolIds.filter((id) => getTravelAdvisory(id)?.level !== 'high');
+    const activePool = safePool.length > 0 ? safePool : poolIds;
+
     // Prefer mutually-flagged unvisited first, then any unvisited, then any
-    const mutualUnvisited = poolIds.filter((id) => {
+    const mutualUnvisited = activePool.filter((id) => {
       const r = state.records[id];
       return r?.kaoriFlag && r?.meFlag && !(r.kaori && r.me);
     });
-    const unvisited = poolIds.filter((id) => {
+    const unvisited = activePool.filter((id) => {
       const r = state.records[id];
       return !r?.kaori || !r?.me;
     });
@@ -385,7 +395,7 @@ export const App: React.FC = () => {
         ? mutualUnvisited
         : unvisited.length > 0
           ? unvisited
-          : poolIds;
+          : activePool;
 
     const picked = candidates[Math.floor(Math.random() * candidates.length)];
     selectAndFly(picked);
@@ -429,18 +439,8 @@ export const App: React.FC = () => {
     londonStats.eitherCount + europeStats.eitherCount + worldStats.eitherCount
   );
 
-  if (booting) {
+  if (booting || !unlockedPasscode || !vaultMeta) {
     return <div className="atlas-shell" />;
-  }
-
-  if (!unlockedPasscode || !vaultMeta) {
-    return (
-      <LockGate
-        existingMeta={vaultMeta}
-        invitePayload={invitePayload}
-        onUnlock={handleUnlock}
-      />
-    );
   }
 
   const switchMode = (next: MapMode) => {
@@ -511,19 +511,6 @@ export const App: React.FC = () => {
               <span className="hide-mobile">
                 {partnerOnline ? '共有中' : syncStatus === 'live' ? '同期ON' : '共有'}
               </span>
-            </button>
-
-            <button
-              type="button"
-              className="icon-pill-btn square"
-              aria-label="ロック画面へ戻る"
-              title="プライベートロック"
-              onClick={() => {
-                clearSessionPasscode();
-                setUnlockedPasscode(null);
-              }}
-            >
-              <Lock size={15} />
             </button>
           </div>
         </header>
@@ -617,7 +604,7 @@ export const App: React.FC = () => {
         onPickPlace={(id) => selectAndFly(id)}
       />
 
-      {/* Real-time Sync, Invite & Privacy Modal */}
+      {/* Real-time Sync & Invite Modal */}
       <SyncModal
         open={syncModalOpen}
         syncStatus={syncStatus}
@@ -628,7 +615,6 @@ export const App: React.FC = () => {
         roomSalt={vaultMeta.roomSalt}
         passcode={unlockedPasscode}
         firebaseConfig={vaultMeta.firebaseConfig || null}
-        requireLockEachOpen={vaultMeta.requireLockEachOpen}
         state={state}
         onClose={() => setSyncModalOpen(false)}
         onSaveFirebaseConfig={(cfg: FirebaseConfigData | null) => {
@@ -648,17 +634,6 @@ export const App: React.FC = () => {
           const updated: VaultMeta = { ...vaultMeta, actor: nextActor };
           saveVaultMeta(updated);
           setVaultMeta(updated);
-        }}
-        onToggleRequireLock={(val: boolean) => {
-          const updated: VaultMeta = { ...vaultMeta, requireLockEachOpen: val };
-          saveVaultMeta(updated);
-          setVaultMeta(updated);
-          saveSessionPasscode(unlockedPasscode, val);
-        }}
-        onLockNow={() => {
-          clearSessionPasscode();
-          setSyncModalOpen(false);
-          setUnlockedPasscode(null);
         }}
         onLoadSampleData={() => {
           const sample = createSampleState();

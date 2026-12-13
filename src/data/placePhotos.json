@@ -1675,6 +1675,41 @@
     "caption": "パミール高原（タジキスタン）",
     "wiki": "https://en.wikipedia.org/wiki/Pamir_Mountains"
   },
+  "eu-tripoli": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Leptis_Magna_%2829%29_%288288918733%29.jpg/960px-Leptis_Magna_%2829%29_%288288918733%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "レプティス・マグナ古代ローマ遺跡（リビア）",
+    "wiki": "https://en.wikipedia.org/wiki/Leptis_Magna"
+  },
+  "eu-damascus": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Palmyra_03.jpg/960px-Palmyra_03.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "パルミラ遺跡（シリア）",
+    "wiki": "https://en.wikipedia.org/wiki/Palmyra"
+  },
+  "eu-beirut": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Temple_of_Bacchus%2C_Baalbek%2C_Lebanon_%2849890013476%29.jpg/960px-Temple_of_Bacchus%2C_Baalbek%2C_Lebanon_%2849890013476%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "バールベック神殿遺跡（レバノン）",
+    "wiki": "https://en.wikipedia.org/wiki/Baalbek"
+  },
+  "eu-jerusalem": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/2014-06_East_Jerusalem_090_%2814936890061%29.jpg/960px-2014-06_East_Jerusalem_090_%2814936890061%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "エルサレム旧市街＆テルアビブ（イスラエル）",
+    "wiki": "https://en.wikipedia.org/wiki/Old_City_of_Jerusalem"
+  },
+  "eu-bethlehem": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Jerusalem_DomeoftheRock_J65_%28cropped%29.JPG/960px-Jerusalem_DomeoftheRock_J65_%28cropped%29.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ベツレヘム＆歴史地区（パレスチナ）",
+    "wiki": "https://en.wikipedia.org/wiki/Dome_of_the_Rock"
+  },
+  "eu-baghdad": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Ziggarat_of_Ur_001.jpg/960px-Ziggarat_of_Ur_001.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ウルのジッグラト＆バビロン（イラク）",
+    "wiki": "https://en.wikipedia.org/wiki/Ziggurat_of_Ur"
+  },
+  "eu-isfahan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Naqsh-i_Jahan_Square%2C_Jan._2018.jpg/960px-Naqsh-i_Jahan_Square%2C_Jan._2018.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "イスファハーン・イマーム広場（イラン）",
+    "wiki": "https://en.wikipedia.org/wiki/Naqsh-e_Jahan_Square"
+  },
   "us-NY": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/960px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "自由の女神＆ニューヨーク",

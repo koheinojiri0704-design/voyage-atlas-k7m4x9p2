@@ -4,6 +4,7 @@ import { LONDON_LANDMARKS } from '../data/londonLandmarks';
 import { EUROPE_CITIES } from '../data/europeCities';
 import { WORLD_COUNTRIES } from '../data/worldCountries';
 import { MapMode, PlaceRecord, ProfileSettings, StatusFilter } from '../data/types';
+import { getTravelAdvisory } from '../lib/advisories';
 import { getConquestStatus } from '../lib/stats';
 
 interface ExploreDrawerProps {
@@ -41,25 +42,41 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
 
     const rawList =
       mode === 'london'
-        ? LONDON_LANDMARKS.map((l) => ({
-            id: l.id,
-            title: l.nameJa,
-            sub: `${l.borough} ・ ${l.costTier} ・ 難易度${'★'.repeat(l.difficulty)}`,
-            searchStr: normalizeSearchText(`${l.nameJa} ${l.nameEn} ${l.borough} ${l.nearestTube}`),
-          }))
+        ? LONDON_LANDMARKS.map((l) => {
+            const advisory = getTravelAdvisory(l.id);
+            return {
+              id: l.id,
+              title: l.nameJa,
+              sub: `${l.borough} ・ ${l.costTier} ・ 難易度${'★'.repeat(l.difficulty)}`,
+              advisory,
+              searchStr: normalizeSearchText(`${l.nameJa} ${l.nameEn} ${l.borough} ${l.nearestTube}`),
+            };
+          })
         : mode === 'europe'
-          ? EUROPE_CITIES.map((c) => ({
-              id: c.id,
-              title: `${c.flag} ${c.cityJa}`,
-              sub: `${c.countryJa}（${c.regionJa}） ・ ${c.costTier}`,
-              searchStr: normalizeSearchText(`${c.cityJa} ${c.cityEn} ${c.countryJa} ${c.regionJa} ${c.subCities.join(' ')}`),
-            }))
-          : WORLD_COUNTRIES.map((w) => ({
-              id: w.id,
-              title: `${w.flag} ${w.nameJa}`,
-              sub: `${w.continent} ・ ${w.costTier} ・ 難易度${'★'.repeat(w.difficulty)}`,
-              searchStr: normalizeSearchText(`${w.nameJa} ${w.nameEn} ${w.continent}`),
-            }));
+          ? EUROPE_CITIES.map((c) => {
+              const advisory = getTravelAdvisory(c.id);
+              return {
+                id: c.id,
+                title: `${c.flag} ${c.cityJa}`,
+                sub: `${c.countryJa}（${c.regionJa}） ・ ${c.costTier}`,
+                advisory,
+                searchStr: normalizeSearchText(
+                  `${c.cityJa} ${c.cityEn} ${c.countryJa} ${c.regionJa} ${c.subCities.join(' ')} ${advisory ? `${advisory.badgeText} 危険 渡航注意 渡航非推奨` : ''}`
+                ),
+              };
+            })
+          : WORLD_COUNTRIES.map((w) => {
+              const advisory = getTravelAdvisory(w.id);
+              return {
+                id: w.id,
+                title: `${w.flag} ${w.nameJa}`,
+                sub: `${w.continent} ・ ${w.costTier} ・ 難易度${'★'.repeat(w.difficulty)}`,
+                advisory,
+                searchStr: normalizeSearchText(
+                  `${w.nameJa} ${w.nameEn} ${w.continent} ${advisory ? `${advisory.badgeText} 危険 渡航注意 渡航非推奨` : ''}`
+                ),
+              };
+            });
 
     return rawList.filter((item) => {
       if (q && !item.searchStr.includes(q)) return false;
@@ -181,7 +198,14 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
                 >
                   <div className="explore-main">
                     <div className="explore-name">{item.title}</div>
-                    <div className="explore-meta">{item.sub}</div>
+                    <div className="explore-meta">
+                      {item.advisory && (
+                        <span className={`explore-adv-pill ${item.advisory.level}`}>
+                          ⚠️ {item.advisory.badgeText}
+                        </span>
+                      )}
+                      <span>{item.sub}</span>
+                    </div>
                   </div>
                   <span className={`status-badge ${st}`}>{badgeLabel}</span>
                 </button>

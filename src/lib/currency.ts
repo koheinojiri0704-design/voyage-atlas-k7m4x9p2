@@ -221,8 +221,15 @@ function getEuropeLocalCurrencyCode(countryJa: string): string {
   if (countryJa.includes('モロッコ')) return 'MAD';
   if (countryJa.includes('アルジェリア')) return 'DZD';
   if (countryJa.includes('チュニジア')) return 'TND';
+  if (countryJa.includes('リビア')) return 'LYD';
   if (countryJa.includes('エジプト')) return 'EGP';
   if (countryJa.includes('ヨルダン')) return 'JOD';
+  if (countryJa.includes('シリア')) return 'SYP';
+  if (countryJa.includes('レバノン')) return 'USD';
+  if (countryJa.includes('イスラエル')) return 'ILS';
+  if (countryJa.includes('パレスチナ')) return 'ILS';
+  if (countryJa.includes('イラク')) return 'IQD';
+  if (countryJa.includes('イラン')) return 'IRR';
   if (countryJa.includes('ウズベキスタン')) return 'UZS';
   if (countryJa.includes('カザフスタン')) return 'KZT';
   if (countryJa.includes('キルギス')) return 'KGS';

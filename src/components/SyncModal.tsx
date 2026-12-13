@@ -4,7 +4,6 @@ import {
   Cloud,
   Copy,
   Download,
-  Lock,
   Share2,
   Shield,
   Smartphone,
@@ -32,14 +31,11 @@ interface SyncModalProps {
   roomSalt: string;
   passcode: string;
   firebaseConfig: FirebaseConfigData | null;
-  requireLockEachOpen: boolean;
   state: VoyageState;
   onClose: () => void;
   onSaveFirebaseConfig: (cfg: FirebaseConfigData | null) => void;
   onUpdateProfile: (profile: ProfileSettings) => void;
   onChangeActor: (actor: Actor) => void;
-  onToggleRequireLock: (val: boolean) => void;
-  onLockNow: () => void;
   onLoadSampleData: () => void;
   onResetAllData: () => void;
   onImportState: (imported: VoyageState) => void;
@@ -55,14 +51,11 @@ export const SyncModal: React.FC<SyncModalProps> = ({
   roomSalt,
   passcode,
   firebaseConfig,
-  requireLockEachOpen,
   state,
   onClose,
   onSaveFirebaseConfig,
   onUpdateProfile,
   onChangeActor,
-  onToggleRequireLock,
-  onLockNow,
   onLoadSampleData,
   onResetAllData,
   onImportState,
@@ -71,7 +64,6 @@ export const SyncModal: React.FC<SyncModalProps> = ({
     firebaseConfig ? JSON.stringify(firebaseConfig, null, 2) : ''
   );
   const [fbError, setFbError] = useState<string | null>(null);
-  const [includePassInLink, setIncludePassInLink] = useState(false);
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
   const [kaoriNameDraft, setKaoriNameDraft] = useState(profile.kaoriName);
   const [meNameDraft, setMeNameDraft] = useState(profile.meName);
@@ -91,7 +83,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
     roomSalt,
     firebaseConfig,
     passcode,
-    includePasscode: includePassInLink,
+    includePasscode: true,
   });
 
   const copyText = async (text: string, label: string) => {
@@ -109,9 +101,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
       try {
         await navigator.share({
           title: 'Voyage Atlas — 2人の旅マップ招待',
-          text: includePassInLink
-            ? '2人の旅攻略マップへ参加してね！'
-            : '2人の旅攻略マップへの招待リンクだよ（あいことばでロック解除してね）',
+          text: '2人の旅攻略マップへワンタップで参加してね！',
           url: inviteUrl,
         });
         return;
@@ -169,7 +159,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 className="modal-title">共有・リアルタイム同期・プライバシー</h2>
+          <h2 className="modal-title">共有・リアルタイム同期・設定</h2>
           <button type="button" className="close-circle-btn" aria-label="閉じる" onClick={onClose}>
             <X size={18} />
           </button>
@@ -186,7 +176,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                   ? 'Firebase に接続しています...'
                   : syncStatus === 'error'
                     ? 'クラウド接続エラー'
-                    : 'ローカル暗号化＋同一ブラウザリアルタイムモード'}
+                    : '端末内保存＋同一ブラウザリアルタイムモード'}
             </h3>
             <p className="wizard-step" style={{ color: 'var(--muted)' }}>
               {syncStatus === 'live'
@@ -202,21 +192,11 @@ export const SyncModal: React.FC<SyncModalProps> = ({
           <div className="sync-section">
             <h3>
               <Share2 size={16} />
-              {profile.kaoriName} へ専用招待リンクを送る
+              {partnerName} へ専用招待リンクを送る
             </h3>
             <p className="wizard-step">
-              招待設定は URL の <code>#</code> 以降（サーバーへ送信されない領域）に埋め込まれるため安全です。
+              パスワード入力は不要です。このリンクをLINE等で送るだけで、相手もワンタップで同じ地図を開けます（設定情報はURLの <code>#</code> 以降に埋め込まれ、サーバーには送信されません）。
             </p>
-            <label className="checkbox-row" style={{ marginBottom: 10 }}>
-              <input
-                type="checkbox"
-                checked={includePassInLink}
-                onChange={(e) => setIncludePassInLink(e.target.checked)}
-              />
-              <span>
-                ワンタップ参加にする（あいことばもリンクに含める ※安全なLINE等で送る時向け）
-              </span>
-            </label>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" className="primary-btn" onClick={handleShareInvite}>
                 {copiedWhich === 'invite' ? <Check size={16} /> : <Copy size={16} />}
@@ -298,7 +278,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
           <div className="sync-section">
             <h3>
               <Shield size={16} />
-              プライバシー・名前・この端末の設定
+              名前・この端末の設定
             </h3>
 
             <span className="field-label">この端末で操作中の担当者</span>
@@ -346,7 +326,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             <button
               type="button"
               className="secondary-btn"
-              style={{ marginBottom: 12 }}
+              style={{ marginBottom: 4 }}
               onClick={() =>
                 onUpdateProfile({
                   meName: meNameDraft.trim() || '航平',
@@ -356,20 +336,6 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             >
               <UserCheck size={15} />
               表示名を保存（同期されます）
-            </button>
-
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={requireLockEachOpen}
-                onChange={(e) => onToggleRequireLock(e.target.checked)}
-              />
-              <span>アプリを閉じるたびにあいことば入力を求める</span>
-            </label>
-
-            <button type="button" className="secondary-btn" onClick={onLockNow}>
-              <Lock size={15} />
-              今すぐ地図をロックする
             </button>
           </div>
 
