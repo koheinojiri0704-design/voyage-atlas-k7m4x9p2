@@ -1,5 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { geoAzimuthalEqualArea, geoGraticule10, geoMercator, geoNaturalEarth1, geoPath } from 'd3-geo';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  geoAzimuthalEqualArea,
+  geoGraticule10,
+  geoMercator,
+  geoNaturalEarth1,
+  geoPath,
+} from 'd3-geo';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { Dices, Maximize2, Minus, Plus } from 'lucide-react';
 import worldGeoRaw from '../data/geo/world.geo.json';
@@ -9,8 +22,16 @@ import { LONDON_PARKS, RIVER_THAMES_COORDS } from '../data/londonGeography';
 import { LONDON_LANDMARKS } from '../data/londonLandmarks';
 import { EUROPE_CITIES } from '../data/europeCities';
 import { WORLD_COUNTRY_BY_ID } from '../data/worldCountries';
-import { LondonCategory, MapMode, PlaceRecord, ProfileSettings } from '../data/types';
+import {
+  ConquestStatus,
+  IconKey,
+  LondonCategory,
+  MapMode,
+  PlaceRecord,
+  ProfileSettings,
+} from '../data/types';
 import { BoroughStat, getConquestStatus } from '../lib/stats';
+import { PlaceGlyphSvg, resolveDestinationIcon } from './PlaceIllustration';
 
 const LOGICAL_W = 1000;
 const LOGICAL_H = 680;
@@ -30,48 +51,65 @@ const londonGeo = londonBoroughsRaw as unknown as FeatureCollection<
 
 const EXTRA_WORLD_CALLOUTS: Array<{ id: string; coords: [number, number] }> = [
   { id: '702', coords: [103.82, 1.35] },  // Singapore
-  { id: '462', coords: [73.22, 3.20] },   // Maldives
-  { id: '470', coords: [14.51, 35.90] },  // Malta
+  { id: '462', coords: [73.22, 3.2] },    // Maldives
+  { id: '470', coords: [14.51, 35.9] },   // Malta
   { id: '442', coords: [6.13, 49.61] },   // Luxembourg
   { id: '196', coords: [33.43, 35.12] },  // Cyprus
   { id: '096', coords: [114.72, 4.53] },  // Brunei
+  { id: 'us-DC', coords: [-77.04, 38.9] },
+  { id: 'us-RI', coords: [-71.5, 41.7] },
+  { id: 'us-DE', coords: [-75.5, 39.0] },
 ];
 
-const PRIORITY_EUROPE_LABELS = new Set([
+const EXTRA_CALLOUT_SET = new Set(EXTRA_WORLD_CALLOUTS.map((c) => c.id));
+
+const PRIORITY_EUROPE = new Set([
   'eu-london',
+  'eu-edinburgh',
+  'eu-dublin',
   'eu-paris',
-  'eu-rome',
-  'eu-barcelona',
-  'eu-madrid',
-  'eu-lisbon',
+  'eu-saint-malo',
+  'eu-nice',
   'eu-amsterdam',
-  'eu-munich',
+  'eu-utrecht',
+  'eu-brussels',
+  'eu-madrid',
+  'eu-barcelona',
+  'eu-san-sebastian',
+  'eu-seville',
+  'eu-lisbon',
+  'eu-rome',
+  'eu-florence',
+  'eu-venice',
+  'eu-naples',
+  'eu-sicily',
   'eu-berlin',
+  'eu-munich',
+  'eu-zurich',
   'eu-vienna',
   'eu-prague',
   'eu-budapest',
-  'eu-zurich',
+  'eu-krakow',
+  'eu-warsaw',
+  'eu-dubrovnik',
+  'eu-plitvice',
   'eu-athens',
   'eu-santorini',
-  'eu-dubrovnik',
-  'eu-istanbul',
   'eu-copenhagen',
   'eu-stockholm',
   'eu-oslo',
+  'eu-bergen',
   'eu-helsinki',
   'eu-reykjavik',
-  'eu-edinburgh',
-  'eu-dublin',
-  'eu-nice',
-  'eu-venice',
-  'eu-naples',
-  'eu-warsaw',
+  'eu-istanbul',
 ]);
 
-const PRIORITY_LONDON_LABELS = new Set([
+const PRIORITY_LONDON = new Set([
   'ldn-big-ben',
   'ldn-tower-bridge',
   'ldn-british-museum',
+  'ldn-buckingham',
+  'ldn-borough-market',
   'ldn-portobello',
   'ldn-shoreditch',
   'ldn-canary-wharf',
@@ -83,6 +121,13 @@ const PRIORITY_LONDON_LABELS = new Set([
   'ldn-hampton-court',
   'ldn-wembley',
   'ldn-wimbledon',
+]);
+
+const PRIORITY_WORLD = new Set([
+  '392', '410', '158', '156', '764', '704', '702', '360', '356', '036', '554',
+  '826', '250', '380', '724', '276', '792', '818', '504', '404', '710', '784',
+  '124', '484', '076', '032', '604', '152', '352', '578', '300',
+  'us-NY', 'us-CA', 'us-HI', 'us-FL', 'us-TX', 'us-AZ', 'us-AK', 'us-WA', 'us-IL',
 ]);
 
 export interface FlyTarget {
@@ -104,8 +149,23 @@ interface InteractiveMapProps {
   onGacha: () => void;
 }
 
+interface MarkerCandidate {
+  id: string;
+  lx: number;
+  ly: number;
+  label: string;
+  icon: IconKey;
+  priority: number;
+  status: ConquestStatus;
+  kaoriFlag: boolean;
+  meFlag: boolean;
+  isSelected: boolean;
+  isHovered: boolean;
+  isCallout: boolean;
+}
+
 function statusFill(
-  status: 'none' | 'kaori' | 'me' | 'both',
+  status: ConquestStatus,
   hasFlag: boolean,
   isMutualFlag: boolean
 ): string {
@@ -117,7 +177,7 @@ function statusFill(
   return '#F7F4EC';
 }
 
-function statusStroke(status: 'none' | 'kaori' | 'me' | 'both', hasFlag: boolean): string {
+function statusStroke(status: ConquestStatus, hasFlag: boolean): string {
   if (status === 'both') return '#F5EFFF';
   if (status === 'kaori') return '#FFF5F6';
   if (status === 'me') return '#F2F8FF';
@@ -141,33 +201,39 @@ function getBoroughTint(stat?: BoroughStat): string {
   return `rgba(124, 58, 237, ${alpha.toFixed(2)})`;
 }
 
-const FlagGlyph: React.FC<{
+function getMedallionColors(status: ConquestStatus) {
+  if (status === 'both') {
+    return { bg: '#7C3AED', border: '#FFFFFF', stroke: '#FFFFFF', accent: '#FDE047' };
+  }
+  if (status === 'kaori') {
+    return { bg: '#E1495E', border: '#FFFFFF', stroke: '#FFFFFF', accent: '#FECDD3' };
+  }
+  if (status === 'me') {
+    return { bg: '#2B7AE8', border: '#FFFFFF', stroke: '#FFFFFF', accent: '#BFDBFE' };
+  }
+  return { bg: '#FFFDF8', border: '#8E8677', stroke: '#1E242B', accent: '#D97706' };
+}
+
+const ScreenFlagGlyph: React.FC<{
   x: number;
   y: number;
-  scaleFactor: number;
   kaoriFlag?: boolean;
   meFlag?: boolean;
-}> = ({ x, y, scaleFactor, kaoriFlag, meFlag }) => {
+}> = ({ x, y, kaoriFlag, meFlag }) => {
   if (!kaoriFlag && !meFlag) return null;
   const mutual = Boolean(kaoriFlag && meFlag);
   const fill = mutual ? '#F59E0B' : kaoriFlag ? '#E1495E' : '#2B7AE8';
   return (
-    <g
-      transform={`translate(${x}, ${y}) scale(${scaleFactor})`}
-      pointerEvents="none"
-      aria-hidden="true"
-    >
-      {/* Pole */}
-      <line x1="0" y1="2" x2="0" y2="-16" stroke="#1E242B" strokeWidth="1.8" strokeLinecap="round" />
-      {/* Pennant */}
+    <g transform={`translate(${x}, ${y})`} pointerEvents="none" aria-hidden="true">
+      <line x1="0" y1="2" x2="0" y2="-13" stroke="#1E242B" strokeWidth="1.7" strokeLinecap="round" />
       <path
-        d="M 0 -16 L 12 -11.5 L 0 -7 Z"
+        d="M 0 -13 L 10.5 -9.2 L 0 -5.4 Z"
         fill={fill}
         stroke="#FFFFFF"
         strokeWidth="1.1"
         strokeLinejoin="round"
       />
-      {mutual && <circle cx="4.2" cy="-11.5" r="1.4" fill="#FFFBEB" />}
+      {mutual && <circle cx="3.8" cy="-9.2" r="1.2" fill="#FFFBEB" />}
     </g>
   );
 };
@@ -185,7 +251,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 }) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
-  const transformLayerRef = useRef<HTMLDivElement | null>(null);
+  const geoGroupRef = useRef<SVGGElement | null>(null);
+  const overlayGroupRef = useRef<SVGGElement | null>(null);
 
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [vpSize, setVpSize] = useState(() => ({
@@ -196,8 +263,10 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   vpSizeRef.current = vpSize;
 
   const camRef = useRef({ tx: 0, ty: 0, scale: 1 });
-  const [settledScale, setSettledScale] = useState(1);
+  const [settledCam, setSettledCam] = useState({ tx: 0, ty: 0, scale: 1 });
   const wheelSyncTimerRef = useRef<number | null>(null);
+  const tweenRafRef = useRef<number | null>(null);
+  const pendingRenderRafRef = useRef<number | null>(null);
 
   const gestureRef = useRef<{
     mode: 'none' | 'pan' | 'pinch';
@@ -217,7 +286,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     lastMidY: 0,
   });
 
-  // Measure viewport dimensions cleanly
+  // Measure viewport dimensions accurately for 1:1 Retina SVG rendering
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -233,7 +302,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     return () => ro.disconnect();
   }, []);
 
-  // Build projection & precomputed paths per map mode
+  // Build projection & precomputed paths per map mode in logical 1000x680 coordinates
   const mapGeometry = useMemo(() => {
     if (mode === 'london') {
       const proj = geoMercator().fitExtent(
@@ -293,7 +362,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       return { kind: 'europe' as const, proj, graticulePath, regions, cities };
     }
 
-    // World
+    // World + 51 US States
     const proj = geoNaturalEarth1().fitExtent(
       [
         [18, 52],
@@ -317,6 +386,16 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     return { kind: 'world' as const, proj, spherePath, graticulePath, countries, callouts };
   }, [mode]);
 
+  const computeSvgMapping = useCallback((tx: number, ty: number, scale: number, w: number, h: number) => {
+    const fitScale = Math.min(w / LOGICAL_W, h / LOGICAL_H);
+    const offsetX = (w - LOGICAL_W * fitScale) / 2;
+    const offsetY = (h - LOGICAL_H * fitScale) / 2;
+    const totalScale = fitScale * scale;
+    const totalTx = offsetX * scale + tx;
+    const totalTy = offsetY * scale + ty;
+    return { fitScale, offsetX, offsetY, totalScale, totalTx, totalTy };
+  }, []);
+
   const clampCamera = useCallback((tx: number, ty: number, scale: number) => {
     const { w, h } = vpSizeRef.current;
     const clampedScale = Math.max(0.85, Math.min(14, scale));
@@ -338,42 +417,98 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     };
   }, []);
 
-  const applyCamera = useCallback(
-    (tx: number, ty: number, scale: number, animate = false, syncScale = false) => {
-      const next = clampCamera(tx, ty, scale);
-      camRef.current = next;
-      const layer = transformLayerRef.current;
-      if (layer) {
-        layer.style.transition = animate
-          ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
-          : 'none';
-        layer.style.transform = `translate3d(${next.tx}px, ${next.ty}px, 0) scale(${next.scale})`;
+  // Directly update vector terrain transform + 1:1 unscaled screen-space marker positions
+  const renderCameraImmediate = useCallback(
+    (tx: number, ty: number, scale: number) => {
+      const { w, h } = vpSizeRef.current;
+      const { totalScale, totalTx, totalTy } = computeSvgMapping(tx, ty, scale, w, h);
+
+      if (geoGroupRef.current) {
+        geoGroupRef.current.setAttribute(
+          'transform',
+          `translate(${totalTx.toFixed(2)}, ${totalTy.toFixed(2)}) scale(${totalScale.toFixed(5)})`
+        );
       }
-      if (syncScale) {
-        setSettledScale((prev) => (Math.abs(prev - next.scale) > 0.01 ? next.scale : prev));
+
+      if (overlayGroupRef.current) {
+        const children = overlayGroupRef.current.children;
+        for (let i = 0; i < children.length; i++) {
+          const el = children[i] as SVGElement;
+          const lxStr = el.dataset.lx;
+          const lyStr = el.dataset.ly;
+          if (lxStr === undefined || lyStr === undefined) continue;
+          const sx = totalTx + Number(lxStr) * totalScale;
+          const sy = totalTy + Number(lyStr) * totalScale;
+          el.setAttribute('transform', `translate(${sx.toFixed(1)}, ${sy.toFixed(1)})`);
+        }
       }
     },
-    [clampCamera]
+    [computeSvgMapping]
   );
 
-  const cancelAnimationAndSyncCam = useCallback(() => {
-    const layer = transformLayerRef.current;
-    if (!layer) return;
-    const computed = window.getComputedStyle(layer).transform;
-    if (computed && computed !== 'none') {
-      try {
-        const m = new DOMMatrixReadOnly(computed);
-        if (Number.isFinite(m.a) && m.a > 0) {
-          camRef.current = { tx: m.e, ty: m.f, scale: m.a };
-        }
-      } catch {
-        // Fallback to camRef
-      }
+  const scheduleCameraRender = useCallback(
+    (tx: number, ty: number, scale: number) => {
+      if (pendingRenderRafRef.current !== null) return;
+      pendingRenderRafRef.current = window.requestAnimationFrame(() => {
+        pendingRenderRafRef.current = null;
+        const c = camRef.current;
+        renderCameraImmediate(c.tx, c.ty, c.scale);
+      });
+      // Also update immediately when called synchronously if needed
+      renderCameraImmediate(tx, ty, scale);
+    },
+    [renderCameraImmediate]
+  );
+
+  const cancelAnimation = useCallback(() => {
+    if (tweenRafRef.current !== null) {
+      window.cancelAnimationFrame(tweenRafRef.current);
+      tweenRafRef.current = null;
     }
-    layer.style.transition = 'none';
-    const cur = camRef.current;
-    layer.style.transform = `translate3d(${cur.tx}px, ${cur.ty}px, 0) scale(${cur.scale})`;
   }, []);
+
+  const applyCamera = useCallback(
+    (tx: number, ty: number, scale: number, animate = false, syncSettled = false) => {
+      cancelAnimation();
+      const target = clampCamera(tx, ty, scale);
+
+      if (!animate) {
+        camRef.current = target;
+        renderCameraImmediate(target.tx, target.ty, target.scale);
+        if (syncSettled) {
+          setSettledCam(target);
+        }
+        return;
+      }
+
+      const start = { ...camRef.current };
+      const startTime = performance.now();
+      const duration = 340;
+
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const cur = {
+          tx: start.tx + (target.tx - start.tx) * ease,
+          ty: start.ty + (target.ty - start.ty) * ease,
+          scale: start.scale + (target.scale - start.scale) * ease,
+        };
+        camRef.current = cur;
+        renderCameraImmediate(cur.tx, cur.ty, cur.scale);
+
+        if (t < 1) {
+          tweenRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          tweenRafRef.current = null;
+          camRef.current = target;
+          setSettledCam(target);
+        }
+      };
+
+      tweenRafRef.current = window.requestAnimationFrame(step);
+    },
+    [cancelAnimation, clampCamera, renderCameraImmediate, scheduleCameraRender]
+  );
 
   const flyToLngLat = useCallback(
     (lng: number, lat: number, targetScale: number, shiftForSheet = false, animate = true) => {
@@ -406,8 +541,11 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   );
 
   const resetView = useCallback(() => {
+    const isMobile = vpSizeRef.current.w < 680;
     if (mode === 'london') {
-      flyToLngLat(-0.123, 51.511, 2.05, false, true);
+      flyToLngLat(-0.123, 51.511, isMobile ? 2.65 : 2.05, false, true);
+    } else if (mode === 'europe') {
+      applyCamera(0, 0, 1, true, true);
     } else {
       applyCamera(0, 0, 1, true, true);
     }
@@ -426,7 +564,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       }
     } else {
       if (isMobile) {
-        flyToLngLat(20, 26, 1.55, false, false);
+        flyToLngLat(12, 30, 1.45, false, false);
       } else {
         applyCamera(0, 0, 1, false, true);
       }
@@ -436,7 +574,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   // Fly smoothly when parent triggers flyTarget
   useEffect(() => {
     if (!flyTarget) return;
-    const defaultZoom = mode === 'london' ? 2.8 : mode === 'europe' ? 2.4 : 2.8;
+    const defaultZoom = mode === 'london' ? 2.9 : mode === 'europe' ? 2.5 : 3.1;
     flyToLngLat(flyTarget.lng, flyTarget.lat, flyTarget.zoom || defaultZoom, true, true);
   }, [flyTarget, flyToLngLat, mode]);
 
@@ -461,6 +599,12 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     [applyCamera]
   );
 
+  // Sync settled DOM positions synchronously after React renders overlay changes
+  useLayoutEffect(() => {
+    const cur = camRef.current;
+    renderCameraImmediate(cur.tx, cur.ty, cur.scale);
+  });
+
   // Native non-passive touch, Safari gesture, mouse drag & wheel listeners on .map-canvas
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -479,7 +623,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     };
 
     const onTouchStart = (e: TouchEvent) => {
-      cancelAnimationAndSyncCam();
+      cancelAnimation();
       if (e.touches.length === 1) {
         const t = e.touches[0];
         gestureRef.current = {
@@ -507,7 +651,6 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      e.preventDefault();
       const g = gestureRef.current;
 
       if (e.touches.length === 1 && g.mode === 'pan') {
@@ -561,12 +704,10 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         gestureRef.current.mode = 'pan';
         gestureRef.current.lastX = t.clientX;
         gestureRef.current.lastY = t.clientY;
-        gestureRef.current.moved = 999; // prevent stray tap after lifting 2nd finger
+        gestureRef.current.moved = 999;
       } else if (e.touches.length === 0) {
         gestureRef.current.mode = 'none';
-        setSettledScale((prev) =>
-          Math.abs(prev - camRef.current.scale) > 0.01 ? camRef.current.scale : prev
-        );
+        setSettledCam({ ...camRef.current });
       }
     };
 
@@ -587,6 +728,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     const onMouseUp = () => {
       if (gestureRef.current.mode === 'pan') {
         gestureRef.current.mode = 'none';
+        setSettledCam({ ...camRef.current });
       }
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
@@ -594,7 +736,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
     const onMouseDown = (e: MouseEvent) => {
       if (e.button !== 0) return;
-      cancelAnimationAndSyncCam();
+      cancelAnimation();
       gestureRef.current = {
         mode: 'pan',
         lastX: e.clientX,
@@ -610,15 +752,13 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      cancelAnimationAndSyncCam();
+      cancelAnimation();
       const speed = e.ctrlKey ? 0.01 : 0.0022;
       const factor = Math.exp(-e.deltaY * speed);
       zoomAtPoint(e.clientX, e.clientY, factor, false);
       if (wheelSyncTimerRef.current) window.clearTimeout(wheelSyncTimerRef.current);
       wheelSyncTimerRef.current = window.setTimeout(() => {
-        setSettledScale((prev) =>
-          Math.abs(prev - camRef.current.scale) > 0.01 ? camRef.current.scale : prev
-        );
+        setSettledCam({ ...camRef.current });
       }, 140);
     };
 
@@ -649,441 +789,546 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
       if (wheelSyncTimerRef.current) window.clearTimeout(wheelSyncTimerRef.current);
+      if (tweenRafRef.current) window.cancelAnimationFrame(tweenRafRef.current);
+      if (pendingRenderRafRef.current) window.cancelAnimationFrame(pendingRenderRafRef.current);
     };
-  }, [applyCamera, cancelAnimationAndSyncCam, zoomAtPoint]);
+  }, [applyCamera, cancelAnimation, zoomAtPoint]);
 
   const handleTapSelect = (id: string) => {
     if (gestureRef.current.moved > 10) return;
     onSelectPlace(id);
   };
 
-  // Inverse scale so pins & flags stay crisp when zooming in
-  const pinInv = 1 / Math.pow(Math.max(1, settledScale), 0.72);
-  const labelInv = 1 / Math.pow(Math.max(1, settledScale), 0.8);
+  // Screen-space collision decluttering for crisp 1:1 illustrated medallions & labels
+  const overlayLayout = useMemo(() => {
+    const candidates: MarkerCandidate[] = [];
+
+    if (mapGeometry.kind === 'london') {
+      for (const lm of mapGeometry.landmarks) {
+        if (londonCategory !== 'all' && lm.category !== londonCategory) continue;
+        const rec = records[lm.id];
+        const status = getConquestStatus(rec);
+        const kaoriFlag = Boolean(rec?.kaoriFlag);
+        const meFlag = Boolean(rec?.meFlag);
+        const isSelected = selectedId === lm.id;
+        const isHovered = hoverId === lm.id;
+        let priority = 10;
+        if (PRIORITY_LONDON.has(lm.id)) priority += 20;
+        if (kaoriFlag || meFlag) priority += 40;
+        if (status !== 'none') priority += 60;
+        if (isHovered) priority += 120;
+        if (isSelected) priority += 200;
+
+        candidates.push({
+          id: lm.id,
+          lx: lm.xy[0],
+          ly: lm.xy[1],
+          label: lm.nameJa.split(' & ')[0].split('（')[0],
+          icon: resolveDestinationIcon({ icon: lm.icon, category: lm.category }),
+          priority,
+          status,
+          kaoriFlag,
+          meFlag,
+          isSelected,
+          isHovered,
+          isCallout: false,
+        });
+      }
+    } else if (mapGeometry.kind === 'europe') {
+      for (const city of mapGeometry.cities) {
+        const rec = records[city.id];
+        const status = getConquestStatus(rec);
+        const kaoriFlag = Boolean(rec?.kaoriFlag);
+        const meFlag = Boolean(rec?.meFlag);
+        const isSelected = selectedId === city.id;
+        const isHovered = hoverId === city.id;
+        let priority = 10;
+        if (PRIORITY_EUROPE.has(city.id)) priority += 24;
+        if (kaoriFlag || meFlag) priority += 45;
+        if (status !== 'none') priority += 65;
+        if (isHovered) priority += 120;
+        if (isSelected) priority += 200;
+
+        candidates.push({
+          id: city.id,
+          lx: city.xy[0],
+          ly: city.xy[1],
+          label: city.cityJa.split(' & ')[0].split('（')[0],
+          icon: resolveDestinationIcon({ icon: city.icon, continent: 'ヨーロッパ' }),
+          priority,
+          status,
+          kaoriFlag,
+          meFlag,
+          isSelected,
+          isHovered,
+          isCallout: city.id === 'eu-malta' || city.id === 'eu-luxembourg',
+        });
+      }
+    } else {
+      for (const c of mapGeometry.countries) {
+        const meta = WORLD_COUNTRY_BY_ID[c.id];
+        if (!meta) continue;
+        const rec = records[c.id];
+        const status = getConquestStatus(rec);
+        const kaoriFlag = Boolean(rec?.kaoriFlag);
+        const meFlag = Boolean(rec?.meFlag);
+        const isSelected = selectedId === c.id;
+        const isHovered = hoverId === c.id;
+        const isUsState = c.id.startsWith('us-');
+        let priority = isUsState ? 6 : 10;
+        if (PRIORITY_WORLD.has(c.id)) priority += 25;
+        if (kaoriFlag || meFlag) priority += 45;
+        if (status !== 'none') priority += 65;
+        if (isHovered) priority += 120;
+        if (isSelected) priority += 200;
+
+        candidates.push({
+          id: c.id,
+          lx: c.centroidXY[0],
+          ly: c.centroidXY[1],
+          label: meta.shortNameJa || meta.nameJa.split('（')[0],
+          icon: resolveDestinationIcon({ icon: meta.icon, continent: meta.continent }),
+          priority,
+          status,
+          kaoriFlag,
+          meFlag,
+          isSelected,
+          isHovered,
+          isCallout: EXTRA_CALLOUT_SET.has(c.id),
+        });
+      }
+      for (const co of mapGeometry.callouts) {
+        if (candidates.some((item) => item.id === co.id)) continue;
+        const meta = WORLD_COUNTRY_BY_ID[co.id];
+        if (!meta) continue;
+        const rec = records[co.id];
+        const status = getConquestStatus(rec);
+        const kaoriFlag = Boolean(rec?.kaoriFlag);
+        const meFlag = Boolean(rec?.meFlag);
+        const isSelected = selectedId === co.id;
+        const isHovered = hoverId === co.id;
+        candidates.push({
+          id: co.id,
+          lx: co.xy[0],
+          ly: co.xy[1],
+          label: meta.shortNameJa || meta.nameJa,
+          icon: resolveDestinationIcon({ icon: meta.icon, continent: meta.continent }),
+          priority: 22 + (status !== 'none' ? 65 : 0) + (kaoriFlag || meFlag ? 45 : 0) + (isSelected ? 200 : 0),
+          status,
+          kaoriFlag,
+          meFlag,
+          isSelected,
+          isHovered,
+          isCallout: true,
+        });
+      }
+    }
+
+    candidates.sort((a, b) => b.priority - a.priority);
+
+    const { totalScale, totalTx, totalTy } = computeSvgMapping(
+      settledCam.tx,
+      settledCam.ty,
+      settledCam.scale,
+      vpSize.w,
+      vpSize.h
+    );
+
+    const placedMedallions: Array<{ id: string; sx: number; sy: number }> = [];
+    const placedLabelBoxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+
+    const medallionMinDist = mapGeometry.kind === 'london' ? 30 : 34;
+
+    const pass1 = candidates.map((item) => {
+      const sx = totalTx + item.lx * totalScale;
+      const sy = totalTy + item.ly * totalScale;
+      const hasFlag = item.kaoriFlag || item.meFlag;
+      const isActive = item.isSelected || item.isHovered;
+      const isVisited = item.status !== 'none';
+
+      // Check medallion collision in 1:1 screen pixels
+      const collidesMedallion = placedMedallions.some(
+        (m) => Math.hypot(m.sx - sx, m.sy - sy) < medallionMinDist
+      );
+
+      let showMedallion = false;
+      if (isActive) {
+        showMedallion = true;
+      } else if (mapGeometry.kind === 'london') {
+        showMedallion = !collidesMedallion && (isVisited || hasFlag || settledCam.scale >= 1.7);
+      } else if (mapGeometry.kind === 'europe') {
+        showMedallion =
+          !collidesMedallion &&
+          (isVisited || hasFlag || settledCam.scale >= 1.4 || PRIORITY_EUROPE.has(item.id));
+      } else {
+        showMedallion =
+          !collidesMedallion &&
+          (isVisited || hasFlag || settledCam.scale >= 2.0 || PRIORITY_WORLD.has(item.id));
+      }
+
+      if (showMedallion) {
+        placedMedallions.push({ id: item.id, sx, sy });
+      }
+
+      return {
+        ...item,
+        sx,
+        sy,
+        hasFlag,
+        isActive,
+        isVisited,
+        showMedallion,
+      };
+    });
+
+    return pass1.map((item) => {
+      // Check label collision box against both placed labels and placed medallions in 1:1 screen pixels
+      const labelW = Math.max(42, item.label.length * 11 + 8);
+      const labelYOffset = item.showMedallion ? 23 : 15;
+      const box = {
+        x1: item.sx - labelW / 2,
+        y1: item.sy + labelYOffset - 10,
+        x2: item.sx + labelW / 2,
+        y2: item.sy + labelYOffset + 4,
+      };
+      const collidesLabel = placedLabelBoxes.some(
+        (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)
+      );
+      const collidesOtherMedallion = placedMedallions.some(
+        (m) =>
+          m.id !== item.id &&
+          !(box.x2 < m.sx - 13 || box.x1 > m.sx + 13 || box.y2 < m.sy - 13 || box.y1 > m.sy + 13)
+      );
+
+      let showLabel = false;
+      if (item.isActive) {
+        showLabel = true;
+      } else if (!collidesLabel && !collidesOtherMedallion) {
+        if (mapGeometry.kind === 'london') {
+          showLabel = item.showMedallion || settledCam.scale >= 3.2;
+        } else if (mapGeometry.kind === 'europe') {
+          showLabel = item.showMedallion || settledCam.scale >= 2.1;
+        } else {
+          showLabel =
+            item.isVisited ||
+            item.hasFlag ||
+            (item.id.startsWith('us-') ? settledCam.scale >= 2.15 : settledCam.scale >= 1.9);
+        }
+      }
+
+      if (showLabel) {
+        placedLabelBoxes.push(box);
+      }
+
+      return {
+        ...item,
+        showLabel,
+        labelYOffset,
+      };
+    });
+  }, [
+    mapGeometry,
+    londonCategory,
+    records,
+    selectedId,
+    hoverId,
+    settledCam,
+    vpSize,
+    computeSvgMapping,
+  ]);
+
+  const initialMapping = computeSvgMapping(camRef.current.tx, camRef.current.ty, camRef.current.scale, vpSize.w, vpSize.h);
+  const thamesStrokePx = Math.max(4, Math.min(11, 3.8 * Math.pow(settledCam.scale, 0.45)));
 
   return (
     <div ref={viewportRef} className="map-viewport">
       <div ref={canvasRef} className="map-canvas">
-        <div ref={transformLayerRef} className="map-transform-layer">
-          <svg
-            className="map-svg"
-            viewBox={`0 0 ${LOGICAL_W} ${LOGICAL_H}`}
-            preserveAspectRatio="xMidYMid meet"
+        <svg
+          className="map-svg"
+          width={vpSize.w}
+          height={vpSize.h}
+          viewBox={`0 0 ${vpSize.w} ${vpSize.h}`}
+        >
+          {/* LAYER 1: Native Vector Terrain (scaled directly inside SVG with non-scaling-stroke = ZERO blur!) */}
+          <g
+            ref={geoGroupRef}
+            transform={`translate(${initialMapping.totalTx.toFixed(2)}, ${initialMapping.totalTy.toFixed(2)}) scale(${initialMapping.totalScale.toFixed(5)})`}
           >
-          {/* === LONDON MAP === */}
-          {mapGeometry.kind === 'london' && (
-            <g>
-              {/* Borough polygons */}
-              {mapGeometry.boroughs.map((b) => (
-                <path
-                  key={b.name}
-                  d={b.d}
-                  className="london-borough"
-                  fill={getBoroughTint(boroughStats[b.name])}
-                  stroke="#CFC7B8"
-                  strokeWidth={0.85 * pinInv}
-                />
-              ))}
+            {/* LONDON TERRAIN */}
+            {mapGeometry.kind === 'london' && (
+              <g>
+                {mapGeometry.boroughs.map((b) => (
+                  <path
+                    key={b.name}
+                    d={b.d}
+                    className="london-borough"
+                    fill={getBoroughTint(boroughStats[b.name])}
+                    stroke="#CFC7B8"
+                    strokeWidth={0.9}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
 
-              {/* Royal Parks */}
-              {mapGeometry.parks.map((pk) => (
+                {mapGeometry.parks.map((pk) => (
+                  <path
+                    key={pk.id}
+                    d={pk.d}
+                    fill="var(--london-park)"
+                    stroke="var(--london-park-stroke)"
+                    strokeWidth={0.75}
+                    vectorEffect="non-scaling-stroke"
+                    pointerEvents="none"
+                  />
+                ))}
+
                 <path
-                  key={pk.id}
-                  d={pk.d}
-                  fill="var(--london-park)"
-                  stroke="var(--london-park-stroke)"
-                  strokeWidth={0.7 * pinInv}
+                  d={mapGeometry.thamesPath}
+                  fill="none"
+                  stroke="#9ECAE1"
+                  strokeWidth={thamesStrokePx}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
                   pointerEvents="none"
                 />
-              ))}
+                <path
+                  d={mapGeometry.thamesPath}
+                  fill="none"
+                  stroke="#C4E4F5"
+                  strokeWidth={Math.max(1.5, thamesStrokePx * 0.34)}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
+                />
+              </g>
+            )}
 
-              {/* River Thames */}
-              <path
-                d={mapGeometry.thamesPath}
-                fill="none"
-                stroke="#9ECAE1"
-                strokeWidth={7.5 * pinInv}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                pointerEvents="none"
-              />
-              <path
-                d={mapGeometry.thamesPath}
-                fill="none"
-                stroke="#BDE0F2"
-                strokeWidth={2.5 * pinInv}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                pointerEvents="none"
-              />
-
-              {/* Subtle Borough labels when zoomed */}
-              {settledScale >= 1.5 &&
-                mapGeometry.boroughs.map((b) => (
-                  <text
-                    key={`lbl-${b.name}`}
-                    x={b.centroid[0]}
-                    y={b.centroid[1]}
-                    textAnchor="middle"
-                    fill="rgba(92,103,115,0.45)"
-                    fontSize={9 * labelInv}
-                    fontWeight={600}
-                    pointerEvents="none"
-                  >
-                    {b.name}
-                  </text>
-                ))}
-
-              {/* 46 Landmark Pins: Layer 1 (Generous hit auras underneath) */}
-              {mapGeometry.landmarks
-                .filter((lm) => londonCategory === 'all' || lm.category === londonCategory)
-                .map((lm) => (
-                  <circle
-                    key={`hit-${lm.id}`}
-                    cx={lm.xy[0]}
-                    cy={lm.xy[1]}
-                    r={10 * pinInv}
-                    fill="transparent"
-                    className="pin-hit-group"
-                    onPointerEnter={() => setHoverId(lm.id)}
-                    onPointerLeave={() => setHoverId((cur) => (cur === lm.id ? null : cur))}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleTapSelect(lm.id);
-                    }}
-                  />
-                ))}
-
-              {/* 46 Landmark Pins: Layer 2 (Visible pin dots on top; conquered/selected above unvisited) */}
-              {[...mapGeometry.landmarks]
-                .filter((lm) => londonCategory === 'all' || lm.category === londonCategory)
-                .sort((a, b) => {
-                  const sa = a.id === selectedId ? 4 : getConquestStatus(records[a.id]) !== 'none' ? 2 : 0;
-                  const sb = b.id === selectedId ? 4 : getConquestStatus(records[b.id]) !== 'none' ? 2 : 0;
-                  return sa - sb;
-                })
-                .map((lm) => {
-                  const rec = records[lm.id];
+            {/* EUROPE TERRAIN (106 Real NUTS-3 City-Regions) */}
+            {mapGeometry.kind === 'europe' && (
+              <g>
+                <path
+                  d={mapGeometry.graticulePath}
+                  fill="none"
+                  stroke="#C5DAE6"
+                  strokeWidth={0.6}
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
+                />
+                {mapGeometry.regions.map((reg) => {
+                  const rec = records[reg.id];
                   const status = getConquestStatus(rec);
-                  const isSelected = selectedId === lm.id;
-                  const pinFill =
-                    status === 'both'
-                      ? '#7C3AED'
-                      : status === 'kaori'
-                        ? '#E1495E'
-                        : status === 'me'
-                          ? '#2B7AE8'
-                          : '#FFFEFA';
-                  const pinStroke = status === 'none' ? '#5C6773' : '#FFFFFF';
-
+                  const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
+                  const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
+                  const isSelected = selectedId === reg.id;
+                  const isHovered = hoverId === reg.id;
                   return (
-                    <g
-                      key={lm.id}
-                      className="pin-hit-group"
-                      data-place-id={lm.id}
-                      onPointerEnter={() => setHoverId(lm.id)}
-                      onPointerLeave={() => setHoverId((cur) => (cur === lm.id ? null : cur))}
+                    <path
+                      key={reg.id}
+                      d={reg.d}
+                      data-place-id={reg.id}
+                      className={`geo-land ${isSelected ? 'selected' : ''}`}
+                      fill={statusFill(status, hasFlag, mutualFlag)}
+                      stroke={
+                        isSelected
+                          ? '#1E242B'
+                          : isHovered
+                            ? '#1E242B'
+                            : statusStroke(status, hasFlag)
+                      }
+                      strokeWidth={isSelected ? 1.8 : isHovered ? 1.4 : 0.85}
+                      vectorEffect="non-scaling-stroke"
+                      onPointerEnter={() => setHoverId(reg.id)}
+                      onPointerLeave={() => setHoverId((cur) => (cur === reg.id ? null : cur))}
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleTapSelect(lm.id);
+                        handleTapSelect(reg.id);
                       }}
-                    >
-                      {isSelected && (
-                        <circle
-                          cx={lm.xy[0]}
-                          cy={lm.xy[1]}
-                          r={10.5 * pinInv}
-                          fill="none"
-                          stroke="#1E242B"
-                          strokeWidth={1.9 * pinInv}
-                        />
-                      )}
-
-                      <circle
-                        className="pin-circle"
-                        cx={lm.xy[0]}
-                        cy={lm.xy[1]}
-                        r={(status === 'none' ? 5.2 : 6.5) * pinInv}
-                        fill={pinFill}
-                        stroke={pinStroke}
-                        strokeWidth={1.6 * pinInv}
-                      />
-
-                      {status === 'both' && (
-                        <circle
-                          cx={lm.xy[0]}
-                          cy={lm.xy[1]}
-                          r={1.9 * pinInv}
-                          fill="#FEF08A"
-                          pointerEvents="none"
-                        />
-                      )}
-                    </g>
+                    />
                   );
                 })}
+              </g>
+            )}
 
-              {/* 46 Landmark Pins: Layer 3 (Flags & Labels non-blocking) */}
-              {mapGeometry.landmarks
-                .filter((lm) => londonCategory === 'all' || lm.category === londonCategory)
-                .map((lm) => {
-                  const rec = records[lm.id];
-                  const isSelected = selectedId === lm.id;
-                  const isHovered = hoverId === lm.id;
+            {/* WORLD TERRAIN (172 Countries + 51 US States) */}
+            {mapGeometry.kind === 'world' && (
+              <g>
+                <path
+                  d={mapGeometry.spherePath}
+                  fill="#E3EFF6"
+                  stroke="#C1D8E6"
+                  strokeWidth={0.9}
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
+                />
+                <path
+                  d={mapGeometry.graticulePath}
+                  fill="none"
+                  stroke="#CBE0EC"
+                  strokeWidth={0.5}
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
+                />
+                {mapGeometry.countries.map((c) => {
+                  const rec = records[c.id];
+                  const status = getConquestStatus(rec);
                   const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
-                  const showLabel =
-                    isSelected ||
-                    isHovered ||
-                    settledScale >= 3.2 ||
-                    PRIORITY_LONDON_LABELS.has(lm.id);
-
+                  const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
+                  const isSelected = selectedId === c.id;
+                  const isHovered = hoverId === c.id;
                   return (
-                    <g key={`meta-${lm.id}`} pointerEvents="none">
-                      {hasFlag && (
-                        <FlagGlyph
-                          x={lm.xy[0] + 4 * pinInv}
-                          y={lm.xy[1] - 3.5 * pinInv}
-                          scaleFactor={0.75 * pinInv}
-                          kaoriFlag={rec?.kaoriFlag}
-                          meFlag={rec?.meFlag}
-                        />
-                      )}
-                      {showLabel && (
-                        <text
-                          className="map-label"
-                          x={lm.xy[0]}
-                          y={lm.xy[1] + 13.5 * labelInv}
-                          textAnchor="middle"
-                          fontSize={9.2 * labelInv}
-                        >
-                          {lm.nameJa.split(' & ')[0].split('（')[0]}
-                        </text>
-                      )}
-                    </g>
+                    <path
+                      key={c.id}
+                      d={c.d}
+                      data-place-id={c.id}
+                      className={`geo-land ${isSelected ? 'selected' : ''}`}
+                      fill={statusFill(status, hasFlag, mutualFlag)}
+                      stroke={
+                        isSelected
+                          ? '#1E242B'
+                          : isHovered
+                            ? '#1E242B'
+                            : statusStroke(status, hasFlag)
+                      }
+                      strokeWidth={isSelected ? 1.8 : isHovered ? 1.3 : 0.65}
+                      vectorEffect="non-scaling-stroke"
+                      onPointerEnter={() => setHoverId(c.id)}
+                      onPointerLeave={() => setHoverId((cur) => (cur === c.id ? null : cur))}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleTapSelect(c.id);
+                      }}
+                    />
                   );
                 })}
-            </g>
-          )}
+              </g>
+            )}
+          </g>
 
-          {/* === EUROPE MAP (City -> Region Coloring) === */}
-          {mapGeometry.kind === 'europe' && (
-            <g>
-              <path
-                d={mapGeometry.graticulePath}
-                fill="none"
-                stroke="#C5DAE6"
-                strokeWidth={0.6 * pinInv}
-                pointerEvents="none"
-              />
+          {/* LAYER 2: 1:1 UNSCALED Screen-Space Medallions, Illustrated Icons, Flags & Razor-Sharp Labels */}
+          <g ref={overlayGroupRef}>
+            {[...overlayLayout].reverse().map((item) => {
+              const colors = getMedallionColors(item.status);
+              const isInteractiveOverlay =
+                mapGeometry.kind === 'london' || item.isCallout || item.showMedallion;
+              const isVisibleDot =
+                mapGeometry.kind === 'london' ||
+                mapGeometry.kind === 'europe' ||
+                item.isCallout ||
+                item.status !== 'none' ||
+                item.kaoriFlag ||
+                item.meFlag ||
+                item.isSelected ||
+                item.isHovered;
 
-              {/* 56 Merged Region Polygons */}
-              {mapGeometry.regions.map((reg) => {
-                const rec = records[reg.id];
-                const status = getConquestStatus(rec);
-                const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
-                const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
-                const isSelected = selectedId === reg.id;
-                const isHovered = hoverId === reg.id;
-                return (
-                  <path
-                    key={reg.id}
-                    d={reg.d}
-                    data-place-id={reg.id}
-                    className={`geo-land ${isSelected ? 'selected' : ''}`}
-                    fill={statusFill(status, hasFlag, mutualFlag)}
-                    stroke={
-                      isHovered && !isSelected
-                        ? '#1E242B'
-                        : statusStroke(status, hasFlag)
-                    }
-                    strokeWidth={(isHovered ? 1.5 : 0.85) * pinInv}
-                    onPointerEnter={() => setHoverId(reg.id)}
-                    onPointerLeave={() => setHoverId((cur) => (cur === reg.id ? null : cur))}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleTapSelect(reg.id);
-                    }}
-                  />
-                );
-              })}
+              return (
+                <g
+                  key={`ov-${item.id}`}
+                  data-lx={item.lx}
+                  data-ly={item.ly}
+                  data-place-id={mapGeometry.kind === 'london' || item.isCallout ? item.id : undefined}
+                  transform={`translate(${item.sx.toFixed(1)}, ${item.sy.toFixed(1)})`}
+                  className={isInteractiveOverlay ? 'pin-hit-group' : undefined}
+                  pointerEvents={isInteractiveOverlay ? 'auto' : 'none'}
+                  onPointerEnter={isInteractiveOverlay ? () => setHoverId(item.id) : undefined}
+                  onPointerLeave={
+                    isInteractiveOverlay
+                      ? () => setHoverId((cur) => (cur === item.id ? null : cur))
+                      : undefined
+                  }
+                  onClick={
+                    isInteractiveOverlay
+                      ? (e) => {
+                          e.stopPropagation();
+                          handleTapSelect(item.id);
+                        }
+                      : undefined
+                  }
+                >
+                  {/* Illustrated Medallion Badge */}
+                  {item.showMedallion && (
+                    <g>
+                      {item.isSelected && (
+                        <circle cx="0" cy="0" r="15.5" fill="none" stroke="#1E242B" strokeWidth="2.2" />
+                      )}
+                      <circle
+                        cx="0"
+                        cy="0"
+                        r={item.isSelected ? 12.5 : 11.5}
+                        fill={colors.bg}
+                        stroke={colors.border}
+                        strokeWidth={1.7}
+                      />
+                      <g transform="translate(-8, -8)" pointerEvents="none">
+                        <PlaceGlyphSvg
+                          icon={item.icon}
+                          size={16}
+                          stroke={colors.stroke}
+                          accent={colors.accent}
+                        />
+                      </g>
+                    </g>
+                  )}
 
-              {/* 56 City Anchor Dots & Flags */}
-              {mapGeometry.cities.map((city) => {
-                const rec = records[city.id];
-                const status = getConquestStatus(rec);
-                const isSelected = selectedId === city.id;
-                const isHovered = hoverId === city.id;
-                const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
-                const isMicroRegion = city.id === 'eu-malta' || city.id === 'eu-luxembourg';
-                const showLabel =
-                  isSelected ||
-                  isHovered ||
-                  hasFlag ||
-                  status !== 'none' ||
-                  settledScale >= 2.2 ||
-                  PRIORITY_EUROPE_LABELS.has(city.id);
-                const labelDx = city.id === 'eu-bratislava' ? 14 * labelInv : 0;
-                const labelDy = city.id === 'eu-bratislava' ? -9 * labelInv : 12.5 * labelInv;
+                  {/* Compact Dot for non-medallion spots */}
+                  {!item.showMedallion && isVisibleDot && (
+                    <g>
+                      {mapGeometry.kind === 'london' && (
+                        <circle cx="0" cy="0" r="10" fill="transparent" />
+                      )}
+                      <circle
+                        cx="0"
+                        cy="0"
+                        r={
+                          mapGeometry.kind === 'london'
+                            ? item.status === 'none'
+                              ? 4.6
+                              : 5.5
+                            : item.isCallout
+                              ? 4.6
+                              : 3.1
+                        }
+                        fill={
+                          item.status === 'none'
+                            ? mapGeometry.kind === 'london'
+                              ? '#FFFDF8'
+                              : '#1E242B'
+                            : colors.bg
+                        }
+                        stroke={item.status === 'none' && mapGeometry.kind !== 'london' ? '#FFFFFF' : colors.border}
+                        strokeWidth={1.3}
+                      />
+                    </g>
+                  )}
 
-                return (
-                  <g
-                    key={`pin-${city.id}`}
-                    className={isMicroRegion ? 'pin-hit-group' : undefined}
-                    pointerEvents={isMicroRegion ? 'auto' : 'none'}
-                    onClick={
-                      isMicroRegion
-                        ? (e) => {
-                            e.stopPropagation();
-                            handleTapSelect(city.id);
-                          }
-                        : undefined
-                    }
-                  >
-                    {isMicroRegion && (
-                      <circle cx={city.xy[0]} cy={city.xy[1]} r={8 * pinInv} fill="transparent" />
-                    )}
-                    <circle
-                      cx={city.xy[0]}
-                      cy={city.xy[1]}
-                      r={(isSelected ? 5 : 3.2) * pinInv}
-                      fill={status === 'none' ? '#1E242B' : '#FFFFFF'}
-                      stroke={status === 'none' ? '#FFFFFF' : '#1E242B'}
-                      strokeWidth={1.15 * pinInv}
+                  {/* Wishlist Flag */}
+                  {(item.kaoriFlag || item.meFlag) && (
+                    <ScreenFlagGlyph
+                      x={item.showMedallion ? 8.5 : 3.5}
+                      y={item.showMedallion ? -7.5 : -3}
+                      kaoriFlag={item.kaoriFlag}
+                      meFlag={item.meFlag}
                     />
-                    <FlagGlyph
-                      x={city.xy[0] + 3 * pinInv}
-                      y={city.xy[1] - 3 * pinInv}
-                      scaleFactor={0.8 * pinInv}
-                      kaoriFlag={rec?.kaoriFlag}
-                      meFlag={rec?.meFlag}
-                    />
-                    {showLabel && (
-                      <text
-                        className="map-label"
-                        x={city.xy[0] + labelDx}
-                        y={city.xy[1] + labelDy}
-                        textAnchor="middle"
-                        fontSize={9 * labelInv}
-                      >
-                        {city.cityJa.split(' & ')[0].split('（')[0]}
-                      </text>
-                    )}
-                  </g>
-                );
-              })}
-            </g>
-          )}
+                  )}
 
-          {/* === WORLD MAP === */}
-          {mapGeometry.kind === 'world' && (
-            <g>
-              <path
-                d={mapGeometry.spherePath}
-                fill="#E3EFF6"
-                stroke="#C1D8E6"
-                strokeWidth={0.9 * pinInv}
-                pointerEvents="none"
-              />
-              <path
-                d={mapGeometry.graticulePath}
-                fill="none"
-                stroke="#CBE0EC"
-                strokeWidth={0.5 * pinInv}
-                pointerEvents="none"
-              />
-
-              {/* 173 Country Polygons */}
-              {mapGeometry.countries.map((c) => {
-                const rec = records[c.id];
-                const status = getConquestStatus(rec);
-                const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
-                const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
-                const isSelected = selectedId === c.id;
-                const isHovered = hoverId === c.id;
-                return (
-                  <path
-                    key={c.id}
-                    d={c.d}
-                    data-place-id={c.id}
-                    className={`geo-land ${isSelected ? 'selected' : ''}`}
-                    fill={statusFill(status, hasFlag, mutualFlag)}
-                    stroke={
-                      isHovered && !isSelected ? '#1E242B' : statusStroke(status, hasFlag)
-                    }
-                    strokeWidth={(isHovered ? 1.3 : 0.6) * pinInv}
-                    onPointerEnter={() => setHoverId(c.id)}
-                    onPointerLeave={() => setHoverId((cur) => (cur === c.id ? null : cur))}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleTapSelect(c.id);
-                    }}
-                  />
-                );
-              })}
-
-              {/* Microstates & Island Callout Circles (Singapore, Maldives, Malta, etc.) */}
-              {mapGeometry.callouts.map((co) => {
-                const rec = records[co.id];
-                const meta = WORLD_COUNTRY_BY_ID[co.id];
-                if (!meta) return null;
-                const status = getConquestStatus(rec);
-                const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
-                const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
-                const isSelected = selectedId === co.id;
-                return (
-                  <g
-                    key={`co-${co.id}`}
-                    className="pin-hit-group"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleTapSelect(co.id);
-                    }}
-                  >
-                    <circle cx={co.xy[0]} cy={co.xy[1]} r={11 * pinInv} fill="transparent" />
-                    <circle
-                      cx={co.xy[0]}
-                      cy={co.xy[1]}
-                      r={4.2 * pinInv}
-                      fill={statusFill(status, hasFlag, mutualFlag)}
-                      stroke={isSelected ? '#1E242B' : '#5C6773'}
-                      strokeWidth={(isSelected ? 1.8 : 1) * pinInv}
-                    />
-                  </g>
-                );
-              })}
-
-              {/* Wishlist Flags across World Countries */}
-              {mapGeometry.countries.map((c) => {
-                const rec = records[c.id];
-                if (!rec?.kaoriFlag && !rec?.meFlag) return null;
-                return (
-                  <FlagGlyph
-                    key={`wflag-${c.id}`}
-                    x={c.centroidXY[0]}
-                    y={c.centroidXY[1]}
-                    scaleFactor={0.82 * pinInv}
-                    kaoriFlag={rec.kaoriFlag}
-                    meFlag={rec.meFlag}
-                  />
-                );
-              })}
-              {mapGeometry.callouts.map((co) => {
-                const rec = records[co.id];
-                if (!rec?.kaoriFlag && !rec?.meFlag) return null;
-                return (
-                  <FlagGlyph
-                    key={`wcflag-${co.id}`}
-                    x={co.xy[0] + 2 * pinInv}
-                    y={co.xy[1] - 2 * pinInv}
-                    scaleFactor={0.82 * pinInv}
-                    kaoriFlag={rec.kaoriFlag}
-                    meFlag={rec.meFlag}
-                  />
-                );
-              })}
-            </g>
-          )}
+                  {/* Razor-sharp 1:1 Retina Japanese Label */}
+                  {item.showLabel && (
+                    <text
+                      className="map-label"
+                      x="0"
+                      y={item.labelYOffset}
+                      textAnchor="middle"
+                      fontSize={item.isSelected ? 12 : 11}
+                      pointerEvents="none"
+                    >
+                      {item.label}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </g>
         </svg>
-        </div>
       </div>
 
       {/* Bottom Left HUD: Color Legend */}
@@ -1111,7 +1356,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             aria-label="ズームイン"
             onClick={() => {
               const rect = canvasRef.current?.getBoundingClientRect();
-              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.38, true, true);
+              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.4, true, true);
             }}
           >
             <Plus size={17} />

@@ -1,7 +1,7 @@
 {
   "name": "Voyage Atlas — 2人の旅攻略マップ",
   "short_name": "旅マップ",
-  "description": "香織と2人でロンドン・ヨーロッパ・世界を攻略して色塗りしていくプライベート旅行マップ",
+  "description": "香織と航平の2人でロンドン・ヨーロッパ・世界を攻略して色塗りしていくプライベート旅行マップ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

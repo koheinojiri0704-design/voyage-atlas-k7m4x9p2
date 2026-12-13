@@ -85,7 +85,7 @@ export const LockGate: React.FC<LockGateProps> = ({
             ? '2人専用の旅パスポートへ招待されました。'
             : existingMeta
               ? 'あいことばを入力して2人の地図を開きます。'
-              : '香織と2人だけで世界・欧州・ロンドンを塗りつぶす秘密の旅マップ。'}
+              : '香織と航平の2人だけで世界・欧州・ロンドンを塗りつぶす秘密の旅マップ。'}
         </p>
 
         {invitePayload && (
@@ -108,7 +108,7 @@ export const LockGate: React.FC<LockGateProps> = ({
               onClick={() => setActor('me')}
             >
               <span className="actor-dot me" />
-              <span className="actor-name">僕（青）</span>
+              <span className="actor-name">航平（青）</span>
               <span className="actor-role-hint">青色ピン＆旗</span>
             </button>
             <button

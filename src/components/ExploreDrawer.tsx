@@ -15,6 +15,15 @@ interface ExploreDrawerProps {
   onPickPlace: (id: string) => void;
 }
 
+function normalizeSearchText(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/[・\s\-ー]/g, '')
+    .replace(/セビリヤ/g, 'セビリア')
+    .replace(/プレトビツェ|プレトヴィツェ/g, 'プリトヴィツェ')
+    .replace(/ベネチア|ヴェネチア/g, 'ヴェネツィア');
+}
+
 export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
   open,
   mode,
@@ -27,7 +36,7 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   const items = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeSearchText(query.trim());
 
     const rawList =
       mode === 'london'
@@ -35,20 +44,20 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
             id: l.id,
             title: l.nameJa,
             sub: `${l.borough} ・ ${l.costTier} ・ 難易度${'★'.repeat(l.difficulty)}`,
-            searchStr: `${l.nameJa} ${l.nameEn} ${l.borough} ${l.nearestTube}`.toLowerCase(),
+            searchStr: normalizeSearchText(`${l.nameJa} ${l.nameEn} ${l.borough} ${l.nearestTube}`),
           }))
         : mode === 'europe'
           ? EUROPE_CITIES.map((c) => ({
               id: c.id,
               title: `${c.flag} ${c.cityJa}`,
               sub: `${c.countryJa}（${c.regionJa}） ・ ${c.costTier}`,
-              searchStr: `${c.cityJa} ${c.cityEn} ${c.countryJa} ${c.regionJa} ${c.subCities.join(' ')}`.toLowerCase(),
+              searchStr: normalizeSearchText(`${c.cityJa} ${c.cityEn} ${c.countryJa} ${c.regionJa} ${c.subCities.join(' ')}`),
             }))
           : WORLD_COUNTRIES.map((w) => ({
               id: w.id,
               title: `${w.flag} ${w.nameJa}`,
               sub: `${w.continent} ・ ${w.costTier} ・ 難易度${'★'.repeat(w.difficulty)}`,
-              searchStr: `${w.nameJa} ${w.nameEn} ${w.continent}`.toLowerCase(),
+              searchStr: normalizeSearchText(`${w.nameJa} ${w.nameEn} ${w.continent}`),
             }));
 
     return rawList.filter((item) => {
@@ -84,8 +93,8 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
     mode === 'london'
       ? 'ロンドン名所を探す'
       : mode === 'europe'
-        ? 'ヨーロッパ都市・地域を探す'
-        : '世界の国を探す';
+        ? 'ヨーロッパ都市・地域を探す（106地域）'
+        : '世界の国・アメリカの州を探す';
 
   return (
     <div className="modal-overlay" onClick={onClose}>

@@ -1,6 +1,6 @@
-import { LondonLandmark } from './types';
+import { IconKey, LondonLandmark } from './types';
 
-export const LONDON_LANDMARKS: LondonLandmark[] = [
+const RAW_LONDON_LANDMARKS: LondonLandmark[] = [
   // === ICONIC LANDMARKS ===
   {
     id: 'ldn-big-ben',
@@ -793,3 +793,58 @@ export const LONDON_LANDMARKS: LondonLandmark[] = [
     bestSeason: '4月〜9月（4月のチューリップ祭りは圧巻）',
   },
 ];
+
+const LONDON_ICON_OVERRIDES: Record<string, IconKey> = {
+  'ldn-big-ben': 'bigben',
+  'ldn-tower-bridge': 'bridge',
+  'ldn-tower-of-london': 'castle',
+  'ldn-buckingham': 'crown',
+  'ldn-westminster-abbey': 'cathedral',
+  'ldn-st-pauls': 'cathedral',
+  'ldn-london-eye': 'ferris',
+  'ldn-shard': 'eiffel',
+  'ldn-trafalgar': 'museum',
+  'ldn-piccadilly': 'music',
+  'ldn-kingscross': 'train',
+  'ldn-british-museum': 'museum',
+  'ldn-national-gallery': 'museum',
+  'ldn-tate-modern': 'museum',
+  'ldn-natural-history': 'museum',
+  'ldn-va-museum': 'crown',
+  'ldn-globe': 'music',
+  'ldn-sky-garden': 'park',
+  'ldn-royal-opera': 'music',
+  'ldn-borough-market': 'market',
+  'ldn-covent-garden': 'market',
+  'ldn-camden-market': 'market',
+  'ldn-portobello': 'market',
+  'ldn-columbia-road': 'park',
+  'ldn-brick-lane': 'market',
+  'ldn-spitalfields': 'market',
+  'ldn-fortnum': 'crown',
+  'ldn-maltby': 'wine',
+  'ldn-soho': 'music',
+  'ldn-shoreditch': 'music',
+  'ldn-canary-wharf': 'bridge',
+  'ldn-leadenhall': 'market',
+  'ldn-marylebone': 'market',
+  'ldn-battersea': 'ferris',
+  'ldn-hyde-park': 'park',
+  'ldn-regents-park': 'park',
+  'ldn-hampstead': 'mountain',
+  'ldn-greenwich': 'compass',
+  'ldn-kew-gardens': 'park',
+  'ldn-richmond-park': 'safari',
+  'ldn-abbey-road': 'music',
+  'ldn-little-venice': 'canal',
+  'ldn-wimbledon': 'park',
+  'ldn-wembley': 'crown',
+  'ldn-crystal-palace': 'park',
+  'ldn-hampton-court': 'castle',
+};
+
+export const LONDON_LANDMARKS: LondonLandmark[] = RAW_LONDON_LANDMARKS.map((lm) => ({
+  ...lm,
+  icon: LONDON_ICON_OVERRIDES[lm.id] || lm.icon,
+}));
+

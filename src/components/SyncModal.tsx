@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   Cloud,
@@ -76,6 +76,13 @@ export const SyncModal: React.FC<SyncModalProps> = ({
   const [kaoriNameDraft, setKaoriNameDraft] = useState(profile.kaoriName);
   const [meNameDraft, setMeNameDraft] = useState(profile.meName);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setKaoriNameDraft(profile.kaoriName);
+      setMeNameDraft(profile.meName);
+    }
+  }, [open, profile.kaoriName, profile.meName]);
 
   if (!open) return null;
 
@@ -342,7 +349,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
               style={{ marginBottom: 12 }}
               onClick={() =>
                 onUpdateProfile({
-                  meName: meNameDraft.trim() || '僕',
+                  meName: meNameDraft.trim() || '航平',
                   kaoriName: kaoriNameDraft.trim() || '香織',
                 })
               }

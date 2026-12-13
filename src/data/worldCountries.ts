@@ -1,6 +1,7 @@
-import { WorldCountryMeta } from './types';
+import { IconKey, WorldCountryMeta } from './types';
+import { US_STATES } from './usStates';
 
-// Detailed curated country profiles (80+ flagship destinations + complete 176-country coverage)
+// Detailed curated country profiles (80+ flagship destinations + 51 US states + complete 226-region coverage)
 const CURATED_COUNTRIES: WorldCountryMeta[] = [
   // === ASIA ===
   {
@@ -731,22 +732,7 @@ const CURATED_COUNTRIES: WorldCountryMeta[] = [
     bestSeason: '4月〜5月・9月〜10月',
   },
 
-  // === NORTH AMERICA ===
-  {
-    id: '840',
-    nameJa: 'アメリカ',
-    nameEn: 'United States',
-    flag: '🇺🇸',
-    continent: '北米',
-    summary: '眠らない街ニューヨークの摩天楼とブロードウェイ、グランドキャニオンとアンテロープキャニオンの大自然、サンフランシスコやハワイまで「全部が映画」の超大国！',
-    highlights: ['ニューヨークの夜景＆ミュージカル', 'グランドサークル（グランドキャニオン・セドナ）', 'ロサンゼルス・ハワイのビーチ＆ドライブ'],
-    costTier: '¥¥¥¥¥',
-    costDetail: '1日目安 $220〜$400（約3.3万〜6万円）',
-    difficulty: 2,
-    difficultyNote: 'ESTA事前申請必須。東海岸・西海岸・国立公園はそれぞれ別の旅として攻略したい',
-    climate: '地域により多彩（ハワイは通年、NYは春秋、国立公園は春〜秋）',
-    bestSeason: '4月〜6月・9月〜10月',
-  },
+  // === NORTH AMERICA (US States are imported from usStates.ts) ===
   {
     id: '124',
     nameJa: 'カナダ',
@@ -1279,7 +1265,86 @@ const EXPANDED_COUNTRIES: WorldCountryMeta[] = OTHER_COUNTRIES_RAW.map((c) => ({
   bestSeason: c.bestSeason,
 }));
 
-export const WORLD_COUNTRIES: WorldCountryMeta[] = [...CURATED_COUNTRIES, ...EXPANDED_COUNTRIES];
+const WORLD_ICON_OVERRIDES: Record<string, IconKey> = {
+  '392': 'torii',
+  '410': 'castle',
+  '158': 'market',
+  '764': 'mosque',
+  '704': 'beach',
+  '702': 'ferris',
+  '360': 'beach',
+  '458': 'bridge',
+  '116': 'pyramid',
+  '608': 'beach',
+  '156': 'castle',
+  '356': 'mosque',
+  '144': 'train',
+  '462': 'beach',
+  '524': 'mountain',
+  '860': 'mosque',
+  '826': 'bigben',
+  '250': 'eiffel',
+  '380': 'colosseum',
+  '724': 'moorish',
+  '276': 'castle',
+  '620': 'wine',
+  '756': 'mountain',
+  '040': 'music',
+  '528': 'windmill',
+  '056': 'canal',
+  '442': 'castle',
+  '372': 'music',
+  '203': 'castle',
+  '348': 'thermal',
+  '616': 'cathedral',
+  '703': 'castle',
+  '208': 'canal',
+  '752': 'aurora',
+  '578': 'mountain',
+  '246': 'thermal',
+  '352': 'thermal',
+  '300': 'bluedome',
+  '191': 'waterfall',
+  '705': 'castle',
+  '233': 'castle',
+  '428': 'castle',
+  '440': 'castle',
+  '642': 'castle',
+  '100': 'cathedral',
+  '470': 'bluedome',
+  '196': 'beach',
+  '792': 'mosque',
+  '124': 'mountain',
+  '484': 'pyramid',
+  '604': 'mountain',
+  '068': 'mountain',
+  '076': 'waterfall',
+  '032': 'mountain',
+  '152': 'mountain',
+  '188': 'park',
+  '192': 'music',
+  '036': 'beach',
+  '554': 'mountain',
+  '242': 'beach',
+  '784': 'mosque',
+  '818': 'pyramid',
+  '504': 'moorish',
+  '400': 'canyon',
+  '404': 'safari',
+  '834': 'safari',
+  '710': 'safari',
+  '516': 'canyon',
+  '450': 'park',
+  '788': 'bluedome',
+  '634': 'mosque',
+  '512': 'moorish',
+};
+
+export const WORLD_COUNTRIES: WorldCountryMeta[] = [
+  ...CURATED_COUNTRIES,
+  ...EXPANDED_COUNTRIES,
+  ...US_STATES,
+].map((c) => (WORLD_ICON_OVERRIDES[c.id] ? { ...c, icon: WORLD_ICON_OVERRIDES[c.id] } : c));
 
 export const WORLD_COUNTRY_BY_ID: Record<string, WorldCountryMeta> = Object.fromEntries(
   WORLD_COUNTRIES.map((c) => [c.id, c])

@@ -26,11 +26,44 @@ export interface VoyageState {
   profile: ProfileSettings;
 }
 
+export type IconKey =
+  | 'bigben'
+  | 'bridge'
+  | 'ferris'
+  | 'eiffel'
+  | 'museum'
+  | 'colosseum'
+  | 'cathedral'
+  | 'castle'
+  | 'canal'
+  | 'windmill'
+  | 'mountain'
+  | 'waterfall'
+  | 'bluedome'
+  | 'beach'
+  | 'wine'
+  | 'moorish'
+  | 'aurora'
+  | 'thermal'
+  | 'mosque'
+  | 'pyramid'
+  | 'liberty'
+  | 'canyon'
+  | 'torii'
+  | 'crown'
+  | 'park'
+  | 'market'
+  | 'train'
+  | 'safari'
+  | 'music'
+  | 'compass';
+
 export interface LondonLandmark {
   id: string;
   nameJa: string;
   nameEn: string;
   category: LondonCategory;
+  icon?: IconKey;
   borough: string;
   coords: [number, number]; // [lng, lat]
   nearestTube: string;
@@ -52,6 +85,7 @@ export interface EuropeCity {
   countryJa: string;
   macroRegion: '西欧' | '南欧' | '中欧・東欧' | '北欧' | '英国・アイルランド';
   flag: string;
+  icon?: IconKey;
   coords: [number, number]; // [lng, lat]
   summary: string;
   highlights: string[];
@@ -66,11 +100,13 @@ export interface EuropeCity {
 }
 
 export interface WorldCountryMeta {
-  id: string; // ISO-3166 numeric 3-digit string matching world.geo.json
+  id: string; // ISO-3166 numeric 3-digit string or 'us-XX' matching world.geo.json
   nameJa: string;
+  shortNameJa?: string; // concise map label (e.g. 'ニューヨーク州')
   nameEn: string;
   flag: string;
   continent: 'ヨーロッパ' | 'アジア' | '北米' | '中南米' | 'オセアニア' | '中東・アフリカ';
+  icon?: IconKey;
   summary: string;
   highlights: string[];
   costTier: '¥' | '¥¥' | '¥¥¥' | '¥¥¥¥' | '¥¥¥¥¥';

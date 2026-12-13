@@ -12,8 +12,9 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { Actor, AnyDestination, PlaceRecord, ProfileSettings } from '../data/types';
+import { Actor, AnyDestination, IconKey, PlaceRecord, ProfileSettings } from '../data/types';
 import { BoroughStat, getConquestStatus } from '../lib/stats';
+import { PlaceIllustrationBadge, resolveDestinationIcon } from './PlaceIllustration';
 
 interface DestinationSheetProps {
   destination: AnyDestination | null;
@@ -77,6 +78,7 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
   let difficultyNote = '';
   let climate = '';
   let bestSeason = '';
+  let iconKey: IconKey = 'compass';
   let extraLondon: { tube: string; borough: string; bStat?: BoroughStat } | null = null;
   let extraEurope: { regionJa: string; subCities: string[]; stayTip: string } | null = null;
 
@@ -93,6 +95,7 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
     difficultyNote = lm.difficultyNote;
     climate = lm.climateTip;
     bestSeason = lm.bestSeason;
+    iconKey = resolveDestinationIcon({ icon: lm.icon, category: lm.category });
     extraLondon = {
       tube: lm.nearestTube,
       borough: lm.borough,
@@ -111,6 +114,7 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
     difficultyNote = c.difficultyNote;
     climate = c.climate;
     bestSeason = c.bestSeason;
+    iconKey = resolveDestinationIcon({ icon: c.icon, continent: 'ヨーロッパ' });
     extraEurope = {
       regionJa: c.regionJa,
       subCities: c.subCities,
@@ -129,6 +133,7 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
     difficultyNote = w.difficultyNote;
     climate = w.climate;
     bestSeason = w.bestSeason;
+    iconKey = resolveDestinationIcon({ icon: w.icon, continent: w.continent });
   }
 
   const statusText =
@@ -146,13 +151,16 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
       <aside className="dest-sheet open" aria-label={title}>
         <div className="sheet-handle" />
         <div className="sheet-header">
-          <div style={{ minWidth: 0 }}>
-            <div className="sheet-kicker">
-              <MapPin size={13} />
-              <span>{kicker}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+            <PlaceIllustrationBadge icon={iconKey} status={status} size={46} />
+            <div style={{ minWidth: 0 }}>
+              <div className="sheet-kicker">
+                <MapPin size={13} />
+                <span>{kicker}</span>
+              </div>
+              <h2 className="sheet-title">{title}</h2>
+              <p className="sheet-subtitle">{subtitle}</p>
             </div>
-            <h2 className="sheet-title">{title}</h2>
-            <p className="sheet-subtitle">{subtitle}</p>
           </div>
           <button
             type="button"

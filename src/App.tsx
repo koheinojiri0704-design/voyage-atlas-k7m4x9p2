@@ -33,6 +33,7 @@ import {
   loadSavedPasscode,
   loadVaultMeta,
   mergeStates,
+  normalizeProfile,
   parseInviteFromLocation,
   RealtimeSyncClient,
   saveLocalEnvelope,
@@ -137,7 +138,7 @@ export const App: React.FC = () => {
                 savedPass,
                 existingMeta.roomSalt
               );
-              setState(dec);
+              setState({ ...dec, profile: normalizeProfile(dec.profile) });
             }
             setUnlockedPasscode(savedPass);
           } catch {
@@ -225,7 +226,8 @@ export const App: React.FC = () => {
     } else {
       const existingEnv = loadLocalEnvelope(roomId);
       if (existingEnv) {
-        initialState = await decryptPayload<VoyageState>(existingEnv, params.passcode, salt);
+        const dec = await decryptPayload<VoyageState>(existingEnv, params.passcode, salt);
+        initialState = { ...dec, profile: normalizeProfile(dec.profile) };
       }
     }
 

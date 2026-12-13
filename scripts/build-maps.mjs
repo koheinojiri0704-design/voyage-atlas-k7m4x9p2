@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as topojson from 'topojson-client';
-import { geoArea, geoCentroid } from 'd3-geo';
+import { geoArea, geoBounds, geoCentroid } from 'd3-geo';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -18,6 +18,76 @@ function roundCoords(coords, decimals) {
     ];
   }
   return coords.map((c) => roundCoords(c, decimals));
+}
+
+function dedupeRing(ring) {
+  if (!ring || ring.length === 0) return ring;
+  const out = [ring[0]];
+  for (let i = 1; i < ring.length; i++) {
+    const prev = out[out.length - 1];
+    const cur = ring[i];
+    if (cur[0] !== prev[0] || cur[1] !== prev[1]) {
+      out.push(cur);
+    }
+  }
+  if (out.length >= 2) {
+    const first = out[0];
+    const last = out[out.length - 1];
+    if (first[0] !== last[0] || first[1] !== last[1]) {
+      out.push([first[0], first[1]]);
+    }
+  }
+  return out;
+}
+
+function cleanGeometryRings(geometry, decimals) {
+  const rounded = roundCoords(geometry.coordinates, decimals);
+  if (geometry.type === 'Polygon') {
+    const rings = rounded
+      .map(dedupeRing)
+      .filter((r, idx) => idx === 0 || r.length >= 4);
+    return { type: 'Polygon', coordinates: rings };
+  }
+  if (geometry.type === 'MultiPolygon') {
+    const polys = rounded
+      .map((poly) => poly.map(dedupeRing).filter((r, idx) => idx === 0 || r.length >= 4))
+      .filter((poly, idx, arr) => (poly[0] && poly[0].length >= 4) || arr.length === 1);
+    return {
+      type: 'MultiPolygon',
+      coordinates: polys.length > 0 ? polys : rounded.slice(0, 1),
+    };
+  }
+  return { type: geometry.type, coordinates: rounded };
+}
+
+function normalizeRingWinding(ring, shouldBeExterior) {
+  const polyArea = geoArea({ type: 'Polygon', coordinates: [ring] });
+  const isExteriorOnSphere = polyArea < 2 * Math.PI;
+  if (shouldBeExterior !== isExteriorOnSphere) {
+    return [...ring].reverse();
+  }
+  return ring;
+}
+
+function normalizeGeometryWinding(geometry) {
+  if (!geometry) return geometry;
+  if (geometry.type === 'Polygon') {
+    return {
+      type: 'Polygon',
+      coordinates: geometry.coordinates.map((ring, idx) =>
+        normalizeRingWinding(ring, idx === 0)
+      ),
+    };
+  }
+  if (geometry.type === 'MultiPolygon') {
+    return {
+      type: 'MultiPolygon',
+      coordinates: geometry.coordinates.map((poly) =>
+        poly.map((ring, idx) => normalizeRingWinding(ring, idx === 0))
+      ),
+    };
+  }
+  return geometry;
 }
 
 function getLargestPolygonCentroid(geometry) {
@@ -44,12 +114,10 @@ function getLargestPolygonCentroid(geometry) {
   return [Math.round(lon * 100) / 100, Math.round(lat * 100) / 100];
 }
 
-// Manual centroid overrides for countries whose geometry spans awkward shapes/territories
 const WORLD_CENTROID_OVERRIDES = {
   '250': [2.4, 46.6],    // France (Metropolitan)
   '528': [5.3, 52.2],    // Netherlands
   '578': [9.5, 61.5],    // Norway
-  '840': [-98.5, 39.8],  // United States
   '124': [-106.3, 56.1], // Canada
   '643': [95.0, 62.0],   // Russia
   '360': [113.9, -2.5],  // Indonesia
@@ -64,8 +132,35 @@ const WORLD_CENTROID_OVERRIDES = {
   '554': [172.5, -41.5], // New Zealand
 };
 
+const FIPS_TO_US_CODE = {
+  '01': 'us-AL', '02': 'us-AK', '04': 'us-AZ', '05': 'us-AR', '06': 'us-CA',
+  '08': 'us-CO', '09': 'us-CT', '10': 'us-DE', '11': 'us-DC', '12': 'us-FL',
+  '13': 'us-GA', '15': 'us-HI', '16': 'us-ID', '17': 'us-IL', '18': 'us-IN',
+  '19': 'us-IA', '20': 'us-KS', '21': 'us-KY', '22': 'us-LA', '23': 'us-ME',
+  '24': 'us-MD', '25': 'us-MA', '26': 'us-MI', '27': 'us-MN', '28': 'us-MS',
+  '29': 'us-MO', '30': 'us-MT', '31': 'us-NE', '32': 'us-NV', '33': 'us-NH',
+  '34': 'us-NJ', '35': 'us-NM', '36': 'us-NY', '37': 'us-NC', '38': 'us-ND',
+  '39': 'us-OH', '40': 'us-OK', '41': 'us-OR', '42': 'us-PA', '44': 'us-RI',
+  '45': 'us-SC', '46': 'us-SD', '47': 'us-TN', '48': 'us-TX', '49': 'us-UT',
+  '50': 'us-VT', '51': 'us-VA', '53': 'us-WA', '54': 'us-WV', '55': 'us-WI',
+  '56': 'us-WY',
+};
+
+const US_CENTROID_OVERRIDES = {
+  'us-AK': [-152.0, 64.2],
+  'us-HI': [-157.8, 21.3],
+  'us-MI': [-84.5, 43.3],
+  'us-FL': [-81.5, 28.0],
+  'us-MD': [-76.6, 39.0],
+  'us-DC': [-77.04, 38.9],
+  'us-LA': [-92.0, 31.0],
+  'us-NJ': [-74.5, 40.1],
+  'us-RI': [-71.5, 41.7],
+  'us-DE': [-75.5, 39.0],
+};
+
 async function buildWorld() {
-  console.log('Building world.geo.json...');
+  console.log('Building world.geo.json (World Countries + 51 US States)...');
   const worldTopoPath = path.join(rootDir, 'node_modules', 'world-atlas', 'countries-110m.json');
   const worldTopo = JSON.parse(fs.readFileSync(worldTopoPath, 'utf8'));
   const fc = topojson.feature(worldTopo, worldTopo.objects.countries);
@@ -74,8 +169,8 @@ async function buildWorld() {
   for (const f of fc.features) {
     const rawId = f.id ?? f.properties?.iso_n3 ?? '';
     const strId = String(rawId).trim();
-    if (!strId || strId === '010' || strId === '10') continue; // Exclude Antarctica
     const id = /^\d+$/.test(strId) ? strId.padStart(3, '0') : strId;
+    if (!id || id === '010' || id === '840') continue; // Exclude Antarctica & single USA polygon
 
     const centroid = WORLD_CENTROID_OVERRIDES[id] || getLargestPolygonCentroid(f.geometry);
     features.push({
@@ -86,95 +181,192 @@ async function buildWorld() {
         name: f.properties?.name || id,
         centroid,
       },
-      geometry: {
-        type: f.geometry.type,
-        coordinates: roundCoords(f.geometry.coordinates, 2),
-      },
+      geometry: cleanGeometryRings(f.geometry, 2),
     });
+  }
+
+  // Merge 50 US States + DC from us-atlas/states-10m.json
+  const usTopoPath = path.join(rootDir, 'node_modules', 'us-atlas', 'states-10m.json');
+  const usTopo = JSON.parse(fs.readFileSync(usTopoPath, 'utf8'));
+  const usFc = topojson.feature(usTopo, usTopo.objects.states);
+
+  let usCount = 0;
+  for (const sf of usFc.features) {
+    const fips = String(sf.id).padStart(2, '0');
+    const usId = FIPS_TO_US_CODE[fips];
+    if (!usId) continue;
+
+    const fixedGeom = normalizeGeometryWinding(sf.geometry);
+    const area = geoArea(fixedGeom);
+    if (area > Math.PI) {
+      throw new Error(`US State ${usId} (${sf.properties?.name}) has inverted winding area ${area}`);
+    }
+    const centroid = US_CENTROID_OVERRIDES[usId] || getLargestPolygonCentroid(fixedGeom);
+    features.push({
+      type: 'Feature',
+      id: usId,
+      properties: {
+        id: usId,
+        name: sf.properties?.name || usId,
+        centroid,
+      },
+      geometry: cleanGeometryRings(fixedGeom, 2),
+    });
+    usCount++;
   }
 
   const out = { type: 'FeatureCollection', features };
   const outPath = path.join(geoOutDir, 'world.geo.json');
   fs.writeFileSync(outPath, JSON.stringify(out));
-  console.log(`  -> Wrote ${features.length} world features (${(fs.statSync(outPath).size / 1024).toFixed(1)} KB)`);
+  console.log(
+    `  -> Wrote ${features.length} world features (${usCount} US states) (${(
+      fs.statSync(outPath).size / 1024
+    ).toFixed(1)} KB)`
+  );
 }
 
 const EUROPE_REGIONS = [
-  // France (6)
-  { id: 'eu-paris', patterns: ['FR10', 'FRB0', 'FRE1', 'FRE2'] },
-  { id: 'eu-nice', patterns: ['FRL0', 'FRM0'] },
-  { id: 'eu-mont-saint-michel', patterns: ['FRD1', 'FRD2', 'FRH0', 'FRG0'] },
-  { id: 'eu-strasbourg', patterns: ['FRF1', 'FRF2', 'FRF3', 'FRC1', 'FRC2'] },
-  { id: 'eu-lyon', patterns: ['FRK1', 'FRK2'] },
-  { id: 'eu-bordeaux', patterns: ['FRI1', 'FRI2', 'FRI3', 'FRJ1', 'FRJ2'] },
-  // Italy (6)
-  { id: 'eu-rome', patterns: ['ITI4', 'ITI2', 'ITI3', 'ITF1', 'ITF2'] },
-  { id: 'eu-florence', patterns: ['ITI1'] },
-  { id: 'eu-venice', patterns: ['ITH1', 'ITH2', 'ITH3', 'ITH4', 'ITH5'] },
-  { id: 'eu-milan', patterns: ['ITC1', 'ITC2', 'ITC3', 'ITC4'] },
-  { id: 'eu-naples', patterns: ['ITF3', 'ITF4', 'ITF5', 'ITF6'] },
-  { id: 'eu-sicily', patterns: ['ITG1', 'ITG2'] },
-  // Spain (4)
-  { id: 'eu-barcelona', patterns: ['ES51', 'ES52', 'ES53'] },
-  { id: 'eu-madrid', patterns: ['ES30', 'ES41', 'ES42', 'ES43'] },
-  { id: 'eu-seville', patterns: ['ES61', 'ES62'] },
-  { id: 'eu-san-sebastian', patterns: ['ES11', 'ES12', 'ES13', 'ES21', 'ES22', 'ES23', 'ES24'] },
-  // UK & Ireland (5)
-  { id: 'eu-london', patterns: ['UKI*', 'UKJ*', 'UKH*'] },
-  { id: 'eu-bath', patterns: ['UKK*', 'UKL*'] },
-  { id: 'eu-manchester', patterns: ['UKC*', 'UKD*', 'UKE*', 'UKF*', 'UKG*'] },
-  { id: 'eu-edinburgh', patterns: ['UKM*', 'UKN0'] },
-  { id: 'eu-dublin', patterns: ['IE*'] },
-  // Germany (4)
-  { id: 'eu-munich', patterns: ['DE2*'] },
-  { id: 'eu-berlin', patterns: ['DE30', 'DE40', 'DE80', 'DED*', 'DEE0', 'DEG0'] },
-  { id: 'eu-frankfurt', patterns: ['DE1*', 'DE7*', 'DEB*', 'DEC0'] },
-  { id: 'eu-cologne', patterns: ['DE50', 'DE60', 'DE9*', 'DEA*', 'DEF0'] },
-  // Portugal (2)
-  { id: 'eu-lisbon', patterns: ['PT15', 'PT17', 'PT18'] },
-  { id: 'eu-porto', patterns: ['PT11', 'PT16'] },
-  // Benelux (3)
-  { id: 'eu-amsterdam', patterns: ['NL*'] },
-  { id: 'eu-brussels', patterns: ['BE*'] },
-  { id: 'eu-luxembourg', patterns: ['LU00'] },
-  // Alps (4)
-  { id: 'eu-zurich', patterns: ['CH02', 'CH03', 'CH04', 'CH05', 'CH06', 'LI00'] },
-  { id: 'eu-geneva', patterns: ['CH01', 'CH07'] },
+  // UK (14)
+  { id: 'eu-london', patterns: ['UKI*', 'UKH2*', 'UKH3*'] },
+  { id: 'eu-oxford', patterns: ['UKJ1*'] },
+  { id: 'eu-brighton', patterns: ['UKJ2*', 'UKJ3*', 'UKJ4*'] },
+  { id: 'eu-cambridge', patterns: ['UKH1*'] },
+  { id: 'eu-bath', patterns: ['UKK1*'] },
+  { id: 'eu-cornwall', patterns: ['UKK2*', 'UKK3*', 'UKK4*'] },
+  { id: 'eu-wales', patterns: ['UKL*'] },
+  { id: 'eu-stratford', patterns: ['UKG*', 'UKF*'] },
+  { id: 'eu-manchester', patterns: ['UKD3*', 'UKD4*', 'UKD6*', 'UKD7*'] },
+  { id: 'eu-lake-district', patterns: ['UKD1*'] },
+  { id: 'eu-york', patterns: ['UKE*', 'UKC*'] },
+  { id: 'eu-edinburgh', patterns: ['UKM7*', 'UKM8*', 'UKM9*'] },
+  { id: 'eu-highlands', patterns: ['UKM5*', 'UKM6*'] },
+  { id: 'eu-belfast', patterns: ['UKN*'] },
+
+  // Ireland (2)
+  { id: 'eu-dublin', patterns: ['IE06*'] },
+  { id: 'eu-galway', patterns: ['IE04*', 'IE05*'] },
+
+  // France (13)
+  { id: 'eu-paris', patterns: ['FR10*'] },
+  { id: 'eu-lille', patterns: ['FRE*'] },
+  { id: 'eu-mont-saint-michel', patterns: ['FRD*'] },
+  { id: 'eu-saint-malo', patterns: ['FRH*'] },
+  { id: 'eu-loire', patterns: ['FRB*', 'FRG*'] },
+  { id: 'eu-strasbourg', patterns: ['FRF1*'] },
+  { id: 'eu-dijon', patterns: ['FRC*', 'FRF2*', 'FRF3*'] },
+  { id: 'eu-lyon', patterns: ['FRK1*', 'FRK21', 'FRK22', 'FRK23', 'FRK25', 'FRK26'] },
+  { id: 'eu-chamonix', patterns: ['FRK24', 'FRK27', 'FRK28'] },
+  { id: 'eu-nice', patterns: ['FRL03', 'FRL05'] },
+  { id: 'eu-provence', patterns: ['FRL01', 'FRL02', 'FRL04', 'FRL06', 'FRM*'] },
+  { id: 'eu-bordeaux', patterns: ['FRI*'] },
+  { id: 'eu-carcassonne', patterns: ['FRJ*'] },
+
+  // Spain (9)
+  { id: 'eu-barcelona', patterns: ['ES51*'] },
+  { id: 'eu-valencia', patterns: ['ES52*'] },
+  { id: 'eu-mallorca', patterns: ['ES53*'] },
+  { id: 'eu-madrid', patterns: ['ES30*', 'ES42*', 'ES43*'] },
+  { id: 'eu-segovia', patterns: ['ES41*', 'ES24*'] },
+  { id: 'eu-san-sebastian', patterns: ['ES21*', 'ES22*', 'ES23*'] },
+  { id: 'eu-santiago', patterns: ['ES1*'] },
+  { id: 'eu-seville', patterns: ['ES612', 'ES613', 'ES615', 'ES618'] },
+  { id: 'eu-granada', patterns: ['ES611', 'ES614', 'ES616', 'ES617', 'ES62*'] },
+
+  // Portugal (3)
+  { id: 'eu-lisbon', patterns: ['PT17*', 'PT18*'] },
+  { id: 'eu-porto', patterns: ['PT11*', 'PT16*'] },
+  { id: 'eu-algarve', patterns: ['PT15*'] },
+
+  // Netherlands (3)
+  { id: 'eu-amsterdam', patterns: ['NL32*', 'NL1*', 'NL21*'] },
+  { id: 'eu-utrecht', patterns: ['NL31*', 'NL22*', 'NL23*'] },
+  { id: 'eu-rotterdam', patterns: ['NL33*', 'NL34*', 'NL4*'] },
+
+  // Belgium & Luxembourg (3)
+  { id: 'eu-brussels', patterns: ['BE1*', 'BE21*', 'BE22*', 'BE24*', 'BE3*'] },
+  { id: 'eu-bruges', patterns: ['BE23*', 'BE25*'] },
+  { id: 'eu-luxembourg', patterns: ['LU0*'] },
+
+  // Italy (10)
+  { id: 'eu-rome', patterns: ['ITI4*', 'ITI2*', 'ITI3*', 'ITF1*', 'ITF2*'] },
+  { id: 'eu-florence', patterns: ['ITI1*'] },
+  { id: 'eu-venice', patterns: ['ITH3*', 'ITH4*'] },
+  { id: 'eu-dolomites', patterns: ['ITH1*', 'ITH2*', 'ITH5*'] },
+  { id: 'eu-milan', patterns: ['ITC4*', 'ITC1*', 'ITC2*'] },
+  { id: 'eu-cinque-terre', patterns: ['ITC3*'] },
+  { id: 'eu-naples', patterns: ['ITF3*'] },
+  { id: 'eu-alberobello', patterns: ['ITF4*', 'ITF5*', 'ITF6*'] },
+  { id: 'eu-sicily', patterns: ['ITG1*'] },
+  { id: 'eu-sardinia', patterns: ['ITG2*'] },
+
+  // Germany (7)
+  { id: 'eu-munich', patterns: ['DE21*', 'DE22*', 'DE23*', 'DE27*'] },
+  { id: 'eu-rothenburg', patterns: ['DE24*', 'DE25*', 'DE26*'] },
+  { id: 'eu-berlin', patterns: ['DE3*', 'DE4*', 'DE8*', 'DEE*'] },
+  { id: 'eu-dresden', patterns: ['DED*', 'DEG*'] },
+  { id: 'eu-frankfurt', patterns: ['DE1*', 'DE7*', 'DEB*', 'DEC*'] },
+  { id: 'eu-cologne', patterns: ['DEA*'] },
+  { id: 'eu-hamburg', patterns: ['DE5*', 'DE6*', 'DE9*', 'DEF*'] },
+
+  // Switzerland & Liechtenstein (4)
+  { id: 'eu-zurich', patterns: ['CH03*', 'CH04*', 'CH05*', 'LI0*'] },
+  { id: 'eu-interlaken', patterns: ['CH02*', 'CH06*'] },
+  { id: 'eu-zermatt', patterns: ['CH012', 'CH07*'] },
+  { id: 'eu-geneva', patterns: ['CH011', 'CH013'] },
+
+  // Austria (3)
   { id: 'eu-vienna', patterns: ['AT1*', 'AT2*'] },
-  { id: 'eu-salzburg', patterns: ['AT3*'] },
-  // Central/East (6)
-  { id: 'eu-prague', patterns: ['CZ*'] },
+  { id: 'eu-salzburg', patterns: ['AT31*', 'AT32*'] },
+  { id: 'eu-innsbruck', patterns: ['AT33*', 'AT34*'] },
+
+  // Croatia & Slovenia (5)
+  { id: 'eu-plitvice', patterns: ['HR032', 'HR027'] },
+  { id: 'eu-dubrovnik', patterns: ['HR037'] },
+  { id: 'eu-split', patterns: ['HR033', 'HR034', 'HR035'] },
+  { id: 'eu-istria', patterns: ['HR031', 'HR036'] },
+  {
+    id: 'eu-ljubljana',
+    patterns: ['SI*', 'HR05*', 'HR06*', 'HR021', 'HR022', 'HR023', 'HR024', 'HR025', 'HR026', 'HR028'],
+  },
+
+  // Central & Eastern Europe (8)
+  { id: 'eu-prague', patterns: ['CZ01*', 'CZ02*', 'CZ04*', 'CZ05*'] },
+  { id: 'eu-cesky-krumlov', patterns: ['CZ03*', 'CZ06*', 'CZ07*', 'CZ08*'] },
   { id: 'eu-budapest', patterns: ['HU*'] },
-  { id: 'eu-krakow', patterns: ['PL21', 'PL22', 'PL51', 'PL52', 'PL72', 'PL82'] },
-  { id: 'eu-warsaw', patterns: ['PL4*', 'PL6*', 'PL71', 'PL81', 'PL84', 'PL9*'] },
+  { id: 'eu-krakow', patterns: ['PL2*', 'PL5*', 'PL72*', 'PL82*'] },
+  { id: 'eu-warsaw', patterns: ['PL71*', 'PL81*', 'PL84*', 'PL9*'] },
+  { id: 'eu-gdansk', patterns: ['PL4*', 'PL6*'] },
   { id: 'eu-bratislava', patterns: ['SK*'] },
   { id: 'eu-bucharest', patterns: ['RO*'] },
-  // Nordics (7)
+
+  // Nordics (10)
   { id: 'eu-copenhagen', patterns: ['DK*'] },
-  { id: 'eu-stockholm', patterns: ['SE1*', 'SE2*'] },
+  { id: 'eu-stockholm', patterns: ['SE1*'] },
+  { id: 'eu-gothenburg', patterns: ['SE2*'] },
   { id: 'eu-lapland-se', patterns: ['SE3*'] },
-  { id: 'eu-oslo', patterns: ['NO02', 'NO08', 'NO09'] },
-  { id: 'eu-bergen', patterns: ['NO06', 'NO07', 'NO0A'] },
-  { id: 'eu-helsinki', patterns: ['FI*'] },
-  { id: 'eu-reykjavik', patterns: ['IS00'] },
-  // Med / Balkans / Baltics (9)
-  { id: 'eu-athens', patterns: ['EL30', 'EL5*', 'EL6*'] },
-  { id: 'eu-santorini', patterns: ['EL4*'] },
-  { id: 'eu-dubrovnik', patterns: ['HR03'] },
-  { id: 'eu-ljubljana', patterns: ['SI*', 'HR02', 'HR05', 'HR06'] },
-  { id: 'eu-tallinn', patterns: ['EE00', 'LV00', 'LT*'] },
-  { id: 'eu-malta', patterns: ['MT00'] },
-  { id: 'eu-sofia', patterns: ['BG*', 'RS*', 'ME00', 'AL*', 'MK00'] },
-  { id: 'eu-istanbul', patterns: ['TR10', 'TR21', 'TR22', 'TR31', 'TR32', 'TR33', 'TR41', 'TR42'] },
-  { id: 'eu-cyprus', patterns: ['CY00'] },
+  { id: 'eu-oslo', patterns: ['NO02*', 'NO08*', 'NO09*'] },
+  { id: 'eu-bergen', patterns: ['NO0A*', 'NO06*'] },
+  { id: 'eu-tromso', patterns: ['NO07*'] },
+  { id: 'eu-helsinki', patterns: ['FI1B*', 'FI1C*', 'FI19*', 'FI20*'] },
+  { id: 'eu-rovaniemi', patterns: ['FI1D*'] },
+  { id: 'eu-reykjavik', patterns: ['IS0*'] },
+
+  // Mediterranean, Baltics & Balkans (12)
+  { id: 'eu-athens', patterns: ['EL3*', 'EL62*', 'EL63*', 'EL64*', 'EL65*'] },
+  { id: 'eu-meteora', patterns: ['EL5*', 'EL61*'] },
+  { id: 'eu-santorini', patterns: ['EL42*', 'EL41*'] },
+  { id: 'eu-crete', patterns: ['EL43*'] },
+  { id: 'eu-tallinn', patterns: ['EE0*'] },
+  { id: 'eu-riga', patterns: ['LV0*', 'LT*'] },
+  { id: 'eu-malta', patterns: ['MT0*'] },
+  { id: 'eu-kotor', patterns: ['ME0*', 'AL*'] },
+  { id: 'eu-sofia', patterns: ['BG*', 'RS*', 'MK*'] },
+  { id: 'eu-istanbul', patterns: ['TR10*', 'TR21*', 'TR22*', 'TR4*'] },
+  { id: 'eu-aegean-tr', patterns: ['TR3*'] },
+  { id: 'eu-cyprus', patterns: ['CY0*'] },
 ];
 
-const OVERSEAS_EXCLUDE = new Set([
-  'FRY1', 'FRY2', 'FRY3', 'FRY4', 'FRY5',
-  'ES70', 'ES63', 'ES64',
-  'PT20', 'PT30',
-  'NO0B',
-]);
+const OVERSEAS_EXCLUDE_PREFIXES = ['FRY', 'ES70', 'ES63', 'ES64', 'PT20', 'PT30', 'NO0B'];
 
 function matchesPattern(nutsId, pattern) {
   if (pattern.endsWith('*')) {
@@ -184,29 +376,39 @@ function matchesPattern(nutsId, pattern) {
 }
 
 async function buildEurope() {
-  console.log('Fetching Eurostat NUTS-2 TopoJSON...');
-  const url = 'https://gisco-services.ec.europa.eu/distribution/v2/nuts/topojson/NUTS_RG_20M_2021_4326_LEVL_2.json';
+  console.log('Fetching Eurostat NUTS-3 TopoJSON...');
+  const url = 'https://gisco-services.ec.europa.eu/distribution/v2/nuts/topojson/NUTS_RG_20M_2021_4326_LEVL_3.json';
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Eurostat fetch failed: ${res.status}`);
   const topo = await res.json();
   const objName = Object.keys(topo.objects)[0];
   const geoms = topo.objects[objName].geometries.filter(
-    (g) => !OVERSEAS_EXCLUDE.has(g.properties.NUTS_ID)
+    (g) => !OVERSEAS_EXCLUDE_PREFIXES.some((p) => g.properties.NUTS_ID.startsWith(p))
   );
 
-  // Also collect background eastern Turkey (non-istanbul) as neutral context if desired, or keep clean Europe silhouette
+  const seenNuts = new Map();
   const features = [];
+
   for (const reg of EUROPE_REGIONS) {
     const matched = geoms.filter((g) =>
       reg.patterns.some((p) => matchesPattern(g.properties.NUTS_ID, p))
     );
     if (matched.length === 0) {
-      throw new Error(`No NUTS-2 geometries matched for ${reg.id}`);
+      throw new Error(`No NUTS-3 geometries matched for ${reg.id}`);
     }
+    for (const g of matched) {
+      const nid = g.properties.NUTS_ID;
+      if (seenNuts.has(nid)) {
+        throw new Error(`Duplicate NUTS-3 match: ${nid} in both ${seenNuts.get(nid)} and ${reg.id}`);
+      }
+      seenNuts.set(nid, reg.id);
+    }
+
     const merged = topojson.merge(topo, matched);
     if (!merged || !merged.coordinates || merged.coordinates.length === 0) {
       throw new Error(`Empty merged geometry for ${reg.id}`);
     }
+
     features.push({
       type: 'Feature',
       id: reg.id,
@@ -215,46 +417,27 @@ async function buildEurope() {
         nutsCount: matched.length,
         centroid: getLargestPolygonCentroid(merged),
       },
-      geometry: {
-        type: merged.type,
-        coordinates: roundCoords(merged.coordinates, 3),
-      },
+      geometry: cleanGeometryRings(merged, 3),
     });
+  }
+
+  // Verify no non-Eastern-Turkey NUTS-3 polygons were accidentally omitted
+  const unmatched = geoms
+    .filter((g) => !seenNuts.has(g.properties.NUTS_ID))
+    .map((g) => g.properties.NUTS_ID)
+    .filter((nid) => !nid.startsWith('TR'));
+  if (unmatched.length > 0) {
+    console.warn('Warning: unmatched non-TR NUTS-3 polygons:', unmatched);
   }
 
   const out = { type: 'FeatureCollection', features };
   const outPath = path.join(geoOutDir, 'europe.geo.json');
   fs.writeFileSync(outPath, JSON.stringify(out));
-  console.log(`  -> Wrote ${features.length} Europe city-regions (${(fs.statSync(outPath).size / 1024).toFixed(1)} KB)`);
-}
-
-function normalizeRingWinding(ring, shouldBeExterior) {
-  const polyArea = geoArea({ type: 'Polygon', coordinates: [ring] });
-  const isExteriorOnSphere = polyArea < 2 * Math.PI;
-  if (shouldBeExterior !== isExteriorOnSphere) {
-    return [...ring].reverse();
-  }
-  return ring;
-}
-
-function normalizeGeometryWinding(geometry) {
-  if (geometry.type === 'Polygon') {
-    return {
-      type: 'Polygon',
-      coordinates: geometry.coordinates.map((ring, idx) =>
-        normalizeRingWinding(ring, idx === 0)
-      ),
-    };
-  }
-  if (geometry.type === 'MultiPolygon') {
-    return {
-      type: 'MultiPolygon',
-      coordinates: geometry.coordinates.map((poly) =>
-        poly.map((ring, idx) => normalizeRingWinding(ring, idx === 0))
-      ),
-    };
-  }
-  return geometry;
+  console.log(
+    `  -> Wrote ${features.length} Europe city-regions (${(
+      fs.statSync(outPath).size / 1024
+    ).toFixed(1)} KB)`
+  );
 }
 
 async function buildLondon() {
@@ -273,17 +456,19 @@ async function buildLondon() {
         name: f.properties.name,
         centroid: getLargestPolygonCentroid(fixedGeom),
       },
-      geometry: {
-        type: fixedGeom.type,
-        coordinates: roundCoords(fixedGeom.coordinates, 4),
-      },
+      geometry: cleanGeometryRings(fixedGeom, 4),
     };
   });
 
   const out = { type: 'FeatureCollection', features };
   const outPath = path.join(geoOutDir, 'london-boroughs.geo.json');
   fs.writeFileSync(outPath, JSON.stringify(out));
-  console.log(`  -> Wrote ${features.length} London boroughs (${(fs.statSync(outPath).size / 1024).toFixed(1)} KB)`);
+  console.log(
+    `  -> Wrote ${features.length} London boroughs (${(
+      fs.statSync(outPath).size / 1024
+    ).toFixed(1)} KB)`
+  );
+  console.log('London geoBounds:', geoBounds(out));
 }
 
 await buildWorld();

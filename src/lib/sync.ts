@@ -49,8 +49,16 @@ export type SyncStatus = 'local' | 'connecting' | 'live' | 'error';
 
 export const DEFAULT_PROFILE: ProfileSettings = {
   kaoriName: '香織',
-  meName: '僕',
+  meName: '航平',
 };
+
+export function normalizeProfile(profile?: Partial<ProfileSettings> | null): ProfileSettings {
+  const rawMe = profile?.meName?.trim();
+  return {
+    kaoriName: profile?.kaoriName?.trim() || DEFAULT_PROFILE.kaoriName,
+    meName: !rawMe || rawMe === '僕' ? DEFAULT_PROFILE.meName : rawMe,
+  };
+}
 
 const VAULT_META_KEY = 'va_vault_meta_v1';
 const SESSION_PASS_KEY = 'va_session_pass_v1';
@@ -80,17 +88,23 @@ export function createSampleState(): VoyageState {
       'ldn-greenwich': { kaori: true, me: true, memo: '本初子午線を2人でまたいで記念写真', updatedAt: now - 6000 },
       'ldn-portobello': { kaori: true, updatedAt: now - 5500 },
 
-      // Europe samples (Painting entire regions!)
+      // Europe fine-grained samples
       'eu-london': { kaori: true, me: true, updatedAt: now - 5000 },
       'eu-paris': { kaori: true, me: true, memo: 'ユーロスター週末旅！マレ地区のビストロとエッフェル塔', date: '2026-06', updatedAt: now - 4800 },
+      'eu-saint-malo': { kaoriFlag: true, meFlag: true, memo: '城壁の海の街とガレットを食べに！', updatedAt: now - 4700 },
       'eu-rome': { kaori: true, meFlag: true, memo: '次は秋のローマ＆バチカンへ2人で', updatedAt: now - 4500 },
       'eu-barcelona': { me: true, kaoriFlag: true, updatedAt: now - 4000 },
+      'eu-san-sebastian': { kaoriFlag: true, meFlag: true, memo: 'ピンチョス＆バスクチーズケーキ梯子旅！', updatedAt: now - 3800 },
+      'eu-seville': { kaori: true, updatedAt: now - 3700 },
       'eu-amsterdam': { kaori: true, me: true, updatedAt: now - 3500 },
+      'eu-utrecht': { me: true, updatedAt: now - 3400 },
+      'eu-plitvice': { kaoriFlag: true, meFlag: true, memo: '朝7時の木道ウォーキング憧れ！', updatedAt: now - 3200 },
       'eu-santorini': { kaoriFlag: true, meFlag: true, memo: '絶対イアの断崖ホテルから夕日を一緒に見たい！', updatedAt: now - 3000 },
+      'eu-lake-district': { me: true, kaoriFlag: true, updatedAt: now - 2700 },
       'eu-reykjavik': { kaoriFlag: true, meFlag: true, memo: '冬のオーロラ＆ブルーラグーン計画', updatedAt: now - 2500 },
       'eu-dubrovnik': { kaoriFlag: true, updatedAt: now - 2000 },
 
-      // World samples
+      // World + US States samples
       '392': { kaori: true, me: true, updatedAt: now - 1500 },
       '826': { kaori: true, me: true, updatedAt: now - 1400 },
       '250': { kaori: true, me: true, updatedAt: now - 1300 },
@@ -100,7 +114,9 @@ export function createSampleState(): VoyageState {
       '410': { kaori: true, me: true, updatedAt: now - 900 },
       '158': { kaori: true, me: true, updatedAt: now - 800 },
       '764': { me: true, updatedAt: now - 700 },
-      '840': { kaori: true, updatedAt: now - 600 },
+      'us-NY': { kaori: true, me: true, memo: 'クリスマスのニューヨークとブルックリン橋！', updatedAt: now - 620 },
+      'us-CA': { me: true, kaoriFlag: true, updatedAt: now - 600 },
+      'us-HI': { kaoriFlag: true, meFlag: true, updatedAt: now - 580 },
       '300': { kaoriFlag: true, meFlag: true, updatedAt: now - 500 },
       '352': { kaoriFlag: true, meFlag: true, updatedAt: now - 400 },
     },
@@ -126,10 +142,13 @@ export function mergeStates(local: VoyageState, remote: VoyageState): VoyageStat
     }
   }
 
-  const profile: ProfileSettings = {
-    kaoriName: remote.profile?.kaoriName || local.profile?.kaoriName || DEFAULT_PROFILE.kaoriName,
-    meName: remote.profile?.meName || local.profile?.meName || DEFAULT_PROFILE.meName,
-  };
+  const profile = normalizeProfile({
+    kaoriName: remote.profile?.kaoriName || local.profile?.kaoriName,
+    meName:
+      remote.profile?.meName && remote.profile.meName !== '僕'
+        ? remote.profile.meName
+        : local.profile?.meName,
+  });
 
   return { records: mergedRecords, profile };
 }
