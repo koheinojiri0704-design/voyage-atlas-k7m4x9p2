@@ -234,7 +234,8 @@ const EUROPE_REGIONS = [
   { id: 'eu-bath', patterns: ['UKK1*'] },
   { id: 'eu-cornwall', patterns: ['UKK2*', 'UKK3*', 'UKK4*'] },
   { id: 'eu-wales', patterns: ['UKL*'] },
-  { id: 'eu-stratford', patterns: ['UKG*', 'UKF*'] },
+  { id: 'eu-stoke-on-trent', patterns: ['UKG23', 'UKG24'] },
+  { id: 'eu-stratford', patterns: ['UKG1*', 'UKG21', 'UKG22', 'UKG3*', 'UKF*'] },
   { id: 'eu-manchester', patterns: ['UKD3*', 'UKD4*', 'UKD6*', 'UKD7*'] },
   { id: 'eu-lake-district', patterns: ['UKD1*'] },
   { id: 'eu-york', patterns: ['UKE*', 'UKC*'] },
@@ -363,7 +364,34 @@ const EUROPE_REGIONS = [
   { id: 'eu-sofia', patterns: ['BG*', 'RS*', 'MK*'] },
   { id: 'eu-istanbul', patterns: ['TR10*', 'TR21*', 'TR22*', 'TR4*'] },
   { id: 'eu-aegean-tr', patterns: ['TR3*'] },
+  { id: 'eu-antalya', patterns: ['TR6*'] },
+  { id: 'eu-cappadocia', patterns: ['TR5*', 'TR7*', 'TR8*', 'TR9*', 'TRA*', 'TRB*', 'TRC*'] },
   { id: 'eu-cyprus', patterns: ['CY0*'] },
+];
+
+const EUROPE_NEIGHBOR_COUNTRIES = [
+  // Balkans & Eastern Europe (5)
+  { id: 'eu-sarajevo', matchId: '070' },
+  { id: 'eu-pristina', matchName: 'Kosovo' },
+  { id: 'eu-chisinau', matchId: '498' },
+  { id: 'eu-kyiv', matchId: '804' },
+  { id: 'eu-minsk', matchId: '112' },
+  // Caucasus (3)
+  { id: 'eu-tbilisi', matchId: '268' },
+  { id: 'eu-yerevan', matchId: '051' },
+  { id: 'eu-baku', matchId: '031' },
+  // North Africa & Near East (5)
+  { id: 'eu-marrakech', matchId: '504' },
+  { id: 'eu-algiers', matchId: '012' },
+  { id: 'eu-tunis', matchId: '788' },
+  { id: 'eu-cairo', matchId: '818' },
+  { id: 'eu-petra', matchId: '400' },
+  // Central Asia (5)
+  { id: 'eu-samarkand', matchId: '860' },
+  { id: 'eu-almaty', matchId: '398' },
+  { id: 'eu-bishkek', matchId: '417' },
+  { id: 'eu-ashgabat', matchId: '795' },
+  { id: 'eu-dushanbe', matchId: '762' },
 ];
 
 const OVERSEAS_EXCLUDE_PREFIXES = ['FRY', 'ES70', 'ES63', 'ES64', 'PT20', 'PT30', 'NO0B'];
@@ -376,11 +404,18 @@ function matchesPattern(nutsId, pattern) {
 }
 
 async function buildEurope() {
-  console.log('Fetching Eurostat NUTS-3 TopoJSON...');
-  const url = 'https://gisco-services.ec.europa.eu/distribution/v2/nuts/topojson/NUTS_RG_20M_2021_4326_LEVL_3.json';
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Eurostat fetch failed: ${res.status}`);
-  const topo = await res.json();
+  let topo;
+  const cachedNutsPath = '/tmp/nuts3.json';
+  if (fs.existsSync(cachedNutsPath)) {
+    console.log('Reading cached Eurostat NUTS-3 TopoJSON from /tmp/nuts3.json...');
+    topo = JSON.parse(fs.readFileSync(cachedNutsPath, 'utf8'));
+  } else {
+    console.log('Fetching Eurostat NUTS-3 TopoJSON...');
+    const url = 'https://gisco-services.ec.europa.eu/distribution/v2/nuts/topojson/NUTS_RG_20M_2021_4326_LEVL_3.json';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Eurostat fetch failed: ${res.status}`);
+    topo = await res.json();
+  }
   const objName = Object.keys(topo.objects)[0];
   const geoms = topo.objects[objName].geometries.filter(
     (g) => !OVERSEAS_EXCLUDE_PREFIXES.some((p) => g.properties.NUTS_ID.startsWith(p))
@@ -421,20 +456,52 @@ async function buildEurope() {
     });
   }
 
-  // Verify no non-Eastern-Turkey NUTS-3 polygons were accidentally omitted
+  // Merge non-NUTS Europe-adjacent countries (Balkans, E. Europe, Caucasus, N. Africa, Central Asia)
+  const w50Path = path.join(rootDir, 'node_modules', 'world-atlas', 'countries-50m.json');
+  const w50Topo = JSON.parse(fs.readFileSync(w50Path, 'utf8'));
+  const w50Fc = topojson.feature(w50Topo, w50Topo.objects.countries);
+
+  for (const nc of EUROPE_NEIGHBOR_COUNTRIES) {
+    const found = w50Fc.features.find((f) => {
+      if (nc.matchId) {
+        const fid = f.id != null ? String(f.id).padStart(3, '0') : '';
+        return fid === nc.matchId;
+      }
+      return (f.properties?.name || '') === nc.matchName;
+    });
+    if (!found) {
+      throw new Error(`Neighbor country not found in countries-50m.json for ${nc.id}`);
+    }
+    const fixedGeom = normalizeGeometryWinding(found.geometry);
+    const area = geoArea(fixedGeom);
+    if (area > Math.PI) {
+      throw new Error(`Neighbor country ${nc.id} has inverted winding area ${area}`);
+    }
+    features.push({
+      type: 'Feature',
+      id: nc.id,
+      properties: {
+        id: nc.id,
+        nutsCount: 0,
+        centroid: getLargestPolygonCentroid(fixedGeom),
+      },
+      geometry: cleanGeometryRings(fixedGeom, 2),
+    });
+  }
+
+  // Verify no NUTS-3 polygons were accidentally omitted
   const unmatched = geoms
     .filter((g) => !seenNuts.has(g.properties.NUTS_ID))
-    .map((g) => g.properties.NUTS_ID)
-    .filter((nid) => !nid.startsWith('TR'));
+    .map((g) => g.properties.NUTS_ID);
   if (unmatched.length > 0) {
-    console.warn('Warning: unmatched non-TR NUTS-3 polygons:', unmatched);
+    console.warn('Warning: unmatched NUTS-3 polygons:', unmatched);
   }
 
   const out = { type: 'FeatureCollection', features };
   const outPath = path.join(geoOutDir, 'europe.geo.json');
   fs.writeFileSync(outPath, JSON.stringify(out));
   console.log(
-    `  -> Wrote ${features.length} Europe city-regions (${(
+    `  -> Wrote ${features.length} Europe & neighbor regions (${(
       fs.statSync(outPath).size / 1024
     ).toFixed(1)} KB)`
   );

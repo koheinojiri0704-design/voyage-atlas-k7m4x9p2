@@ -83,7 +83,14 @@ export interface EuropeCity {
   cityEn: string;
   regionJa: string;
   countryJa: string;
-  macroRegion: '西欧' | '南欧' | '中欧・東欧' | '北欧' | '英国・アイルランド';
+  macroRegion:
+    | '西欧'
+    | '南欧'
+    | '中欧・東欧'
+    | '北欧'
+    | '英国・アイルランド'
+    | '北アフリカ・中近東'
+    | 'コーカサス・中央アジア';
   flag: string;
   icon?: IconKey;
   coords: [number, number]; // [lng, lat]

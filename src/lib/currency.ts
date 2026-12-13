@@ -211,6 +211,23 @@ function getEuropeLocalCurrencyCode(countryJa: string): string {
   if (countryJa.includes('ポーランド')) return 'PLN';
   if (countryJa.includes('ルーマニア')) return 'RON';
   if (countryJa.includes('トルコ')) return 'TRY';
+  if (countryJa.includes('ボスニア')) return 'BAM';
+  if (countryJa.includes('モルドバ')) return 'MDL';
+  if (countryJa.includes('ウクライナ')) return 'UAH';
+  if (countryJa.includes('ベラルーシ')) return 'BYN';
+  if (countryJa.includes('ジョージア')) return 'GEL';
+  if (countryJa.includes('アルメニア')) return 'AMD';
+  if (countryJa.includes('アゼルバイジャン')) return 'AZN';
+  if (countryJa.includes('モロッコ')) return 'MAD';
+  if (countryJa.includes('アルジェリア')) return 'DZD';
+  if (countryJa.includes('チュニジア')) return 'TND';
+  if (countryJa.includes('エジプト')) return 'EGP';
+  if (countryJa.includes('ヨルダン')) return 'JOD';
+  if (countryJa.includes('ウズベキスタン')) return 'UZS';
+  if (countryJa.includes('カザフスタン')) return 'KZT';
+  if (countryJa.includes('キルギス')) return 'KGS';
+  if (countryJa.includes('トルクメニスタン')) return 'TMT';
+  if (countryJa.includes('タジキスタン')) return 'TJS';
   return 'EUR';
 }
 

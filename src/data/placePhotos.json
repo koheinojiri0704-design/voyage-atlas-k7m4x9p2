@@ -1062,6 +1062,11 @@
     "caption": "カーディフ城＆ウェールズ",
     "wiki": "https://en.wikipedia.org/wiki/Cardiff_Castle"
   },
+  "eu-stoke-on-trent": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Gladstone_pottery_museum_courtyard_2025.JPG/960px-Gladstone_pottery_museum_courtyard_2025.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ストーク＝オン＝トレントの伝統ボトル窯",
+    "wiki": "https://en.wikipedia.org/wiki/Gladstone_Pottery_Museum"
+  },
   "eu-stratford": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Shakespeare%27s_birthplace_Stratford_-_upon_-_Avon_-_panoramio.jpg/960px-Shakespeare%27s_birthplace_Stratford_-_upon_-_Avon_-_panoramio.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "ストラトフォード・アポン・エイヴォン",
@@ -1567,6 +1572,108 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Roca_de_Afrodita%2C_Chipre%2C_2021-12-10%2C_DD_65.jpg/960px-Roca_de_Afrodita%2C_Chipre%2C_2021-12-10%2C_DD_65.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "キプロス・地中海の絶景海岸",
     "wiki": "https://en.wikipedia.org/wiki/Petra_tou_Romiou"
+  },
+  "eu-sarajevo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Mostar_Old_Town_Panorama_2007.jpg/960px-Mostar_Old_Town_Panorama_2007.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "モスタル・スタリ・モスト＆サラエヴォ",
+    "wiki": "https://en.wikipedia.org/wiki/Stari_Most"
+  },
+  "eu-pristina": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/37_Prizreni_-_Xhamia_e_Sinan_Pash%C3%ABs_-_The_Sinan_Pasha_Moscue.JPG/960px-37_Prizreni_-_Xhamia_e_Sinan_Pash%C3%ABs_-_The_Sinan_Pasha_Moscue.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "プリズレン旧市街と石橋（コソボ）",
+    "wiki": "https://en.wikipedia.org/wiki/Prizren"
+  },
+  "eu-chisinau": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Stanca_deasupra_Rautului_Butuceni.jpg/960px-Stanca_deasupra_Rautului_Butuceni.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "オルヘイ・ヴェキ岩窟修道院（モルドバ）",
+    "wiki": "https://en.wikipedia.org/wiki/Old_Orhei"
+  },
+  "eu-kyiv": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/80-391-0151_Kyiv_St.Sophia%27s_Cathedral_RB_18_2_%28cropped%29.jpg/960px-80-391-0151_Kyiv_St.Sophia%27s_Cathedral_RB_18_2_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "キーウ・聖ソフィア大聖堂",
+    "wiki": "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral,_Kyiv"
+  },
+  "eu-minsk": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/%D0%9A%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%81_%D0%9C%D0%B8%D1%80%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B0%D0%BC%D0%BA%D0%B0.JPG/960px-%D0%9A%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%81_%D0%9C%D0%B8%D1%80%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B0%D0%BC%D0%BA%D0%B0.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ミール城（ベラルーシ）",
+    "wiki": "https://en.wikipedia.org/wiki/Mir_Castle_Complex"
+  },
+  "eu-antalya": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Paragliding_view_oludeniz_-_panoramio_%282%29.jpg/960px-Paragliding_view_oludeniz_-_panoramio_%282%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "アンタルヤ＆ターコイズ海岸",
+    "wiki": "https://en.wikipedia.org/wiki/%C3%96l%C3%BCdeniz"
+  },
+  "eu-cappadocia": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Cappadocia_balloon_trip%2C_Ortahisar_Castle_%2811893715185%29.jpg/960px-Cappadocia_balloon_trip%2C_Ortahisar_Castle_%2811893715185%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "カッパドキアの奇岩と熱気球",
+    "wiki": "https://en.wikipedia.org/wiki/Cappadocia"
+  },
+  "eu-tbilisi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Gergeti_Trinity_Church_09.23.jpg/960px-Gergeti_Trinity_Church_09.23.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "カズベギ天空教会＆トビリシ",
+    "wiki": "https://en.wikipedia.org/wiki/Gergeti_Trinity_Church"
+  },
+  "eu-yerevan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Monasterio_Khor_Virap%2C_Armenia%2C_2016-10-01%2C_DD_25.jpg/960px-Monasterio_Khor_Virap%2C_Armenia%2C_2016-10-01%2C_DD_25.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ホル・ヴィラップ修道院とアララト山",
+    "wiki": "https://en.wikipedia.org/wiki/Khor_Virap"
+  },
+  "eu-baku": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Maiden_tower_IMG_8521.jpg/960px-Maiden_tower_IMG_8521.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "バクー旧市街と乙女の塔",
+    "wiki": "https://en.wikipedia.org/wiki/Maiden_Tower_(Baku)",
+    "portrait": true
+  },
+  "eu-marrakech": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg/960px-Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "青の迷宮シャウエン＆マラケシュ",
+    "wiki": "https://en.wikipedia.org/wiki/Chefchaouen"
+  },
+  "eu-algiers": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/AlgerCasbah.jpg/960px-AlgerCasbah.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "アルジェのカスバ（アルジェリア）",
+    "wiki": "https://en.wikipedia.org/wiki/Casbah_of_Algiers",
+    "portrait": true
+  },
+  "eu-tunis": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Sidi_Chebaan.jpg/960px-Sidi_Chebaan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "白と青の街シディ・ブ・サイド",
+    "wiki": "https://en.wikipedia.org/wiki/Sidi_Bou_Said"
+  },
+  "eu-cairo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/960px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ギザの大ピラミッド",
+    "wiki": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza"
+  },
+  "eu-petra": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Al_Deir_Petra.JPG/960px-Al_Deir_Petra.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ペトラ遺跡エル・ハズネ",
+    "wiki": "https://en.wikipedia.org/wiki/Petra"
+  },
+  "eu-samarkand": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/RegistanSquare_Samarkand.jpg/960px-RegistanSquare_Samarkand.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "サマルカンド・レギスタン広場",
+    "wiki": "https://en.wikipedia.org/wiki/Registan"
+  },
+  "eu-almaty": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Kaindy_lake_south-east_Kazakhstan.jpg/960px-Kaindy_lake_south-east_Kazakhstan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "アルマトイ＆カインディ湖",
+    "wiki": "https://en.wikipedia.org/wiki/Lake_Kaindy"
+  },
+  "eu-bishkek": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Issykkul_plyag.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "caption": "天山山脈とイシククル湖",
+    "wiki": "https://en.wikipedia.org/wiki/Issyk-Kul"
+  },
+  "eu-ashgabat": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Darvasa_gas_crater_panorama.jpg/960px-Darvasa_gas_crater_panorama.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "地獄の門（ダルヴァザ）",
+    "wiki": "https://en.wikipedia.org/wiki/Darvaza_gas_crater"
+  },
+  "eu-dushanbe": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/%D0%9B%D0%B5%D0%B4%D0%BD%D0%B8%D0%BA_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85_%D0%BE%D1%84%D0%B8%D1%86%D0%B5%D1%80%D0%BE%D0%B2_%D1%8E%D0%B6%D0%BD._-_panoramio_%283%29.jpg/960px-%D0%9B%D0%B5%D0%B4%D0%BD%D0%B8%D0%BA_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D1%85_%D0%BE%D1%84%D0%B8%D1%86%D0%B5%D1%80%D0%BE%D0%B2_%D1%8E%D0%B6%D0%BD._-_panoramio_%283%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "パミール高原（タジキスタン）",
+    "wiki": "https://en.wikipedia.org/wiki/Pamir_Mountains"
   },
   "us-NY": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/960px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",

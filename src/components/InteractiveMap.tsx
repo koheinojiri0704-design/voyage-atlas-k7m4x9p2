@@ -102,6 +102,16 @@ const PRIORITY_EUROPE = new Set([
   'eu-helsinki',
   'eu-reykjavik',
   'eu-istanbul',
+  'eu-cappadocia',
+  'eu-sarajevo',
+  'eu-kyiv',
+  'eu-tbilisi',
+  'eu-marrakech',
+  'eu-tunis',
+  'eu-cairo',
+  'eu-petra',
+  'eu-samarkand',
+  'eu-almaty',
 ]);
 
 const PRIORITY_LONDON = new Set([
@@ -215,7 +225,7 @@ function getMedallionColors(status: ConquestStatus) {
 }
 
 function getMaxScale(mode: MapMode): number {
-  if (mode === 'europe') return 48;
+  if (mode === 'europe') return 65;
   return 90; // london & world (resolves Trafalgar<->National Gallery 1.32px & US DC<->MD 1.23px on 390px mobile)
 }
 
@@ -354,11 +364,11 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
     if (mode === 'europe') {
       const proj = geoAzimuthalEqualArea()
-        .rotate([-10, -52, 0])
+        .rotate([-20, -48, 0])
         .fitExtent(
           [
-            [24, 52],
-            [LOGICAL_W - 24, LOGICAL_H - 36],
+            [18, 46],
+            [LOGICAL_W - 18, LOGICAL_H - 32],
           ],
           europeGeo
         );
@@ -557,9 +567,9 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       flyToLngLat(-0.123, 51.511, isMobile ? 2.65 : 2.05, false, false);
     } else if (mode === 'europe') {
       if (isMobile) {
-        flyToLngLat(8.5, 49.5, 1.6, false, false);
+        flyToLngLat(10, 48.5, 2.35, false, false);
       } else {
-        applyCamera(0, 0, 1, false, true);
+        flyToLngLat(14, 48.5, 1.55, false, false);
       }
     } else {
       if (isMobile) {

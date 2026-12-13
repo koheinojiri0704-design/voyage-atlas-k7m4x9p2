@@ -18,10 +18,11 @@ interface ExploreDrawerProps {
 function normalizeSearchText(input: string): string {
   return input
     .toLowerCase()
-    .replace(/[・\s\-ー]/g, '')
+    .replace(/[・＝=\s\-ー]/g, '')
     .replace(/セビリヤ/g, 'セビリア')
     .replace(/プレトビツェ|プレトヴィツェ/g, 'プリトヴィツェ')
-    .replace(/ベネチア|ヴェネチア/g, 'ヴェネツィア');
+    .replace(/ベネチア|ヴェネチア/g, 'ヴェネツィア')
+    .replace(/サラエボ/g, 'サラエヴォ');
 }
 
 export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
@@ -93,7 +94,7 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
     mode === 'london'
       ? 'ロンドン名所を探す'
       : mode === 'europe'
-        ? 'ヨーロッパ都市・地域を探す（106地域）'
+        ? `ヨーロッパ＆周辺地域を探す（${EUROPE_CITIES.length}地域）`
         : '世界の国・アメリカの州を探す';
 
   return (
