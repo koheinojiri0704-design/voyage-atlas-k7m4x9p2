@@ -1,0 +1,87 @@
+:root {
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Fraunces', 'Noto Sans JP', Georgia, serif;
+
+  /* Map & Terrain Palette */
+  --ocean: #dceaf2;
+  --ocean-deep: #cbe0ec;
+  --land: #f7f4ec;
+  --land-hover: #efeadd;
+  --land-stroke: #cfc7b8;
+  --london-land: #f5f2e9;
+  --london-park: #dcebd9;
+  --london-park-stroke: #b5d2af;
+  --thames: #9ecae1;
+
+  /* Couple Conquest Colors */
+  --kaori: #e1495e;
+  --kaori-deep: #c9354a;
+  --kaori-soft: #fdecee;
+  --kaori-stroke: #f6b8c1;
+
+  --me: #2b7ae8;
+  --me-deep: #1d64cc;
+  --me-soft: #eaf3fe;
+  --me-stroke: #b2d1f9;
+
+  --both: #7c3aed;
+  --both-deep: #6d28d9;
+  --both-soft: #f3ecfe;
+  --both-stroke: #cbb4fa;
+
+  --flag-gold: #d97706;
+  --flag-soft: #fef3c7;
+
+  /* Editorial UI Surfaces */
+  --surface: #fffefa;
+  --surface-glass: rgba(255, 254, 250, 0.93);
+  --surface-muted: #f4f0e6;
+  --border: #e5dfd2;
+  --border-strong: #d3cbb9;
+  --ink: #1e242b;
+  --muted: #5c6773;
+  --subtle: #88929c;
+
+  --shadow-sm: 0 2px 8px rgba(30, 36, 43, 0.06);
+  --shadow-md: 0 8px 28px rgba(30, 36, 43, 0.10);
+  --shadow-lg: 0 18px 48px rgba(30, 36, 43, 0.16);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--ocean);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}

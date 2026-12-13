@@ -1,0 +1,190 @@
+import React, { useMemo, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import { LONDON_LANDMARKS } from '../data/londonLandmarks';
+import { EUROPE_CITIES } from '../data/europeCities';
+import { WORLD_COUNTRIES } from '../data/worldCountries';
+import { MapMode, PlaceRecord, ProfileSettings, StatusFilter } from '../data/types';
+import { getConquestStatus } from '../lib/stats';
+
+interface ExploreDrawerProps {
+  open: boolean;
+  mode: MapMode;
+  records: Record<string, PlaceRecord>;
+  profile: ProfileSettings;
+  onClose: () => void;
+  onPickPlace: (id: string) => void;
+}
+
+export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
+  open,
+  mode,
+  records,
+  profile,
+  onClose,
+  onPickPlace,
+}) => {
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+
+  const items = useMemo(() => {
+    const q = query.trim().toLowerCase();
+
+    const rawList =
+      mode === 'london'
+        ? LONDON_LANDMARKS.map((l) => ({
+            id: l.id,
+            title: l.nameJa,
+            sub: `${l.borough} ・ ${l.costTier} ・ 難易度${'★'.repeat(l.difficulty)}`,
+            searchStr: `${l.nameJa} ${l.nameEn} ${l.borough} ${l.nearestTube}`.toLowerCase(),
+          }))
+        : mode === 'europe'
+          ? EUROPE_CITIES.map((c) => ({
+              id: c.id,
+              title: `${c.flag} ${c.cityJa}`,
+              sub: `${c.countryJa}（${c.regionJa}） ・ ${c.costTier}`,
+              searchStr: `${c.cityJa} ${c.cityEn} ${c.countryJa} ${c.regionJa} ${c.subCities.join(' ')}`.toLowerCase(),
+            }))
+          : WORLD_COUNTRIES.map((w) => ({
+              id: w.id,
+              title: `${w.flag} ${w.nameJa}`,
+              sub: `${w.continent} ・ ${w.costTier} ・ 難易度${'★'.repeat(w.difficulty)}`,
+              searchStr: `${w.nameJa} ${w.nameEn} ${w.continent}`.toLowerCase(),
+            }));
+
+    return rawList.filter((item) => {
+      if (q && !item.searchStr.includes(q)) return false;
+      const rec = records[item.id];
+      const st = getConquestStatus(rec);
+      const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
+      const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
+
+      if (statusFilter === 'both') return st === 'both';
+      if (statusFilter === 'kaori') return st === 'kaori';
+      if (statusFilter === 'me') return st === 'me';
+      if (statusFilter === 'flagged') return hasFlag;
+      if (statusFilter === 'mutualFlag') return mutualFlag;
+      if (statusFilter === 'unvisited') return st === 'none';
+      return true;
+    });
+  }, [mode, query, statusFilter, records]);
+
+  if (!open) return null;
+
+  const filterLabels: Array<{ key: StatusFilter; label: string }> = [
+    { key: 'all', label: 'すべて' },
+    { key: 'both', label: '🟣 2人制覇' },
+    { key: 'kaori', label: `🔴 ${profile.kaoriName}のみ` },
+    { key: 'me', label: `🔵 ${profile.meName}のみ` },
+    { key: 'mutualFlag', label: '✨ 2人とも行きたい' },
+    { key: 'flagged', label: '🚩 行きたい旗' },
+    { key: 'unvisited', label: '未踏' },
+  ];
+
+  const modeTitle =
+    mode === 'london'
+      ? 'ロンドン名所を探す'
+      : mode === 'europe'
+        ? 'ヨーロッパ都市・地域を探す'
+        : '世界の国を探す';
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 className="modal-title">{modeTitle}</h2>
+          <button type="button" className="close-circle-btn" aria-label="閉じる" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <div style={{ position: 'relative' }}>
+            <Search
+              size={16}
+              style={{
+                position: 'absolute',
+                left: 12,
+                top: 14,
+                color: 'var(--muted)',
+              }}
+            />
+            <input
+              type="text"
+              className="text-input"
+              style={{ paddingLeft: 36 }}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                mode === 'london'
+                  ? 'スポット名、区、駅名で検索...'
+                  : mode === 'europe'
+                    ? '都市名、国名、地域名で検索...'
+                    : '国名、英語名、地域で検索...'
+              }
+              autoFocus
+            />
+          </div>
+
+          <div className="filter-pills">
+            {filterLabels.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                className={`filter-pill ${statusFilter === f.key ? 'active' : ''}`}
+                onClick={() => setStatusFilter(f.key)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ fontSize: '0.75rem', color: 'var(--muted)', marginBottom: 8 }}>
+            {items.length}件表示
+          </div>
+
+          <div className="explore-list">
+            {items.map((item) => {
+              const rec = records[item.id];
+              const st = getConquestStatus(rec);
+              const badgeLabel =
+                st === 'both'
+                  ? '2人制覇'
+                  : st === 'kaori'
+                    ? profile.kaoriName
+                    : st === 'me'
+                      ? profile.meName
+                      : rec?.kaoriFlag && rec?.meFlag
+                        ? '✨ 両方旗'
+                        : rec?.kaoriFlag || rec?.meFlag
+                          ? '🚩 旗'
+                          : '未踏';
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="explore-item"
+                  onClick={() => {
+                    onPickPlace(item.id);
+                    onClose();
+                  }}
+                >
+                  <div className="explore-main">
+                    <div className="explore-name">{item.title}</div>
+                    <div className="explore-meta">{item.sub}</div>
+                  </div>
+                  <span className={`status-badge ${st}`}>{badgeLabel}</span>
+                </button>
+              );
+            })}
+            {items.length === 0 && (
+              <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--muted)' }}>
+                条件に合う場所がありませんでした
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

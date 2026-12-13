@@ -1,0 +1,336 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Calendar,
+  Check,
+  CloudSun,
+  Compass,
+  Flag,
+  MapPin,
+  NotebookPen,
+  Sparkles,
+  TrainFront,
+  Wallet,
+  X,
+} from 'lucide-react';
+import { Actor, AnyDestination, PlaceRecord, ProfileSettings } from '../data/types';
+import { BoroughStat, getConquestStatus } from '../lib/stats';
+
+interface DestinationSheetProps {
+  destination: AnyDestination | null;
+  record?: PlaceRecord;
+  profile: ProfileSettings;
+  boroughStats: Record<string, BoroughStat>;
+  onClose: () => void;
+  onToggleVisit: (id: string, who: Actor) => void;
+  onToggleFlag: (id: string, who: Actor) => void;
+  onUpdateNote: (id: string, memo: string, date: string) => void;
+}
+
+function renderDifficultyStars(diff: number): string {
+  return '★'.repeat(diff) + '☆'.repeat(5 - diff);
+}
+
+export const DestinationSheet: React.FC<DestinationSheetProps> = ({
+  destination,
+  record,
+  profile,
+  boroughStats,
+  onClose,
+  onToggleVisit,
+  onToggleFlag,
+  onUpdateNote,
+}) => {
+  const [memoDraft, setMemoDraft] = useState(record?.memo || '');
+  const [dateDraft, setDateDraft] = useState(record?.date || '');
+
+  const destId = destination?.item.id || null;
+
+  useEffect(() => {
+    setMemoDraft(record?.memo || '');
+    setDateDraft(record?.date || '');
+  }, [destId, record?.memo, record?.date]);
+
+  if (!destination) {
+    return (
+      <>
+        <div className="sheet-backdrop" />
+        <aside className="dest-sheet" aria-hidden="true" />
+      </>
+    );
+  }
+
+  const status = getConquestStatus(record);
+  const kaoriDone = Boolean(record?.kaori);
+  const meDone = Boolean(record?.me);
+  const kaoriFlag = Boolean(record?.kaoriFlag);
+  const meFlag = Boolean(record?.meFlag);
+  const mutualFlag = kaoriFlag && meFlag;
+
+  let kicker = '';
+  let title = '';
+  let subtitle = '';
+  let summary = '';
+  let highlights: string[] = [];
+  let costTier = '';
+  let costDetail = '';
+  let difficulty = 1;
+  let difficultyNote = '';
+  let climate = '';
+  let bestSeason = '';
+  let extraLondon: { tube: string; borough: string; bStat?: BoroughStat } | null = null;
+  let extraEurope: { regionJa: string; subCities: string[]; stayTip: string } | null = null;
+
+  if (destination.mode === 'london') {
+    const lm = destination.item;
+    kicker = `🇬🇧 ロンドン ・ ${lm.borough}`;
+    title = lm.nameJa;
+    subtitle = lm.nameEn;
+    summary = lm.summary;
+    highlights = lm.highlights;
+    costTier = lm.costTier;
+    costDetail = lm.costDetail;
+    difficulty = lm.difficulty;
+    difficultyNote = lm.difficultyNote;
+    climate = lm.climateTip;
+    bestSeason = lm.bestSeason;
+    extraLondon = {
+      tube: lm.nearestTube,
+      borough: lm.borough,
+      bStat: boroughStats[lm.borough],
+    };
+  } else if (destination.mode === 'europe') {
+    const c = destination.item;
+    kicker = `${c.flag} ${c.countryJa} ・ ${c.macroRegion}`;
+    title = c.cityJa;
+    subtitle = `${c.cityEn} — 塗られる地域: ${c.regionJa}`;
+    summary = c.summary;
+    highlights = c.highlights;
+    costTier = c.costTier;
+    costDetail = c.costDetail;
+    difficulty = c.difficulty;
+    difficultyNote = c.difficultyNote;
+    climate = c.climate;
+    bestSeason = c.bestSeason;
+    extraEurope = {
+      regionJa: c.regionJa,
+      subCities: c.subCities,
+      stayTip: c.stayTip,
+    };
+  } else {
+    const w = destination.item;
+    kicker = `${w.flag} ${w.continent}`;
+    title = w.nameJa;
+    subtitle = w.nameEn;
+    summary = w.summary;
+    highlights = w.highlights;
+    costTier = w.costTier;
+    costDetail = w.costDetail;
+    difficulty = w.difficulty;
+    difficultyNote = w.difficultyNote;
+    climate = w.climate;
+    bestSeason = w.bestSeason;
+  }
+
+  const statusText =
+    status === 'both'
+      ? `🟣 ${profile.kaoriName} ＆ ${profile.meName} 2人とも制覇済み！`
+      : status === 'kaori'
+        ? `🔴 ${profile.kaoriName} が制覇済み（次は2人で制覇しよう！）`
+        : status === 'me'
+          ? `🔵 ${profile.meName} が制覇済み（次は2人で制覇しよう！）`
+          : '🗺️ まだ未踏の場所 — 記録や行きたい旗を立てよう';
+
+  return (
+    <>
+      <div className="sheet-backdrop open" onClick={onClose} />
+      <aside className="dest-sheet open" aria-label={title}>
+        <div className="sheet-handle" />
+        <div className="sheet-header">
+          <div style={{ minWidth: 0 }}>
+            <div className="sheet-kicker">
+              <MapPin size={13} />
+              <span>{kicker}</span>
+            </div>
+            <h2 className="sheet-title">{title}</h2>
+            <p className="sheet-subtitle">{subtitle}</p>
+          </div>
+          <button
+            type="button"
+            className="close-circle-btn"
+            aria-label="閉じる"
+            onClick={onClose}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="sheet-body">
+          <div className={`status-banner ${status}`}>
+            <span>{statusText}</span>
+          </div>
+
+          {/* 1-tap Conquest Buttons */}
+          <div className="action-grid">
+            <button
+              type="button"
+              className={`toggle-visit-btn ${kaoriDone ? 'kaori-on' : ''}`}
+              onClick={() => onToggleVisit(destination.item.id, 'kaori')}
+            >
+              {kaoriDone ? <Check size={17} /> : <span className="dot-k" />}
+              <span>{profile.kaoriName} 行った</span>
+            </button>
+            <button
+              type="button"
+              className={`toggle-visit-btn ${meDone ? 'me-on' : ''}`}
+              onClick={() => onToggleVisit(destination.item.id, 'me')}
+            >
+              {meDone ? <Check size={17} /> : <span className="dot-m" />}
+              <span>{profile.meName} 行った</span>
+            </button>
+          </div>
+
+          {/* Wishlist Flag Buttons */}
+          <div className="action-grid">
+            <button
+              type="button"
+              className={`flag-btn ${kaoriFlag ? 'flag-k-on' : ''}`}
+              onClick={() => onToggleFlag(destination.item.id, 'kaori')}
+            >
+              <Flag size={14} />
+              <span>{profile.kaoriName} 行きたい旗</span>
+            </button>
+            <button
+              type="button"
+              className={`flag-btn ${meFlag ? 'flag-m-on' : ''}`}
+              onClick={() => onToggleFlag(destination.item.id, 'me')}
+            >
+              <Flag size={14} />
+              <span>{profile.meName} 行きたい旗</span>
+            </button>
+          </div>
+
+          {mutualFlag && (
+            <div className="mutual-flag-pill">
+              <Sparkles size={15} />
+              <span>2人とも行きたい場所！次の旅の最有力候補</span>
+            </div>
+          )}
+
+          {/* Evocative Summary */}
+          <p className="summary-prose">{summary}</p>
+
+          {/* Highlight Chips */}
+          <div className="highlights-row">
+            {highlights.map((h) => (
+              <span key={h} className="highlight-chip">
+                ✦ {h}
+              </span>
+            ))}
+          </div>
+
+          {/* Travel Intelligence Cards */}
+          <div className="intel-list">
+            {extraEurope && (
+              <div className="intel-card" style={{ background: '#f8f5ec' }}>
+                <div className="intel-top">
+                  <span className="intel-label">🎨 攻略で塗られる地域</span>
+                  <span className="intel-badge">{extraEurope.regionJa}</span>
+                </div>
+                <p className="intel-detail" style={{ marginBottom: 4 }}>
+                  同エリアの街: {extraEurope.subCities.join(' / ')}
+                </p>
+                <p className="intel-detail" style={{ color: 'var(--muted)', fontSize: '0.78rem' }}>
+                  💡 {extraEurope.stayTip}
+                </p>
+              </div>
+            )}
+
+            {extraLondon && (
+              <div className="intel-card" style={{ background: '#f8f5ec' }}>
+                <div className="intel-top">
+                  <span className="intel-label">
+                    <TrainFront size={14} />
+                    最寄り駅・区（Borough）
+                  </span>
+                  <span className="intel-badge">
+                    {extraLondon.bStat
+                      ? `${extraLondon.borough} (${extraLondon.bStat.either}/${extraLondon.bStat.total})`
+                      : extraLondon.borough}
+                  </span>
+                </div>
+                <p className="intel-detail">🚇 {extraLondon.tube}</p>
+              </div>
+            )}
+
+            <div className="intel-card">
+              <div className="intel-top">
+                <span className="intel-label">
+                  <Wallet size={14} />
+                  コスト感
+                </span>
+                <span className="intel-badge">{costTier}</span>
+              </div>
+              <p className="intel-detail">{costDetail}</p>
+            </div>
+
+            <div className="intel-card">
+              <div className="intel-top">
+                <span className="intel-label">
+                  <Compass size={14} />
+                  旅の難易度
+                </span>
+                <span className="intel-badge diff-stars">{renderDifficultyStars(difficulty)}</span>
+              </div>
+              <p className="intel-detail">{difficultyNote}</p>
+            </div>
+
+            <div className="intel-card">
+              <div className="intel-top">
+                <span className="intel-label">
+                  <CloudSun size={14} />
+                  気候・ベストシーズン
+                </span>
+                <span className="intel-badge">{bestSeason}</span>
+              </div>
+              <p className="intel-detail">{climate}</p>
+            </div>
+          </div>
+
+          {/* Synced Couple Memo */}
+          <div className="memo-section">
+            <label className="field-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <NotebookPen size={14} />
+              2人の思い出メモ・行きたい理由（リアルタイム同期）
+            </label>
+            <textarea
+              className="memo-textarea"
+              value={memoDraft}
+              placeholder="行った日の思い出、食べたいグルメ、泊まりたいホテルなどをメモ..."
+              onChange={(e) => {
+                const v = e.target.value;
+                setMemoDraft(v);
+                onUpdateNote(destination.item.id, v, dateDraft);
+              }}
+            />
+
+            <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Calendar size={15} style={{ color: 'var(--muted)' }} />
+              <input
+                type="text"
+                className="text-input"
+                style={{ height: 36, fontSize: '0.82rem' }}
+                value={dateDraft}
+                placeholder="訪問時期メモ (例: 2026-08 / 来年の夏目標)"
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setDateDraft(v);
+                  onUpdateNote(destination.item.id, memoDraft, v);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+};
