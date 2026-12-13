@@ -1459,3 +1459,61 @@
   margin-bottom: 12px;
 }
 
+/* === MULTI-CURRENCY COST BREAKDOWN === */
+.cost-currency-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0 7px;
+}
+
+.cost-currency-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+}
+
+.cost-currency-row.tone-gbp {
+  background: #f4f8ff;
+  border-color: #dbe7fb;
+}
+
+.cost-currency-row.tone-jpy {
+  background: #fdf9f2;
+  border-color: #efe3ce;
+}
+
+.cost-currency-row.tone-local {
+  background: #fff;
+  border-color: var(--border);
+}
+
+.cost-cur-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cost-cur-val {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  margin-left: auto;
+}
+
+.cost-rate-hint {
+  margin: 4px 0 0;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+

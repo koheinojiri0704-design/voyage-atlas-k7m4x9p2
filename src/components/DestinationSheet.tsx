@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { Actor, AnyDestination, IconKey, PlaceRecord, ProfileSettings } from '../data/types';
+import { getMultiCurrencyCost } from '../lib/currency';
 import { BoroughStat, getConquestStatus } from '../lib/stats';
 import { PlaceIllustrationBadge, resolveDestinationIcon } from './PlaceIllustration';
 import placePhotosRaw from '../data/placePhotos.json';
@@ -90,6 +91,7 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
   const kaoriFlag = Boolean(record?.kaoriFlag);
   const meFlag = Boolean(record?.meFlag);
   const mutualFlag = kaoriFlag && meFlag;
+  const costBreakdown = getMultiCurrencyCost(destination);
 
   let kicker = '';
   let title = '';
@@ -97,7 +99,6 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
   let summary = '';
   let highlights: string[] = [];
   let costTier = '';
-  let costDetail = '';
   let difficulty = 1;
   let difficultyNote = '';
   let climate = '';
@@ -114,7 +115,6 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
     summary = lm.summary;
     highlights = lm.highlights;
     costTier = lm.costTier;
-    costDetail = lm.costDetail;
     difficulty = lm.difficulty;
     difficultyNote = lm.difficultyNote;
     climate = lm.climateTip;
@@ -133,7 +133,6 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
     summary = c.summary;
     highlights = c.highlights;
     costTier = c.costTier;
-    costDetail = c.costDetail;
     difficulty = c.difficulty;
     difficultyNote = c.difficultyNote;
     climate = c.climate;
@@ -152,7 +151,6 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
     summary = w.summary;
     highlights = w.highlights;
     costTier = w.costTier;
-    costDetail = w.costDetail;
     difficulty = w.difficulty;
     difficultyNote = w.difficultyNote;
     climate = w.climate;
@@ -346,7 +344,18 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
                 </span>
                 <span className="intel-badge">{costTier}</span>
               </div>
-              <p className="intel-detail">{costDetail}</p>
+              <div className="cost-currency-list">
+                {costBreakdown.rows.map((row) => (
+                  <div key={row.code + row.kind} className={`cost-currency-row tone-${row.tone}`}>
+                    <span className="cost-cur-tag">{row.tag}</span>
+                    <span className="cost-cur-val">{row.amount}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="intel-detail">{costBreakdown.note}</p>
+              <p className="cost-rate-hint">
+                ※{costBreakdown.unitLabel}・{costBreakdown.rateHint}
+              </p>
             </div>
 
             <div className="intel-card">
