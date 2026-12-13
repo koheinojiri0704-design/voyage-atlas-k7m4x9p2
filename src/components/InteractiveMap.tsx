@@ -184,22 +184,38 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   onGacha,
 }) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const transformLayerRef = useRef<HTMLDivElement | null>(null);
+
   const [hoverId, setHoverId] = useState<string | null>(null);
-  const [vpSize, setVpSize] = useState({ w: 1000, h: 680 });
+  const [vpSize, setVpSize] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1000,
+    h: typeof window !== 'undefined' ? window.innerHeight : 680,
+  }));
+  const vpSizeRef = useRef(vpSize);
+  vpSizeRef.current = vpSize;
 
-  const [transform, setTransform] = useState({ tx: 0, ty: 0, scale: 1 });
-  const [isAnimating, setIsAnimating] = useState(false);
+  const camRef = useRef({ tx: 0, ty: 0, scale: 1 });
+  const [settledScale, setSettledScale] = useState(1);
+  const wheelSyncTimerRef = useRef<number | null>(null);
 
-  const transformRef = useRef(transform);
-  transformRef.current = transform;
-
-  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const gestureRef = useRef<{
-    startX: number;
-    startY: number;
+    mode: 'none' | 'pan' | 'pinch';
+    lastX: number;
+    lastY: number;
     moved: number;
-    lastPinchDist: number | null;
-  }>({ startX: 0, startY: 0, moved: 0, lastPinchDist: null });
+    lastDist: number;
+    lastMidX: number;
+    lastMidY: number;
+  }>({
+    mode: 'none',
+    lastX: 0,
+    lastY: 0,
+    moved: 0,
+    lastDist: 0,
+    lastMidX: 0,
+    lastMidY: 0,
+  });
 
   // Measure viewport dimensions cleanly
   useEffect(() => {
@@ -301,12 +317,70 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     return { kind: 'world' as const, proj, spherePath, graticulePath, countries, callouts };
   }, [mode]);
 
+  const clampCamera = useCallback((tx: number, ty: number, scale: number) => {
+    const { w, h } = vpSizeRef.current;
+    const clampedScale = Math.max(0.85, Math.min(14, scale));
+    const fitScale = Math.min(w / LOGICAL_W, h / LOGICAL_H);
+    const offsetX = (w - LOGICAL_W * fitScale) / 2;
+    const offsetY = (h - LOGICAL_H * fitScale) / 2;
+    const contentW = LOGICAL_W * fitScale * clampedScale;
+    const contentH = LOGICAL_H * fitScale * clampedScale;
+
+    const minTx = w * 0.25 - (offsetX * clampedScale + contentW);
+    const maxTx = w * 0.75 - offsetX * clampedScale;
+    const minTy = h * 0.22 - (offsetY * clampedScale + contentH);
+    const maxTy = h * 0.78 - offsetY * clampedScale;
+
+    return {
+      tx: Math.max(minTx, Math.min(maxTx, tx)),
+      ty: Math.max(minTy, Math.min(maxTy, ty)),
+      scale: clampedScale,
+    };
+  }, []);
+
+  const applyCamera = useCallback(
+    (tx: number, ty: number, scale: number, animate = false, syncScale = false) => {
+      const next = clampCamera(tx, ty, scale);
+      camRef.current = next;
+      const layer = transformLayerRef.current;
+      if (layer) {
+        layer.style.transition = animate
+          ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
+          : 'none';
+        layer.style.transform = `translate3d(${next.tx}px, ${next.ty}px, 0) scale(${next.scale})`;
+      }
+      if (syncScale) {
+        setSettledScale((prev) => (Math.abs(prev - next.scale) > 0.01 ? next.scale : prev));
+      }
+    },
+    [clampCamera]
+  );
+
+  const cancelAnimationAndSyncCam = useCallback(() => {
+    const layer = transformLayerRef.current;
+    if (!layer) return;
+    const computed = window.getComputedStyle(layer).transform;
+    if (computed && computed !== 'none') {
+      try {
+        const m = new DOMMatrixReadOnly(computed);
+        if (Number.isFinite(m.a) && m.a > 0) {
+          camRef.current = { tx: m.e, ty: m.f, scale: m.a };
+        }
+      } catch {
+        // Fallback to camRef
+      }
+    }
+    layer.style.transition = 'none';
+    const cur = camRef.current;
+    layer.style.transform = `translate3d(${cur.tx}px, ${cur.ty}px, 0) scale(${cur.scale})`;
+  }, []);
+
   const flyToLngLat = useCallback(
-    (lng: number, lat: number, targetScale: number, shiftForSheet = false) => {
+    (lng: number, lat: number, targetScale: number, shiftForSheet = false, animate = true) => {
       const projected = mapGeometry.proj([lng, lat]);
       if (!projected) return;
       const [sx, sy] = projected;
-      const { w, h } = vpSize;
+      const { w, h } = vpSizeRef.current;
       const fitScale = Math.min(w / LOGICAL_W, h / LOGICAL_H);
       const offsetX = (w - LOGICAL_W * fitScale) / 2;
       const offsetY = (h - LOGICAL_H * fitScale) / 2;
@@ -320,148 +394,282 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         else targetScreenY = h * 0.34;
       }
 
-      setIsAnimating(true);
-      setTransform({
-        tx: targetScreenX - px * targetScale,
-        ty: targetScreenY - py * targetScale,
-        scale: targetScale,
-      });
+      applyCamera(
+        targetScreenX - px * targetScale,
+        targetScreenY - py * targetScale,
+        targetScale,
+        animate,
+        true
+      );
     },
-    [mapGeometry, vpSize]
+    [mapGeometry, applyCamera]
   );
 
   const resetView = useCallback(() => {
-    setIsAnimating(true);
     if (mode === 'london') {
-      flyToLngLat(-0.123, 51.511, 2.05, false);
+      flyToLngLat(-0.123, 51.511, 2.05, false, true);
     } else {
-      setTransform({ tx: 0, ty: 0, scale: 1 });
+      applyCamera(0, 0, 1, true, true);
     }
-  }, [mode, flyToLngLat]);
+  }, [mode, flyToLngLat, applyCamera]);
 
-  // Reset / frame cleanly when switching maps
+  // Initial / mode-switch framing tailored for desktop vs mobile portrait
   useEffect(() => {
+    const isMobile = vpSizeRef.current.w < 680;
     if (mode === 'london') {
-      const timer = window.setTimeout(() => {
-        flyToLngLat(-0.123, 51.511, 2.05, false);
-      }, 20);
-      return () => clearTimeout(timer);
+      flyToLngLat(-0.123, 51.511, isMobile ? 2.65 : 2.05, false, false);
+    } else if (mode === 'europe') {
+      if (isMobile) {
+        flyToLngLat(8.5, 49.5, 1.6, false, false);
+      } else {
+        applyCamera(0, 0, 1, false, true);
+      }
     } else {
-      setIsAnimating(false);
-      setTransform({ tx: 0, ty: 0, scale: 1 });
+      if (isMobile) {
+        flyToLngLat(20, 26, 1.55, false, false);
+      } else {
+        applyCamera(0, 0, 1, false, true);
+      }
     }
-  }, [mode]);
+  }, [mode, flyToLngLat, applyCamera]);
 
   // Fly smoothly when parent triggers flyTarget
   useEffect(() => {
     if (!flyTarget) return;
     const defaultZoom = mode === 'london' ? 2.8 : mode === 'europe' ? 2.4 : 2.8;
-    flyToLngLat(flyTarget.lng, flyTarget.lat, flyTarget.zoom || defaultZoom, true);
+    flyToLngLat(flyTarget.lng, flyTarget.lat, flyTarget.zoom || defaultZoom, true, true);
   }, [flyTarget, flyToLngLat, mode]);
 
-  const zoomAtPoint = (clientX: number, clientY: number, factor: number) => {
-    const el = viewportRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const cx = clientX - rect.left;
-    const cy = clientY - rect.top;
-    const cur = transformRef.current;
-    const nextScale = Math.max(0.85, Math.min(14, cur.scale * factor));
-    const ratio = nextScale / cur.scale;
-    setIsAnimating(false);
-    setTransform({
-      tx: cx - (cx - cur.tx) * ratio,
-      ty: cy - (cy - cur.ty) * ratio,
-      scale: nextScale,
-    });
-  };
+  const zoomAtPoint = useCallback(
+    (clientX: number, clientY: number, factor: number, syncNow: boolean, animate = false) => {
+      const el = canvasRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const cx = clientX - rect.left;
+      const cy = clientY - rect.top;
+      const cur = camRef.current;
+      const nextScale = Math.max(0.85, Math.min(14, cur.scale * factor));
+      const ratio = nextScale / cur.scale;
+      applyCamera(
+        cx - (cx - cur.tx) * ratio,
+        cy - (cy - cur.ty) * ratio,
+        nextScale,
+        animate,
+        syncNow
+      );
+    },
+    [applyCamera]
+  );
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.15 : 0.87;
-    zoomAtPoint(e.clientX, e.clientY, factor);
-  };
+  // Native non-passive touch, Safari gesture, mouse drag & wheel listeners on .map-canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    setIsAnimating(false);
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointersRef.current.size === 1) {
-      gestureRef.current = {
-        startX: e.clientX,
-        startY: e.clientY,
-        moved: 0,
-        lastPinchDist: null,
+    const getTouchMetrics = (touches: TouchList) => {
+      const t0 = touches[0];
+      const t1 = touches[1];
+      const dx = t1.clientX - t0.clientX;
+      const dy = t1.clientY - t0.clientY;
+      return {
+        dist: Math.max(10, Math.hypot(dx, dy)),
+        midX: (t0.clientX + t1.clientX) / 2,
+        midY: (t0.clientY + t1.clientY) / 2,
       };
-    } else if (pointersRef.current.size === 2) {
-      const pts = [...pointersRef.current.values()];
-      gestureRef.current.lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-    }
-  };
+    };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const prev = pointersRef.current.get(e.pointerId);
-    if (!prev) return;
-    const dx = e.clientX - prev.x;
-    const dy = e.clientY - prev.y;
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (pointersRef.current.size === 1) {
-      gestureRef.current.moved += Math.hypot(dx, dy);
-      if (gestureRef.current.moved > 3) {
-        setTransform((cur) => ({ ...cur, tx: cur.tx + dx, ty: cur.ty + dy }));
+    const onTouchStart = (e: TouchEvent) => {
+      cancelAnimationAndSyncCam();
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        gestureRef.current = {
+          mode: 'pan',
+          lastX: t.clientX,
+          lastY: t.clientY,
+          moved: 0,
+          lastDist: 0,
+          lastMidX: t.clientX,
+          lastMidY: t.clientY,
+        };
+      } else if (e.touches.length >= 2) {
+        e.preventDefault();
+        const { dist, midX, midY } = getTouchMetrics(e.touches);
+        gestureRef.current = {
+          mode: 'pinch',
+          lastX: midX,
+          lastY: midY,
+          moved: 999,
+          lastDist: dist,
+          lastMidX: midX,
+          lastMidY: midY,
+        };
       }
-    } else if (pointersRef.current.size === 2) {
-      gestureRef.current.moved += 10;
-      const pts = [...pointersRef.current.values()];
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      const midX = (pts[0].x + pts[1].x) / 2;
-      const midY = (pts[0].y + pts[1].y) / 2;
-      if (gestureRef.current.lastPinchDist && dist > 10) {
-        const factor = dist / gestureRef.current.lastPinchDist;
-        zoomAtPoint(midX, midY, factor);
-      }
-      gestureRef.current.lastPinchDist = dist;
-    }
-  };
+    };
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    pointersRef.current.delete(e.pointerId);
-    if (pointersRef.current.size < 2) {
-      gestureRef.current.lastPinchDist = null;
-    }
-  };
+    const onTouchMove = (e: TouchEvent) => {
+      e.preventDefault();
+      const g = gestureRef.current;
+
+      if (e.touches.length === 1 && g.mode === 'pan') {
+        const t = e.touches[0];
+        const dx = t.clientX - g.lastX;
+        const dy = t.clientY - g.lastY;
+        g.lastX = t.clientX;
+        g.lastY = t.clientY;
+        g.moved += Math.hypot(dx, dy);
+        if (g.moved > 4) {
+          e.preventDefault();
+          const cur = camRef.current;
+          applyCamera(cur.tx + dx, cur.ty + dy, cur.scale, false, false);
+        }
+      } else if (e.touches.length >= 2) {
+        e.preventDefault();
+        const { dist, midX, midY } = getTouchMetrics(e.touches);
+        if (g.mode !== 'pinch') {
+          g.mode = 'pinch';
+          g.moved = 999;
+          g.lastDist = dist;
+          g.lastMidX = midX;
+          g.lastMidY = midY;
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const prevMidX = g.lastMidX - rect.left;
+        const prevMidY = g.lastMidY - rect.top;
+        const curMidX = midX - rect.left;
+        const curMidY = midY - rect.top;
+
+        const cur = camRef.current;
+        const factor = dist / Math.max(10, g.lastDist);
+        const nextScale = Math.max(0.85, Math.min(14, cur.scale * factor));
+        const ratio = nextScale / cur.scale;
+
+        const nextTx = curMidX - (prevMidX - cur.tx) * ratio;
+        const nextTy = curMidY - (prevMidY - cur.ty) * ratio;
+
+        applyCamera(nextTx, nextTy, nextScale, false, false);
+        g.lastDist = dist;
+        g.lastMidX = midX;
+        g.lastMidY = midY;
+        g.moved = 999;
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        gestureRef.current.mode = 'pan';
+        gestureRef.current.lastX = t.clientX;
+        gestureRef.current.lastY = t.clientY;
+        gestureRef.current.moved = 999; // prevent stray tap after lifting 2nd finger
+      } else if (e.touches.length === 0) {
+        gestureRef.current.mode = 'none';
+        setSettledScale((prev) =>
+          Math.abs(prev - camRef.current.scale) > 0.01 ? camRef.current.scale : prev
+        );
+      }
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      const g = gestureRef.current;
+      if (g.mode !== 'pan') return;
+      const dx = e.clientX - g.lastX;
+      const dy = e.clientY - g.lastY;
+      g.lastX = e.clientX;
+      g.lastY = e.clientY;
+      g.moved += Math.hypot(dx, dy);
+      if (g.moved > 3) {
+        const cur = camRef.current;
+        applyCamera(cur.tx + dx, cur.ty + dy, cur.scale, false, false);
+      }
+    };
+
+    const onMouseUp = () => {
+      if (gestureRef.current.mode === 'pan') {
+        gestureRef.current.mode = 'none';
+      }
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+
+    const onMouseDown = (e: MouseEvent) => {
+      if (e.button !== 0) return;
+      cancelAnimationAndSyncCam();
+      gestureRef.current = {
+        mode: 'pan',
+        lastX: e.clientX,
+        lastY: e.clientY,
+        moved: 0,
+        lastDist: 0,
+        lastMidX: e.clientX,
+        lastMidY: e.clientY,
+      };
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      cancelAnimationAndSyncCam();
+      const speed = e.ctrlKey ? 0.01 : 0.0022;
+      const factor = Math.exp(-e.deltaY * speed);
+      zoomAtPoint(e.clientX, e.clientY, factor, false);
+      if (wheelSyncTimerRef.current) window.clearTimeout(wheelSyncTimerRef.current);
+      wheelSyncTimerRef.current = window.setTimeout(() => {
+        setSettledScale((prev) =>
+          Math.abs(prev - camRef.current.scale) > 0.01 ? camRef.current.scale : prev
+        );
+      }, 140);
+    };
+
+    const preventGesture = (e: Event) => {
+      e.preventDefault();
+    };
+
+    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+    canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+    canvas.addEventListener('touchend', onTouchEnd, { passive: false });
+    canvas.addEventListener('touchcancel', onTouchEnd, { passive: false });
+    canvas.addEventListener('mousedown', onMouseDown);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    canvas.addEventListener('gesturestart', preventGesture, { passive: false });
+    canvas.addEventListener('gesturechange', preventGesture, { passive: false });
+    canvas.addEventListener('gestureend', preventGesture, { passive: false });
+
+    return () => {
+      canvas.removeEventListener('touchstart', onTouchStart);
+      canvas.removeEventListener('touchmove', onTouchMove);
+      canvas.removeEventListener('touchend', onTouchEnd);
+      canvas.removeEventListener('touchcancel', onTouchEnd);
+      canvas.removeEventListener('mousedown', onMouseDown);
+      canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('gesturestart', preventGesture);
+      canvas.removeEventListener('gesturechange', preventGesture);
+      canvas.removeEventListener('gestureend', preventGesture);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      if (wheelSyncTimerRef.current) window.clearTimeout(wheelSyncTimerRef.current);
+    };
+  }, [applyCamera, cancelAnimationAndSyncCam, zoomAtPoint]);
 
   const handleTapSelect = (id: string) => {
-    if (gestureRef.current.moved > 8) return;
+    if (gestureRef.current.moved > 10) return;
     onSelectPlace(id);
   };
 
   // Inverse scale so pins & flags stay crisp when zooming in
-  const pinInv = 1 / Math.pow(Math.max(1, transform.scale), 0.72);
-  const labelInv = 1 / Math.pow(Math.max(1, transform.scale), 0.8);
+  const pinInv = 1 / Math.pow(Math.max(1, settledScale), 0.72);
+  const labelInv = 1 / Math.pow(Math.max(1, settledScale), 0.8);
 
   return (
-    <div
-      ref={viewportRef}
-      className="map-viewport"
-      onWheel={handleWheel}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-    >
-      <div
-        className="map-transform-layer"
-        style={{
-          transform: `translate3d(${transform.tx}px, ${transform.ty}px, 0) scale(${transform.scale})`,
-          transition: isAnimating ? 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
-        }}
-      >
-        <svg
-          className="map-svg"
-          viewBox={`0 0 ${LOGICAL_W} ${LOGICAL_H}`}
-          preserveAspectRatio="xMidYMid meet"
-        >
+    <div ref={viewportRef} className="map-viewport">
+      <div ref={canvasRef} className="map-canvas">
+        <div ref={transformLayerRef} className="map-transform-layer">
+          <svg
+            className="map-svg"
+            viewBox={`0 0 ${LOGICAL_W} ${LOGICAL_H}`}
+            preserveAspectRatio="xMidYMid meet"
+          >
           {/* === LONDON MAP === */}
           {mapGeometry.kind === 'london' && (
             <g>
@@ -510,7 +718,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               />
 
               {/* Subtle Borough labels when zoomed */}
-              {transform.scale >= 1.5 &&
+              {settledScale >= 1.5 &&
                 mapGeometry.boroughs.map((b) => (
                   <text
                     key={`lbl-${b.name}`}
@@ -625,7 +833,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                   const showLabel =
                     isSelected ||
                     isHovered ||
-                    transform.scale >= 3.2 ||
+                    settledScale >= 3.2 ||
                     PRIORITY_LONDON_LABELS.has(lm.id);
 
                   return (
@@ -711,7 +919,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                   isHovered ||
                   hasFlag ||
                   status !== 'none' ||
-                  transform.scale >= 2.2 ||
+                  settledScale >= 2.2 ||
                   PRIORITY_EUROPE_LABELS.has(city.id);
                 const labelDx = city.id === 'eu-bratislava' ? 14 * labelInv : 0;
                 const labelDy = city.id === 'eu-bratislava' ? -9 * labelInv : 12.5 * labelInv;
@@ -875,6 +1083,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             </g>
           )}
         </svg>
+        </div>
       </div>
 
       {/* Bottom Left HUD: Color Legend */}
@@ -901,8 +1110,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             className="zoom-btn"
             aria-label="ズームイン"
             onClick={() => {
-              const rect = viewportRef.current?.getBoundingClientRect();
-              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.38);
+              const rect = canvasRef.current?.getBoundingClientRect();
+              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.38, true, true);
             }}
           >
             <Plus size={17} />
@@ -912,8 +1121,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             className="zoom-btn"
             aria-label="ズームアウト"
             onClick={() => {
-              const rect = viewportRef.current?.getBoundingClientRect();
-              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.72);
+              const rect = canvasRef.current?.getBoundingClientRect();
+              if (rect) zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 0.72, true, true);
             }}
           >
             <Minus size={17} />
