@@ -27,6 +27,10 @@ function normalizeSearchText(input: string): string {
     .replace(/プレトビツェ|プレトヴィツェ/g, 'プリトヴィツェ')
     .replace(/ベネチア|ヴェネチア/g, 'ヴェネツィア')
     .replace(/サラエボ/g, 'サラエヴォ')
+    .replace(/エアーズロック/g, 'ウルル')
+    .replace(/ホーチミンシティ/g, 'ホーチミン')
+    .replace(/バンコック/g, 'バンコク')
+    .replace(/ジョグジャカルタ/g, 'ボロブドゥール')
     .replace(/[・＝=\s\-ー]/g, '');
 }
 
@@ -77,7 +81,7 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
                 sub: `${w.continent} ・ ${w.costTier} ・ 難易度${'★'.repeat(w.difficulty)}`,
                 advisory,
                 searchStr: normalizeSearchText(
-                  `${w.nameJa} ${w.nameEn} ${w.continent} ${advisory ? `${advisory.badgeText} 危険 渡航注意 渡航非推奨` : ''}`
+                  `${w.nameJa} ${w.shortNameJa || ''} ${w.nameEn} ${w.continent} ${w.highlights.join(' ')} ${advisory ? `${advisory.badgeText} 危険 渡航注意 渡航非推奨` : ''}`
                 ),
               };
             });
@@ -116,7 +120,7 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
       ? 'ロンドン名所を探す'
       : mode === 'europe'
         ? `ヨーロッパ＆周辺地域を探す（${EUROPE_CITIES.length}地域）`
-        : '世界の国・アメリカの州を探す';
+        : `世界の国・主要エリアを探す（${WORLD_COUNTRIES.length}地域）`;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -150,7 +154,7 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
                   ? 'スポット名、区、駅名で検索...'
                   : mode === 'europe'
                     ? '都市名、国名、地域名で検索...'
-                    : '国名、英語名、地域で検索...'
+                    : '国名、都市・エリア名、名所名で検索...'
               }
               autoFocus
             />

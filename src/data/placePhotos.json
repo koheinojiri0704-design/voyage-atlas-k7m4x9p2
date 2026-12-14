@@ -29,11 +29,6 @@
     "caption": "ワザ国立公園＆サバンナ（カメルーン）",
     "wiki": "https://en.wikipedia.org/wiki/Waza_National_Park"
   },
-  "124": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Moraine_Lake_17092005.jpg/960px-Moraine_Lake_17092005.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "バンフ・モレーン湖（カナダ）",
-    "wiki": "https://en.wikipedia.org/wiki/Moraine_Lake"
-  },
   "140": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Dzanga_Sangha_Entry_Point%2C_Central_African_Republic.jpg/960px-Dzanga_Sangha_Entry_Point%2C_Central_African_Republic.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "ザンガ・サンガの熱帯林（中央アフリカ）",
@@ -48,22 +43,6 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Ounianga_Serir.jpg/960px-Ounianga_Serir.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "ウニアンガ湖群のオアシス（チャド）",
     "wiki": "https://en.wikipedia.org/wiki/Lakes_of_Ounianga"
-  },
-  "152": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Torres_del_Paine_y_cuernos_del_Paine%2C_montaje.jpg/960px-Torres_del_Paine_y_cuernos_del_Paine%2C_montaje.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "トレス・デル・パイネ（チリ）",
-    "wiki": "https://en.wikipedia.org/wiki/Torres_del_Paine_National_Park",
-    "portrait": true
-  },
-  "156": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/960px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "万里の長城（中国）",
-    "wiki": "https://en.wikipedia.org/wiki/Great_Wall_of_China"
-  },
-  "158": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/A-mei_Tea_House.jpg/960px-A-mei_Tea_House.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "九份（台湾）",
-    "wiki": "https://en.wikipedia.org/wiki/Jiufen"
   },
   "170": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Museo_Naval_del_Caribe.JPG/960px-Museo_Naval_del_Caribe.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -261,16 +240,6 @@
     "caption": "キルキュフェットル山＆オーロラ（アイスランド）",
     "wiki": "https://en.wikipedia.org/wiki/Kirkjufell"
   },
-  "356": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/960px-Taj_Mahal_%28Edited%29.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "タージ・マハル（インド）",
-    "wiki": "https://en.wikipedia.org/wiki/Taj_Mahal"
-  },
-  "360": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Pura_Luhur_Uluwatu_2017-08-17_%2834%29.jpg/960px-Pura_Luhur_Uluwatu_2017-08-17_%2834%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "バリ島ウルワツ寺院（インドネシア）",
-    "wiki": "https://en.wikipedia.org/wiki/Uluwatu_Temple"
-  },
   "364": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Naqsh-i_Jahan_Square%2C_Jan._2018.jpg/960px-Naqsh-i_Jahan_Square%2C_Jan._2018.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "イスファハーン・イマーム広場（イラン）",
@@ -306,11 +275,6 @@
     "caption": "ネグリル＆ブルーマウンテンズ（ジャマイカ）",
     "wiki": "https://en.wikipedia.org/wiki/Blue_Mountains_(Jamaica)"
   },
-  "392": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg/960px-View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "富士山（日本）",
-    "wiki": "https://en.wikipedia.org/wiki/Mount_Fuji"
-  },
   "398": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Kaindy_lake_south-east_Kazakhstan.jpg/960px-Kaindy_lake_south-east_Kazakhstan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "アルマトイ＆カインディ湖（カザフスタン）",
@@ -330,11 +294,6 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Laika_ac_Mt._Paekdu_%287998657081%29.jpg/960px-Laika_ac_Mt._Paekdu_%287998657081%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "白頭山（北朝鮮）",
     "wiki": "https://en.wikipedia.org/wiki/Mount_Paektu"
-  },
-  "410": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg/960px-%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "ソウル・景福宮（韓国）",
-    "wiki": "https://en.wikipedia.org/wiki/Gyeongbokgung"
   },
   "414": {
     "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Kuwait_Towers_RB.jpg/960px-Kuwait_Towers_RB.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -398,11 +357,6 @@
     "wiki": "https://en.wikipedia.org/wiki/Lake_Malawi",
     "portrait": true
   },
-  "458": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Batu_Caves_stairs_2022-05.jpg/960px-Batu_Caves_stairs_2022-05.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "バトゥ洞窟＆クアラルンプール（マレーシア）",
-    "wiki": "https://en.wikipedia.org/wiki/Batu_Caves"
-  },
   "462": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Mal%C3%A9.jpg/960px-Mal%C3%A9.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "モルディブのサンゴ礁と海",
@@ -423,11 +377,6 @@
     "caption": "サハラの目・リシャット構造（モーリタニア）",
     "wiki": "https://en.wikipedia.org/wiki/Richat_Structure"
   },
-  "484": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/960px-Chichen_Itza_3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "チチェン・イッツァ（メキシコ）",
-    "wiki": "https://en.wikipedia.org/wiki/Chichen_Itza"
-  },
   "496": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Gobi_Desert.jpg/960px-Gobi_Desert.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "モンゴル大草原とゴビ（モンゴル）",
@@ -442,11 +391,6 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Kotor_aerial_1.jpg/960px-Kotor_aerial_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "コトル湾（モンテネグロ）",
     "wiki": "https://en.wikipedia.org/wiki/Bay_of_Kotor"
-  },
-  "504": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg/960px-Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "シャウエン・青の街（モロッコ）",
-    "wiki": "https://en.wikipedia.org/wiki/Chefchaouen"
   },
   "508": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/ISS059-E-92404_-_View_of_Mozambique.jpg/960px-ISS059-E-92404_-_View_of_Mozambique.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -482,11 +426,6 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Mount_Yasur_eruption_2006%2C_Tanna_Island%2C_Vanuatu%2C_VAN_0516.jpg/960px-Mount_Yasur_eruption_2006%2C_Tanna_Island%2C_Vanuatu%2C_VAN_0516.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "ヤスール活火山（バヌアツ）",
     "wiki": "https://en.wikipedia.org/wiki/Mount_Yasur"
-  },
-  "554": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Milford_Sound_%28New_Zealand%29.JPG/960px-Milford_Sound_%28New_Zealand%29.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "ミルフォード・サウンド（ニュージーランド）",
-    "wiki": "https://en.wikipedia.org/wiki/Milford_Sound"
   },
   "558": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Nicaragua_2017-03-15_%2833978834325%29.jpg/960px-Nicaragua_2017-03-15_%2833978834325%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -528,16 +467,6 @@
     "caption": "トリニダー伝道所遺跡（パラグアイ）",
     "wiki": "https://en.wikipedia.org/wiki/Itaipu_Dam"
   },
-  "604": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg/960px-Machu_Picchu%2C_2023_%28012%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "マチュピチュ（ペルー）",
-    "wiki": "https://en.wikipedia.org/wiki/Machu_Picchu"
-  },
-  "608": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/El_Nido_Bay_December_2018.jpg/960px-El_Nido_Bay_December_2018.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "エルニドの海（フィリピン）",
-    "wiki": "https://en.wikipedia.org/wiki/El_Nido,_Palawan"
-  },
   "616": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Sukiennice_and_Main_Market_Square_Krakow_Poland.JPG/960px-Sukiennice_and_Main_Market_Square_Krakow_Poland.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "クラクフ旧市街（ポーランド）",
@@ -573,11 +502,6 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Castelul_Bran2.jpg/960px-Castelul_Bran2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "ブラン城（ルーマニア）",
     "wiki": "https://en.wikipedia.org/wiki/Bran_Castle"
-  },
-  "643": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Saint_Basil%27s_Cathedral_in_Moscow.jpg/960px-Saint_Basil%27s_Cathedral_in_Moscow.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "聖ワシリイ大聖堂＆赤の広場（ロシア）",
-    "wiki": "https://en.wikipedia.org/wiki/Saint_Basil%27s_Cathedral"
   },
   "646": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Karisimbi2.jpg/960px-Karisimbi2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -615,11 +539,6 @@
     "caption": "ブラチスラヴァ城（スロバキア）",
     "wiki": "https://en.wikipedia.org/wiki/Bratislava_Castle"
   },
-  "704": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Ha_Long_Bay_in_2019.jpg/960px-Ha_Long_Bay_in_2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "ハロン湾（ベトナム）",
-    "wiki": "https://en.wikipedia.org/wiki/H%E1%BA%A1_Long_Bay"
-  },
   "705": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Lake_Bled_from_the_Mountain.jpg/960px-Lake_Bled_from_the_Mountain.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "ブレッド湖（スロベニア）",
@@ -629,11 +548,6 @@
     "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Laas_Geel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "caption": "ラース・ゲール古代壁画（ソマリア）",
     "wiki": "https://en.wikipedia.org/wiki/Laas_Geel"
-  },
-  "710": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Table_Mountain_DanieVDM.jpg/960px-Table_Mountain_DanieVDM.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "テーブルマウンテン（南アフリカ）",
-    "wiki": "https://en.wikipedia.org/wiki/Table_Mountain"
   },
   "716": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Cataratas_Victoria%2C_Zambia-Zimbabue%2C_2018-07-27%2C_DD_04.jpg/960px-Cataratas_Victoria%2C_Zambia-Zimbabue%2C_2018-07-27%2C_DD_04.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -692,11 +606,6 @@
     "caption": "パミール高原（タジキスタン）",
     "wiki": "https://en.wikipedia.org/wiki/Pamir_Mountains"
   },
-  "764": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg/960px-%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "ワット・アルン（バンコク）",
-    "wiki": "https://en.wikipedia.org/wiki/Wat_Arun"
-  },
   "768": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Togo_Taberma_house_02.jpg/960px-Togo_Taberma_house_02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "クタマクの伝統土壁集落（トーゴ）",
@@ -741,11 +650,6 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Church_of_St._John_at_Kaneo_6.jpg/960px-Church_of_St._John_at_Kaneo_6.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "オフリド湖と聖ヨハネ教会（北マケドニア）",
     "wiki": "https://en.wikipedia.org/wiki/Church_of_St._John_at_Kaneo"
-  },
-  "818": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/960px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "ギザの大ピラミッド（エジプト）",
-    "wiki": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza"
   },
   "826": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/960px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -2046,6 +1950,452 @@
     "caption": "ニュー・リバー・ゴージ国立公園",
     "wiki": "https://en.wikipedia.org/wiki/New_River_Gorge_Bridge"
   },
+  "au-nsw": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Sydney_opera_house_side_view.jpg/960px-Sydney_opera_house_side_view.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "シドニー・オペラハウス＆ハーバー",
+    "wiki": "https://en.wikipedia.org/wiki/Sydney_Opera_House"
+  },
+  "au-vic": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/The_Twelve_Apostles_2011.jpg/960px-The_Twelve_Apostles_2011.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "グレートオーシャンロードの12使徒",
+    "wiki": "https://en.wikipedia.org/wiki/The_Twelve_Apostles_(Victoria)"
+  },
+  "au-qld": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/ISS-45_StoryOfWater%2C_Great_Barrier_Reef%2C_Australia.jpg/960px-ISS-45_StoryOfWater%2C_Great_Barrier_Reef%2C_Australia.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "グレートバリアリーフ＆ハートリーフ",
+    "wiki": "https://en.wikipedia.org/wiki/Great_Barrier_Reef"
+  },
+  "au-nt": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/ULURU.jpg/960px-ULURU.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ウルル（エアーズロック）のサンセット",
+    "wiki": "https://en.wikipedia.org/wiki/Uluru"
+  },
+  "au-wa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Setonix_brachyurus_on_Rottnest_Island_1.jpg/960px-Setonix_brachyurus_on_Rottnest_Island_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ロットネスト島のクオッカ＆西豪州",
+    "wiki": "https://en.wikipedia.org/wiki/Quokka",
+    "portrait": true
+  },
+  "au-sa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Tanunda.jpg/960px-Tanunda.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "バロッサバレーの葡萄畑＆カンガルー島",
+    "wiki": "https://en.wikipedia.org/wiki/Barossa_Valley"
+  },
+  "au-tas": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Wineglass_Bay_view_from_the_Beach.jpg/960px-Wineglass_Bay_view_from_the_Beach.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "フレシネ国立公園ワイングラスベイ",
+    "wiki": "https://en.wikipedia.org/wiki/Freycinet_National_Park"
+  },
+  "vn-north": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Ha_Long_Bay_in_2019.jpg/960px-Ha_Long_Bay_in_2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ハロン湾の奇岩＆クルーズ",
+    "wiki": "https://en.wikipedia.org/wiki/H%E1%BA%A1_Long_Bay"
+  },
+  "vn-central": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/C%E1%BA%A7u_R%E1%BB%93ng.jpg/960px-C%E1%BA%A7u_R%E1%BB%93ng.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ホイアン旧市街のランタン夜景",
+    "wiki": "https://en.wikipedia.org/wiki/Dragon_Bridge_(Da_Nang)"
+  },
+  "vn-south": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Ben_Thanh%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_01.JPG/960px-Ben_Thanh%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_01.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ホーチミン市街＆メコン川",
+    "wiki": "https://en.wikipedia.org/wiki/B%E1%BA%BFn_Th%C3%A0nh_Market"
+  },
+  "cn-beijing": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/960px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "万里の長城（北京）",
+    "wiki": "https://en.wikipedia.org/wiki/Great_Wall_of_China"
+  },
+  "cn-shanghai": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/The_Bund_2.jpg/960px-The_Bund_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "上海・外灘＆浦東の高層夜景",
+    "wiki": "https://en.wikipedia.org/wiki/The_Bund"
+  },
+  "cn-hk-macau": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg/960px-High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ビクトリア・ハーバー夜景＆マカオ",
+    "wiki": "https://en.wikipedia.org/wiki/Victoria_Peak"
+  },
+  "cn-guangdong": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/87318-Li-River.jpg/960px-87318-Li-River.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "桂林・漓江の山水絶景＆広州",
+    "wiki": "https://en.wikipedia.org/wiki/Li_River"
+  },
+  "cn-sichuan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/1_jiuzhaigou_valley_wu_hua_hai_2011b.jpg/960px-1_jiuzhaigou_valley_wu_hua_hai_2011b.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "九寨溝のエメラルド湖＆成都・張家界",
+    "wiki": "https://en.wikipedia.org/wiki/Jiuzhaigou"
+  },
+  "cn-yunnan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Lijiang_-_panoramio_%286%29.jpg/960px-Lijiang_-_panoramio_%286%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "麗江古城＆雲南の絶景",
+    "wiki": "https://en.wikipedia.org/wiki/Old_Town_of_Lijiang"
+  },
+  "cn-xian": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/51714-Terracota-Army.jpg/960px-51714-Terracota-Army.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "西安・兵馬俑＆シルクロード敦煌",
+    "wiki": "https://en.wikipedia.org/wiki/Terracotta_Army"
+  },
+  "cn-tibet": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Potala.jpg/960px-Potala.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "チベット・ポタラ宮殿（ラサ）",
+    "wiki": "https://en.wikipedia.org/wiki/Potala_Palace"
+  },
+  "cn-xinjiang": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/H%C3%ABytgah_Mosque%2C_Kashi_%2820230923100109%29.jpg/960px-H%C3%ABytgah_Mosque%2C_Kashi_%2820230923100109%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "パミール高原・カシュガル＆天山",
+    "wiki": "https://en.wikipedia.org/wiki/Id_Kah_Mosque"
+  },
+  "cn-northeast": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Harbin_Ice_Festival.jpg/960px-Harbin_Ice_Festival.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ハルビン氷祭り＆東北",
+    "wiki": "https://en.wikipedia.org/wiki/Harbin_International_Ice_and_Snow_Sculpture_Festival"
+  },
+  "jp-hokkaido": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/SapporoCity_Skylines2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "caption": "小樽運河＆北海道の絶景",
+    "wiki": "https://en.wikipedia.org/wiki/Sapporo"
+  },
+  "jp-tohoku": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/%E9%8A%80%E5%B1%B1%E6%B8%A9%E6%B3%89_Ginzan_Onsen_%287809473788%29.jpg/960px-%E9%8A%80%E5%B1%B1%E6%B8%A9%E6%B3%89_Ginzan_Onsen_%287809473788%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "銀山温泉の雪景色＆東北",
+    "wiki": "https://en.wikipedia.org/wiki/Ginzan_Onsen"
+  },
+  "jp-kanto": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sensoji_2023.jpg/960px-Sensoji_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "東京・浅草＆関東エリア",
+    "wiki": "https://en.wikipedia.org/wiki/Sens%C5%8D-ji"
+  },
+  "jp-chubu": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg/960px-View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "富士山＆白川郷・金沢",
+    "wiki": "https://en.wikipedia.org/wiki/Mount_Fuji"
+  },
+  "jp-kansai": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Kiyomizu.jpg/960px-Kiyomizu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "京都・清水寺＆関西エリア",
+    "wiki": "https://en.wikipedia.org/wiki/Kiyomizu-dera"
+  },
+  "jp-chugoku-shikoku": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/%E6%B5%B7%E4%B8%8A%E3%81%AA%E3%82%8B%E5%8E%B3%E5%B3%B6%E7%A5%9E%E7%A4%BE%E3%81%AE%E9%B3%A5%E5%B1%85.jpg/960px-%E6%B5%B7%E4%B8%8A%E3%81%AA%E3%82%8B%E5%8E%B3%E5%B3%B6%E7%A5%9E%E7%A4%BE%E3%81%AE%E9%B3%A5%E5%B1%85.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "宮島・厳島神社＆瀬戸内",
+    "wiki": "https://en.wikipedia.org/wiki/Itsukushima_Shrine",
+    "portrait": true
+  },
+  "jp-kyushu": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Yufuin_and_Mount_Yufu.jpg/960px-Yufuin_and_Mount_Yufu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "高千穂峡＆九州の温泉郷",
+    "wiki": "https://en.wikipedia.org/wiki/Yufuin_Onsen",
+    "portrait": true
+  },
+  "jp-okinawa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Kabira-Bay-Kabira-park-2019.jpg/960px-Kabira-Bay-Kabira-park-2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "川平湾＆沖縄・離島の海",
+    "wiki": "https://en.wikipedia.org/wiki/Kabira_Bay"
+  },
+  "kr-seoul": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg/960px-%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ソウル・景福宮（韓国）",
+    "wiki": "https://en.wikipedia.org/wiki/Gyeongbokgung"
+  },
+  "kr-busan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Gamcheon_Houses%2C_2024.jpg/960px-Gamcheon_Houses%2C_2024.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "釜山・甘川文化村＆海雲台",
+    "wiki": "https://en.wikipedia.org/wiki/Gamcheon_Culture_Village"
+  },
+  "kr-jeju": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Seongsan_Ilchulbong_from_the_air.jpg/960px-Seongsan_Ilchulbong_from_the_air.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "済州島・城山日出峰",
+    "wiki": "https://en.wikipedia.org/wiki/Seongsan_Ilchulbong"
+  },
+  "tw-north": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/A-mei_Tea_House.jpg/960px-A-mei_Tea_House.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "九份＆台北・北台湾",
+    "wiki": "https://en.wikipedia.org/wiki/Jiufen"
+  },
+  "tw-south": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Sun_Moon_Lake_Sentinel-2B_MSI_2024-04-04.jpg/960px-Sun_Moon_Lake_Sentinel-2B_MSI_2024-04-04.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "日月潭＆台南・高雄（南台湾）",
+    "wiki": "https://en.wikipedia.org/wiki/Sun_Moon_Lake",
+    "portrait": true
+  },
+  "th-north": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Wat_Rong_Khun_-_Chiang_Rai.jpg/960px-Wat_Rong_Khun_-_Chiang_Rai.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "チェンマイ＆チェンライ（北タイ）",
+    "wiki": "https://en.wikipedia.org/wiki/Wat_Rong_Khun"
+  },
+  "th-bangkok": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg/960px-%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ワット・アルン＆バンコク・アユタヤ",
+    "wiki": "https://en.wikipedia.org/wiki/Wat_Arun"
+  },
+  "th-south": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/KohPhiPhi.JPG/960px-KohPhiPhi.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ピピ島＆プーケット・クラビ",
+    "wiki": "https://en.wikipedia.org/wiki/Phi_Phi_Islands"
+  },
+  "id-bali": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Pura_Luhur_Uluwatu_2017-08-17_%2834%29.jpg/960px-Pura_Luhur_Uluwatu_2017-08-17_%2834%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "バリ島ウルワツ寺院＆ウブド",
+    "wiki": "https://en.wikipedia.org/wiki/Uluwatu_Temple"
+  },
+  "id-java": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Pradaksina.jpg/960px-Pradaksina.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ボロブドゥール遺跡＆ブロモ山",
+    "wiki": "https://en.wikipedia.org/wiki/Borobudur"
+  },
+  "id-sumatra": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Lake_Toba_and_the_surrounding_hills.jpg/960px-Lake_Toba_and_the_surrounding_hills.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "トバ湖＆スマトラ島の熱帯雨林",
+    "wiki": "https://en.wikipedia.org/wiki/Lake_Toba"
+  },
+  "id-eastern": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Raja_Ampat_Islands_-_journal.pbio.1001457.g001.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "caption": "ラジャアンパット＆東インドネシア",
+    "wiki": "https://en.wikipedia.org/wiki/Raja_Ampat_Islands"
+  },
+  "my-kl": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Batu_Caves_stairs_2022-05.jpg/960px-Batu_Caves_stairs_2022-05.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ペトロナスツインタワー＆マラッカ",
+    "wiki": "https://en.wikipedia.org/wiki/Batu_Caves"
+  },
+  "my-penang": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Skyline_of_George_Town%2C_Penang_at_night_Nov2024-29-17.jpg/960px-Skyline_of_George_Town%2C_Penang_at_night_Nov2024-29-17.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ペナン・ジョージタウン＆ランカウイ",
+    "wiki": "https://en.wikipedia.org/wiki/George_Town,_Penang"
+  },
+  "my-borneo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Kinabalu_Sabah_Borneo_Kampong_Kundasang_panorama_2.jpg/960px-Kinabalu_Sabah_Borneo_Kampong_Kundasang_panorama_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "コタキナバル＆ボルネオの海・森",
+    "wiki": "https://en.wikipedia.org/wiki/Mount_Kinabalu"
+  },
+  "ph-luzon": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Banaue-terrace.JPG/960px-Banaue-terrace.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "バナウェ棚田＆マニラ・ビガン",
+    "wiki": "https://en.wikipedia.org/wiki/Banaue_Rice_Terraces"
+  },
+  "ph-cebu": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Chocolate_Hills_Bohol.JPG/960px-Chocolate_Hills_Bohol.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ボホール・セブ＆ボラカイ島",
+    "wiki": "https://en.wikipedia.org/wiki/Chocolate_Hills"
+  },
+  "ph-palawan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/El_Nido_Bay_December_2018.jpg/960px-El_Nido_Bay_December_2018.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "エルニド＆コロン島のラグーン",
+    "wiki": "https://en.wikipedia.org/wiki/El_Nido,_Palawan"
+  },
+  "in-delhi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/960px-Taj_Mahal_%28Edited%29.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "タージ・マハル＆バラナシ（北インド）",
+    "wiki": "https://en.wikipedia.org/wiki/Taj_Mahal"
+  },
+  "in-rajasthan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg/960px-East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ジャイプル・風の宮殿＆青の街",
+    "wiki": "https://en.wikipedia.org/wiki/Hawa_Mahal"
+  },
+  "in-himalaya": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/ISS054-E-7809_-_View_of_Earth_%28cropped%29.jpg/960px-ISS054-E-7809_-_View_of_Earth_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ラダック・パンゴン湖＆黄金寺院",
+    "wiki": "https://en.wikipedia.org/wiki/Pangong_Tso"
+  },
+  "in-west": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Mumbai_03-2016_30_Gateway_of_India.jpg/960px-Mumbai_03-2016_30_Gateway_of_India.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "エローラ石窟群＆ムンバイ・ゴア",
+    "wiki": "https://en.wikipedia.org/wiki/Gateway_of_India"
+  },
+  "in-south": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/House_Boat_DSW.jpg/960px-House_Boat_DSW.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ケララの水郷＆ハンピ遺跡",
+    "wiki": "https://en.wikipedia.org/wiki/Kerala_backwaters",
+    "portrait": true
+  },
+  "in-east": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Victoria_Memorial_situated_in_Kolkata.jpg/960px-Victoria_Memorial_situated_in_Kolkata.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ダージリン鉄道＆コルカタ",
+    "wiki": "https://en.wikipedia.org/wiki/Victoria_Memorial,_Kolkata"
+  },
+  "nz-north": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Waterhouse_Lake_Front.jpg/960px-Waterhouse_Lake_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ホビット村＆ロトルア（NZ北島）",
+    "wiki": "https://en.wikipedia.org/wiki/Hobbiton_Movie_Set"
+  },
+  "nz-south": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Milford_Sound_%28New_Zealand%29.JPG/960px-Milford_Sound_%28New_Zealand%29.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ミルフォード・サウンド＆テカポ湖（NZ南島）",
+    "wiki": "https://en.wikipedia.org/wiki/Milford_Sound"
+  },
+  "ca-bc": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Lieu_historique_national_du_Canada_des_Jardins-Butchart_2012-09-15_18-27-50.jpg/960px-Lieu_historique_national_du_Canada_des_Jardins-Butchart_2012-09-15_18-27-50.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "バンクーバー＆ビクトリア（BC州）",
+    "wiki": "https://en.wikipedia.org/wiki/Butchart_Gardens"
+  },
+  "ca-rockies": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Moraine_Lake_17092005.jpg/960px-Moraine_Lake_17092005.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "カナディアンロッキー・モレーン湖",
+    "wiki": "https://en.wikipedia.org/wiki/Moraine_Lake"
+  },
+  "ca-ontario": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/3Falls_Niagara.jpg/960px-3Falls_Niagara.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ナイアガラの滝＆トロント",
+    "wiki": "https://en.wikipedia.org/wiki/Niagara_Falls"
+  },
+  "ca-quebec": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Ch%C3%A2teau_Frontenac_02.jpg/960px-Ch%C3%A2teau_Frontenac_02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ケベック旧市街＆モントリオール",
+    "wiki": "https://en.wikipedia.org/wiki/Ch%C3%A2teau_Frontenac"
+  },
+  "ca-north": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Northwest_Territories_Legislative_Building.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "caption": "イエローナイフのオーロラ＆極北",
+    "wiki": "https://en.wikipedia.org/wiki/Yellowknife"
+  },
+  "mx-cdmx": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/ZA77_Teotihuac%C3%A1n_edo_de_mex_Herberto_de_la_rosa.jpg/960px-ZA77_Teotihuac%C3%A1n_edo_de_mex_Herberto_de_la_rosa.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "グアナファト＆メキシコシティ",
+    "wiki": "https://en.wikipedia.org/wiki/Teotihuacan"
+  },
+  "mx-cancun": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/960px-Chichen_Itza_3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "チチェン・イッツァ＆カンクン・セノーテ",
+    "wiki": "https://en.wikipedia.org/wiki/Chichen_Itza"
+  },
+  "mx-oaxaca": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/HierveElAguaMexico1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "caption": "イエルベ・エル・アグア＆オアハカ",
+    "wiki": "https://en.wikipedia.org/wiki/Hierve_el_Agua"
+  },
+  "mx-north": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Collage_Cabo_San_Lucas.jpg/960px-Collage_Cabo_San_Lucas.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ロスカボス＆バハカリフォルニア",
+    "wiki": "https://en.wikipedia.org/wiki/Cabo_San_Lucas",
+    "portrait": true
+  },
+  "br-rio": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/960px-Christ_the_Redeemer_-_Cristo_Redentor.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "リオのキリスト像＆コパカバーナ",
+    "wiki": "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)",
+    "portrait": true
+  },
+  "br-iguazu": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg/960px-Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "イグアスの滝（ブラジル側）",
+    "wiki": "https://en.wikipedia.org/wiki/Iguazu_Falls"
+  },
+  "br-northeast": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Len%C3%A7%C3%B3is_Maranhenses_2018.jpg/960px-Len%C3%A7%C3%B3is_Maranhenses_2018.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "レンソイス大砂丘＆サルヴァドール",
+    "wiki": "https://en.wikipedia.org/wiki/Len%C3%A7%C3%B3is_Maranhenses_National_Park",
+    "portrait": true
+  },
+  "br-amazon": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Amazon_River_ESA387332.jpg/960px-Amazon_River_ESA387332.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "アマゾン川＆マナウス",
+    "wiki": "https://en.wikipedia.org/wiki/Amazon_River"
+  },
+  "ar-buenosaires": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Caminito_-_Entrada.jpg/960px-Caminito_-_Entrada.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ブエノスアイレス・カミニート＆タンゴ",
+    "wiki": "https://en.wikipedia.org/wiki/Caminito"
+  },
+  "ar-andes": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Cerro_de_los_siete_colores.jpg/960px-Cerro_de_los_siete_colores.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "メンドーサ＆サルタ七色の丘",
+    "wiki": "https://en.wikipedia.org/wiki/Cerro_de_los_Siete_Colores"
+  },
+  "ar-patagonia": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Perito_Moreno_Glacier_2023.jpg/960px-Perito_Moreno_Glacier_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ペリト・モレノ氷河＆フィッツロイ",
+    "wiki": "https://en.wikipedia.org/wiki/Perito_Moreno_Glacier"
+  },
+  "pe-lima": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Oasis_de_Huacachina%2C_Ica%2C_Per%C3%BA%2C_2015-07-29%2C_DD_18.JPG/960px-Oasis_de_Huacachina%2C_Ica%2C_Per%C3%BA%2C_2015-07-29%2C_DD_18.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "リマ美食＆ナスカ・ワカチナ砂漠",
+    "wiki": "https://en.wikipedia.org/wiki/Huacachina"
+  },
+  "pe-cusco": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg/960px-Machu_Picchu%2C_2023_%28012%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "マチュピチュ＆クスコ・チチカカ湖",
+    "wiki": "https://en.wikipedia.org/wiki/Machu_Picchu"
+  },
+  "pe-amazon": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Plaza_de_Armas_en_Iquitos.jpg/960px-Plaza_de_Armas_en_Iquitos.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ペルー・アマゾン（イキトス＆タンボパタ）",
+    "wiki": "https://en.wikipedia.org/wiki/Iquitos"
+  },
+  "cl-atacama": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Atacama.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "caption": "アタカマ砂漠＆アルティプラーノ塩湖",
+    "wiki": "https://en.wikipedia.org/wiki/Atacama_Desert",
+    "portrait": true
+  },
+  "cl-santiago": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Historic_Quarter_of_the_Seaport_City_of_Valpara%C3%ADso_04.jpg/960px-Historic_Quarter_of_the_Seaport_City_of_Valpara%C3%ADso_04.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "バルパライソ＆サンティアゴ",
+    "wiki": "https://en.wikipedia.org/wiki/Valpara%C3%ADso"
+  },
+  "cl-patagonia": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Torres_del_Paine_y_cuernos_del_Paine%2C_montaje.jpg/960px-Torres_del_Paine_y_cuernos_del_Paine%2C_montaje.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "トレス・デル・パイネ国立公園",
+    "wiki": "https://en.wikipedia.org/wiki/Torres_del_Paine_National_Park",
+    "portrait": true
+  },
+  "za-capetown": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Table_Mountain_DanieVDM.jpg/960px-Table_Mountain_DanieVDM.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ケープタウン・テーブルマウンテン＆喜望峰",
+    "wiki": "https://en.wikipedia.org/wiki/Table_Mountain"
+  },
+  "za-kruger": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Kruger_Zebra.JPG/960px-Kruger_Zebra.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "クルーガー国立公園のサファリ",
+    "wiki": "https://en.wikipedia.org/wiki/Kruger_National_Park"
+  },
+  "za-durban": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/South_Africa_-_Drakensberg_%2816261357780%29.jpg/960px-South_Africa_-_Drakensberg_%2816261357780%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ドラケンスバーグ山脈＆ダーバン",
+    "wiki": "https://en.wikipedia.org/wiki/Drakensberg"
+  },
+  "eg-cairo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/960px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ギザの大ピラミッド＆カイロ",
+    "wiki": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza"
+  },
+  "eg-luxor": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Ramsis%2C_Aswan_Governorate%2C_Egypt_-_panoramio.jpg/960px-Ramsis%2C_Aswan_Governorate%2C_Egypt_-_panoramio.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "アブ・シンベル大神殿＆ルクソール",
+    "wiki": "https://en.wikipedia.org/wiki/Abu_Simbel"
+  },
+  "eg-redsea": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Sharm_El_Sheikh_-_panoramio_%2815%29.jpg/960px-Sharm_El_Sheikh_-_panoramio_%2815%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "紅海リゾート＆シナイ半島",
+    "wiki": "https://en.wikipedia.org/wiki/Sharm_El_Sheikh"
+  },
+  "ma-north": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg/960px-Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "青の街シャウエン＆フェズ",
+    "wiki": "https://en.wikipedia.org/wiki/Chefchaouen"
+  },
+  "ma-south": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Djemaa_el_Fna.jpg/960px-Djemaa_el_Fna.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "マラケシュ＆サハラ砂漠",
+    "wiki": "https://en.wikipedia.org/wiki/Jemaa_el-Fnaa"
+  },
+  "ru-west": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Saint_Basil%27s_Cathedral_in_Moscow.jpg/960px-Saint_Basil%27s_Cathedral_in_Moscow.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "聖ワシリイ大聖堂（モスクワ＆サンクト）",
+    "wiki": "https://en.wikipedia.org/wiki/Saint_Basil%27s_Cathedral"
+  },
+  "ru-siberia": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Baikal.A2001296.0420.250m-NASA.jpg/960px-Baikal.A2001296.0420.250m-NASA.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "バイカル湖の青い氷（シベリア）",
+    "wiki": "https://en.wikipedia.org/wiki/Lake_Baikal",
+    "portrait": true
+  },
+  "ru-fareast": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Russky_Bridge_%28October_2024%29-0_2.jpg/960px-Russky_Bridge_%28October_2024%29-0_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ウラジオストク＆カムチャツカ火山",
+    "wiki": "https://en.wikipedia.org/wiki/Russky_Bridge"
+  },
   "040": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Hallstatt_-_Zentrum_.JPG/960px-Hallstatt_-_Zentrum_.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "ハルシュタット（オーストリア）",
@@ -2060,22 +2410,6 @@
     "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Salar_Uyuni_au01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "caption": "ウユニ塩湖（ボリビア）",
     "wiki": "https://en.wikipedia.org/wiki/Salar_de_Uyuni"
-  },
-  "076": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/960px-Christ_the_Redeemer_-_Cristo_Redentor.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "リオのキリスト像＆コパカバーナ（ブラジル）",
-    "wiki": "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)",
-    "portrait": true
-  },
-  "032": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Perito_Moreno_Glacier_2023.jpg/960px-Perito_Moreno_Glacier_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "ペリト・モレノ氷河（アルゼンチン）",
-    "wiki": "https://en.wikipedia.org/wiki/Perito_Moreno_Glacier"
-  },
-  "036": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Sydney_opera_house_side_view.jpg/960px-Sydney_opera_house_side_view.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "シドニー・オペラハウス（オーストラリア）",
-    "wiki": "https://en.wikipedia.org/wiki/Sydney_Opera_House"
   },
   "004": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Afghanistan%27s_Grand_Canyon.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",

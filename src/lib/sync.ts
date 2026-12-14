@@ -72,6 +72,56 @@ export const DEFAULT_FIREBASE_CONFIG: FirebaseConfigData = {
 };
 export const DEFAULT_SHARED_ROOM_SALT = 'kaori-kohei-atlas-fe2de-v1';
 
+export const LEGACY_WORLD_ID_MAP: Record<string, string> = {
+  '392': 'jp-kanto',
+  '410': 'kr-seoul',
+  '158': 'tw-north',
+  '764': 'th-bangkok',
+  '704': 'vn-north',
+  '360': 'id-bali',
+  '458': 'my-kl',
+  '608': 'ph-cebu',
+  '156': 'cn-shanghai',
+  '356': 'in-delhi',
+  '036': 'au-nsw',
+  '554': 'nz-south',
+  '124': 'ca-bc',
+  '484': 'mx-cdmx',
+  '076': 'br-rio',
+  '032': 'ar-buenosaires',
+  '604': 'pe-cusco',
+  '152': 'cl-santiago',
+  '710': 'za-capetown',
+  '818': 'eg-cairo',
+  '504': 'ma-south',
+  '643': 'ru-west',
+};
+
+export function normalizeVoyageState(raw: VoyageState): VoyageState {
+  const nextRecords: Record<string, PlaceRecord> = {};
+  for (const [origId, rec] of Object.entries(raw.records || {})) {
+    const id = LEGACY_WORLD_ID_MAP[origId] || origId;
+    const prev = nextRecords[id];
+    if (!prev) {
+      nextRecords[id] = rec;
+    } else {
+      nextRecords[id] = {
+        kaori: prev.kaori || rec.kaori,
+        me: prev.me || rec.me,
+        kaoriFlag: prev.kaoriFlag || rec.kaoriFlag,
+        meFlag: prev.meFlag || rec.meFlag,
+        memo: prev.memo || rec.memo,
+        date: prev.date || rec.date,
+        updatedAt: Math.max(prev.updatedAt || 0, rec.updatedAt || 0),
+      };
+    }
+  }
+  return {
+    records: nextRecords,
+    profile: normalizeProfile(raw.profile),
+  };
+}
+
 export function createEmptyState(): VoyageState {
   return {
     records: {},
@@ -111,16 +161,20 @@ export function createSampleState(): VoyageState {
       'eu-reykjavik': { kaoriFlag: true, meFlag: true, memo: '冬のオーロラ＆ブルーラグーン計画', updatedAt: now - 2500 },
       'eu-dubrovnik': { kaoriFlag: true, updatedAt: now - 2000 },
 
-      // World + US States samples
-      '392': { kaori: true, me: true, updatedAt: now - 1500 },
+      // World + Split Regions + US States samples
+      'jp-kanto': { kaori: true, me: true, updatedAt: now - 1500 },
+      'jp-kansai': { kaori: true, me: true, updatedAt: now - 1450 },
       '826': { kaori: true, me: true, updatedAt: now - 1400 },
       '250': { kaori: true, me: true, updatedAt: now - 1300 },
       '528': { kaori: true, me: true, updatedAt: now - 1200 },
       '380': { kaori: true, updatedAt: now - 1100 },
       '724': { me: true, updatedAt: now - 1000 },
-      '410': { kaori: true, me: true, updatedAt: now - 900 },
-      '158': { kaori: true, me: true, updatedAt: now - 800 },
-      '764': { me: true, updatedAt: now - 700 },
+      'kr-seoul': { kaori: true, me: true, updatedAt: now - 900 },
+      'tw-north': { kaori: true, me: true, updatedAt: now - 800 },
+      'th-bangkok': { me: true, updatedAt: now - 700 },
+      'vn-central': { kaoriFlag: true, meFlag: true, memo: 'ホイアンのランタン夜市とダナン海辺ホテル！', updatedAt: now - 660 },
+      'au-nsw': { kaoriFlag: true, updatedAt: now - 640 },
+      'cn-shanghai': { meFlag: true, updatedAt: now - 630 },
       'us-NY': { kaori: true, me: true, memo: 'クリスマスのニューヨークとブルックリン橋！', updatedAt: now - 620 },
       'us-CA': { me: true, kaoriFlag: true, updatedAt: now - 600 },
       'us-HI': { kaoriFlag: true, meFlag: true, updatedAt: now - 580 },
@@ -141,8 +195,10 @@ export function getPlaceLabel(id: string): string {
 }
 
 export function mergeStates(local: VoyageState, remote: VoyageState): VoyageState {
-  const mergedRecords: Record<string, PlaceRecord> = { ...local.records };
-  for (const [id, rRec] of Object.entries(remote.records || {})) {
+  const normLocal = normalizeVoyageState(local);
+  const normRemote = normalizeVoyageState(remote);
+  const mergedRecords: Record<string, PlaceRecord> = { ...normLocal.records };
+  for (const [id, rRec] of Object.entries(normRemote.records || {})) {
     const lRec = mergedRecords[id];
     if (!lRec || (rRec.updatedAt || 0) > (lRec.updatedAt || 0)) {
       mergedRecords[id] = rRec;
@@ -150,11 +206,11 @@ export function mergeStates(local: VoyageState, remote: VoyageState): VoyageStat
   }
 
   const profile = normalizeProfile({
-    kaoriName: remote.profile?.kaoriName || local.profile?.kaoriName,
+    kaoriName: normRemote.profile?.kaoriName || normLocal.profile?.kaoriName,
     meName:
-      remote.profile?.meName && remote.profile.meName !== '僕'
-        ? remote.profile.meName
-        : local.profile?.meName,
+      normRemote.profile?.meName && normRemote.profile.meName !== '僕'
+        ? normRemote.profile.meName
+        : normLocal.profile?.meName,
   });
 
   return { records: mergedRecords, profile };

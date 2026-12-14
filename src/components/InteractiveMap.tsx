@@ -57,6 +57,10 @@ const EXTRA_WORLD_CALLOUTS: Array<{ id: string; coords: [number, number] }> = [
   { id: '442', coords: [6.13, 49.61] },   // Luxembourg
   { id: '196', coords: [33.43, 35.12] },  // Cyprus
   { id: '096', coords: [114.72, 4.53] },  // Brunei
+  { id: 'cn-hk-macau', coords: [114.17, 22.32] },
+  { id: 'jp-okinawa', coords: [127.8, 26.3] },
+  { id: 'kr-jeju', coords: [126.5, 33.4] },
+  { id: 'id-bali', coords: [115.2, -8.4] },
   { id: 'us-DC', coords: [-77.04, 38.9] },
   { id: 'us-RI', coords: [-71.5, 41.7] },
   { id: 'us-DE', coords: [-75.5, 39.0] },
@@ -146,9 +150,22 @@ const PRIORITY_LONDON = new Set([
 ]);
 
 const PRIORITY_WORLD = new Set([
-  '392', '410', '158', '156', '764', '704', '702', '360', '356', '036', '554',
-  '826', '250', '380', '724', '276', '792', '818', '504', '404', '710', '784',
-  '124', '484', '076', '032', '604', '152', '352', '578', '300',
+  // East & Southeast Asia sub-regions
+  'jp-kanto', 'jp-kansai', 'jp-hokkaido', 'jp-okinawa',
+  'kr-seoul', 'tw-north',
+  'cn-beijing', 'cn-shanghai', 'cn-hk-macau', 'cn-sichuan',
+  'vn-north', 'vn-central', 'vn-south',
+  'th-bangkok', 'th-south', 'id-bali', 'my-kl', 'ph-cebu', '702',
+  // South Asia & Oceania sub-regions
+  'in-delhi', 'in-rajasthan', 'in-south',
+  'au-nsw', 'au-vic', 'au-qld', 'au-nt', 'au-wa', 'nz-south', 'nz-north',
+  // Europe whole nations (detail on Europe tab)
+  '826', '250', '380', '724', '276', '792', '352', '578', '300',
+  // Americas, Africa & Russia sub-regions
+  'ca-bc', 'ca-rockies', 'ca-ontario', 'ca-quebec',
+  'mx-cdmx', 'mx-cancun', 'br-rio', 'br-iguazu', 'ar-buenosaires', 'ar-patagonia',
+  'pe-cusco', 'cl-patagonia', 'eg-cairo', 'eg-luxor', 'ma-south',
+  'za-capetown', 'za-kruger', '404', '784', 'ru-west',
   'us-NY', 'us-CA', 'us-HI', 'us-FL', 'us-TX', 'us-AZ', 'us-AK', 'us-WA', 'us-IL',
 ]);
 
@@ -947,8 +964,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         const meFlag = Boolean(rec?.meFlag);
         const isSelected = selectedId === c.id;
         const isHovered = hoverId === c.id;
-        const isUsState = c.id.startsWith('us-');
-        let priority = isUsState ? 6 : 10;
+        const isSubRegion = /^[a-z]{2}-/.test(c.id);
+        let priority = isSubRegion ? 7 : 10;
         if (PRIORITY_WORLD.has(c.id)) priority += 25;
         if (kaoriFlag || meFlag) priority += 45;
         if (status !== 'none') priority += 65;
@@ -1112,10 +1129,11 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         } else if (mapGeometry.kind === 'europe') {
           showLabel = item.showMedallion || s >= 1.75;
         } else {
+          const isSubRegion = /^[a-z]{2}-/.test(item.id);
           showLabel =
             item.isVisited ||
             item.hasFlag ||
-            (item.id.startsWith('us-') ? s >= 2.0 : s >= 1.7);
+            (isSubRegion ? (PRIORITY_WORLD.has(item.id) ? s >= 1.55 : s >= 2.0) : s >= 1.7);
         }
       }
 
@@ -1261,7 +1279,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               </g>
             )}
 
-            {/* WORLD TERRAIN (172 Countries + 51 US States) */}
+            {/* WORLD TERRAIN (150 Countries + 51 US States + 87 Sub-Regions) */}
             {mapGeometry.kind === 'world' && (
               <g>
                 <path

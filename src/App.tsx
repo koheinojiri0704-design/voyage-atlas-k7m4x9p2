@@ -34,7 +34,7 @@ import {
   loadSavedPasscode,
   loadVaultMeta,
   mergeStates,
-  normalizeProfile,
+  normalizeVoyageState,
   OPEN_ACCESS_KEY,
   parseInviteFromLocation,
   RealtimeSyncClient,
@@ -132,7 +132,7 @@ export const App: React.FC = () => {
           const env = loadLocalEnvelope(roomId);
           if (env) {
             const dec = await decryptPayload<VoyageState>(env, pass, salt);
-            initialState = { ...dec, profile: normalizeProfile(dec.profile) };
+            initialState = normalizeVoyageState(dec);
           }
         } catch {
           // Ignore decrypt errors on mismatched cached envelope
@@ -154,10 +154,7 @@ export const App: React.FC = () => {
                   prevPass,
                   existingMeta.roomSalt
                 );
-                initialState = mergeStates(
-                  { ...prevDec, profile: normalizeProfile(prevDec.profile) },
-                  initialState
-                );
+                initialState = mergeStates(prevDec, initialState);
                 break;
               }
             } catch {
@@ -204,7 +201,7 @@ export const App: React.FC = () => {
           const env = loadLocalEnvelope(roomId);
           if (env) {
             const dec = await decryptPayload<VoyageState>(env, activePass, salt);
-            loadedState = { ...dec, profile: normalizeProfile(dec.profile) };
+            loadedState = normalizeVoyageState(dec);
           }
         } catch {
           loadedState = createEmptyState();
@@ -226,10 +223,7 @@ export const App: React.FC = () => {
                   prevPass,
                   existingMeta.roomSalt
                 );
-                loadedState = mergeStates(
-                  { ...prevDec, profile: normalizeProfile(prevDec.profile) },
-                  loadedState
-                );
+                loadedState = mergeStates(prevDec, loadedState);
                 break;
               }
             } catch {
@@ -264,7 +258,7 @@ export const App: React.FC = () => {
         const env = loadLocalEnvelope(roomId);
         if (env) {
           const dec = await decryptPayload<VoyageState>(env, activePass, salt);
-          loadedState = { ...dec, profile: normalizeProfile(dec.profile) };
+          loadedState = normalizeVoyageState(dec);
         }
       } catch {
         activePass = OPEN_ACCESS_KEY;
@@ -273,7 +267,7 @@ export const App: React.FC = () => {
           const env = loadLocalEnvelope(fallbackRoomId);
           if (env) {
             const dec = await decryptPayload<VoyageState>(env, activePass, salt);
-            loadedState = { ...dec, profile: normalizeProfile(dec.profile) };
+            loadedState = normalizeVoyageState(dec);
           }
         } catch {
           loadedState = createEmptyState();

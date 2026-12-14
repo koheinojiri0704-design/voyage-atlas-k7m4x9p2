@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as topojson from 'topojson-client';
+import * as topojsonServer from 'topojson-server';
+import * as topojsonSimplify from 'topojson-simplify';
 import { geoArea, geoBounds, geoCentroid } from 'd3-geo';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -90,6 +92,28 @@ function normalizeGeometryWinding(geometry) {
   return geometry;
 }
 
+function pruneMicroPolygons(geometry, keepAllPolys = false, minArea = 1.2e-6) {
+  if (!geometry || geometry.type !== 'MultiPolygon' || keepAllPolys) return geometry;
+  if (geometry.coordinates.length <= 1) return geometry;
+
+  const withArea = geometry.coordinates.map((rings) => ({
+    rings,
+    area: geoArea({ type: 'Polygon', coordinates: rings }),
+  }));
+  const maxArea = Math.max(...withArea.map((x) => x.area));
+  const kept = withArea
+    .filter((x) => x.area >= minArea || x.area === maxArea)
+    .map((x) => x.rings);
+
+  if (kept.length === 1) {
+    return { type: 'Polygon', coordinates: kept[0] };
+  }
+  return {
+    type: 'MultiPolygon',
+    coordinates: kept.length > 0 ? kept : [withArea[0].rings],
+  };
+}
+
 function getLargestPolygonCentroid(geometry) {
   if (!geometry) return [0, 0];
   let bestPoly = null;
@@ -118,19 +142,361 @@ const WORLD_CENTROID_OVERRIDES = {
   '250': [2.4, 46.6],    // France (Metropolitan)
   '528': [5.3, 52.2],    // Netherlands
   '578': [9.5, 61.5],    // Norway
-  '124': [-106.3, 56.1], // Canada
-  '643': [95.0, 62.0],   // Russia
-  '360': [113.9, -2.5],  // Indonesia
-  '392': [138.2, 36.2],  // Japan
-  '458': [102.0, 4.2],   // Malaysia
-  '152': [-71.5, -35.6], // Chile
   '208': [9.5, 56.1],    // Denmark
   '620': [-8.2, 39.6],   // Portugal
   '724': [-3.7, 40.4],   // Spain
   '826': [-2.5, 54.0],   // United Kingdom
-  '036': [134.5, -25.2], // Australia
-  '554': [172.5, -41.5], // New Zealand
 };
+
+const SPLIT_WORLD_ISO_IDS = new Set([
+  '036', // Australia
+  '704', // Vietnam
+  '156', // China
+  '392', // Japan
+  '410', // South Korea
+  '158', // Taiwan
+  '764', // Thailand
+  '360', // Indonesia
+  '458', // Malaysia
+  '608', // Philippines
+  '356', // India
+  '554', // New Zealand
+  '124', // Canada
+  '484', // Mexico
+  '076', // Brazil
+  '032', // Argentina
+  '604', // Peru
+  '152', // Chile
+  '710', // South Africa
+  '818', // Egypt
+  '504', // Morocco
+  '643', // Russia
+]);
+
+const WORLD_COUNTRY_GROUPS = [
+  {
+    key: 'AUS',
+    adm0: ['AUS'],
+    simplifyThreshold: 4e-3,
+    minArea: 3e-6,
+    exclude: (p) => p.iso_3166_2 === 'AU-X03~',
+    regions: [
+      { id: 'au-nsw', name: 'Australia - New South Wales & Canberra', codes: ['AU-NSW', 'AU-ACT', 'AU-X02~'], centroid: [147.2, -32.8] },
+      { id: 'au-vic', name: 'Australia - Victoria', codes: ['AU-VIC'], centroid: [144.5, -37.2] },
+      { id: 'au-qld', name: 'Australia - Queensland', codes: ['AU-QLD'], centroid: [145.5, -21.5] },
+      { id: 'au-nt', name: 'Australia - Northern Territory', codes: ['AU-NT'], centroid: [133.5, -20.5] },
+      { id: 'au-wa', name: 'Australia - Western Australia', codes: ['AU-WA'], centroid: [121.5, -26.0] },
+      { id: 'au-sa', name: 'Australia - South Australia', codes: ['AU-SA'], centroid: [135.8, -30.5] },
+      { id: 'au-tas', name: 'Australia - Tasmania', codes: ['AU-TAS'], centroid: [146.6, -42.0] },
+    ],
+  },
+  {
+    key: 'VNM',
+    adm0: ['VNM'],
+    simplifyThreshold: 1.2e-3,
+    minArea: 1.5e-6,
+    regions: [
+      {
+        id: 'vn-north',
+        name: 'Vietnam - North',
+        codes: ['VN-HN', 'VN-HP', 'VN-13', 'VN-18', 'VN-02', 'VN-03', 'VN-04', 'VN-01', 'VN-71', 'VN-05', 'VN-14', 'VN-06', 'VN-07', 'VN-09', 'VN-53', 'VN-54', 'VN-56', 'VN-61', 'VN-63', 'VN-66', 'VN-67', 'VN-68', 'VN-69', 'VN-70', 'VN-20', 'VN-21', 'VN-22'],
+        centroid: [105.8, 21.1],
+        decimals: 3,
+      },
+      {
+        id: 'vn-central',
+        name: 'Vietnam - Central',
+        codes: ['VN-23', 'VN-24', 'VN-25', 'VN-26', 'VN-DN', 'VN-27', 'VN-28', 'VN-29', 'VN-30', 'VN-31', 'VN-32', 'VN-33', 'VN-34', 'VN-35', 'VN-36', 'VN-72'],
+        centroid: [108.1, 15.6],
+        decimals: 3,
+      },
+      {
+        id: 'vn-south',
+        name: 'Vietnam - South',
+        codes: ['VN-SG', 'VN-CT', 'VN-37', 'VN-39', 'VN-40', 'VN-41', 'VN-43', 'VN-44', 'VN-45', 'VN-46', 'VN-47', 'VN-49', 'VN-50', 'VN-51', 'VN-52', 'VN-55', 'VN-57', 'VN-58', 'VN-59', 'VN-73'],
+        centroid: [106.4, 10.6],
+        decimals: 3,
+      },
+    ],
+  },
+  {
+    key: 'CHN',
+    adm0: ['CHN', 'HKG', 'MAC'],
+    simplifyThreshold: 2.5e-3,
+    minArea: 3e-6,
+    exclude: (p) => p.iso_3166_2 === 'CN-X01~',
+    regions: [
+      { id: 'cn-beijing', name: 'China - Beijing & North', codes: ['CN-BJ', 'CN-TJ', 'CN-HE', 'CN-SX', 'CN-NM', 'CN-SD'], centroid: [116.4, 40.0] },
+      { id: 'cn-shanghai', name: 'China - Shanghai & Jiangnan', codes: ['CN-SH', 'CN-JS', 'CN-ZJ', 'CN-AH', 'CN-JX', 'CN-FJ'], centroid: [119.8, 30.2] },
+      { id: 'cn-hk-macau', name: 'Hong Kong & Macau', matchFn: (p) => p.adm0_a3 === 'HKG' || p.adm0_a3 === 'MAC', centroid: [114.17, 22.32], decimals: 3, keepAllPolys: true },
+      { id: 'cn-guangdong', name: 'China - Guangdong, Guangxi & Hainan', codes: ['CN-GD', 'CN-GX', 'CN-HI'], centroid: [111.5, 23.6] },
+      { id: 'cn-sichuan', name: 'China - Sichuan, Chongqing & Zhangjiajie', codes: ['CN-SC', 'CN-CQ', 'CN-GZ', 'CN-HN', 'CN-HB', 'CN-HA'], centroid: [106.5, 30.2] },
+      { id: 'cn-yunnan', name: 'China - Yunnan', codes: ['CN-YN'], centroid: [101.5, 25.0] },
+      { id: 'cn-xian', name: "China - Xi'an & Silk Road", codes: ['CN-SN', 'CN-GS', 'CN-NX', 'CN-QH'], centroid: [103.8, 36.2] },
+      { id: 'cn-tibet', name: 'China - Tibet', codes: ['CN-XZ'], centroid: [88.8, 31.5] },
+      { id: 'cn-xinjiang', name: 'China - Xinjiang', codes: ['CN-XJ'], centroid: [85.2, 41.2] },
+      { id: 'cn-northeast', name: 'China - Northeast', codes: ['CN-LN', 'CN-JL', 'CN-HL'], centroid: [126.5, 45.5] },
+    ],
+  },
+  {
+    key: 'JPN',
+    adm0: ['JPN'],
+    simplifyThreshold: 1.2e-3,
+    minArea: 1.5e-6,
+    regions: [
+      { id: 'jp-hokkaido', name: 'Japan - Hokkaido', codes: ['JP-01'], centroid: [142.8, 43.4], decimals: 3 },
+      { id: 'jp-tohoku', name: 'Japan - Tohoku', codes: ['JP-02', 'JP-03', 'JP-04', 'JP-05', 'JP-06', 'JP-07'], centroid: [140.7, 39.2], decimals: 3 },
+      { id: 'jp-kanto', name: 'Japan - Kanto', codes: ['JP-08', 'JP-09', 'JP-10', 'JP-11', 'JP-12', 'JP-13', 'JP-14'], centroid: [139.7, 35.9], decimals: 3 },
+      { id: 'jp-chubu', name: 'Japan - Chubu & Hokuriku', codes: ['JP-15', 'JP-16', 'JP-17', 'JP-18', 'JP-19', 'JP-20', 'JP-21', 'JP-22', 'JP-23'], centroid: [137.4, 36.2], decimals: 3 },
+      { id: 'jp-kansai', name: 'Japan - Kansai', codes: ['JP-24', 'JP-25', 'JP-26', 'JP-27', 'JP-28', 'JP-29', 'JP-30'], centroid: [135.7, 34.7], decimals: 3 },
+      { id: 'jp-chugoku-shikoku', name: 'Japan - Chugoku & Shikoku', codes: ['JP-31', 'JP-32', 'JP-33', 'JP-34', 'JP-35', 'JP-36', 'JP-37', 'JP-38', 'JP-39'], centroid: [133.4, 34.4], decimals: 3 },
+      { id: 'jp-kyushu', name: 'Japan - Kyushu', codes: ['JP-40', 'JP-41', 'JP-42', 'JP-43', 'JP-44', 'JP-45', 'JP-46'], centroid: [131.0, 32.8], decimals: 3 },
+      { id: 'jp-okinawa', name: 'Japan - Okinawa', codes: ['JP-47'], centroid: [127.8, 26.3], decimals: 3, keepAllPolys: true },
+    ],
+  },
+  {
+    key: 'KOR',
+    adm0: ['KOR'],
+    simplifyThreshold: 8e-4,
+    minArea: 1.5e-6,
+    regions: [
+      { id: 'kr-seoul', name: 'South Korea - Seoul & Central', codes: ['KR-11', 'KR-28', 'KR-41', 'KR-42', 'KR-43', 'KR-44', 'KR-30', 'KR-50'], centroid: [127.3, 37.4], decimals: 3 },
+      { id: 'kr-busan', name: 'South Korea - Busan & South', codes: ['KR-26', 'KR-27', 'KR-29', 'KR-31', 'KR-45', 'KR-46', 'KR-47', 'KR-48'], centroid: [128.4, 35.5], decimals: 3 },
+      { id: 'kr-jeju', name: 'South Korea - Jeju Island', codes: ['KR-49'], centroid: [126.5, 33.4], decimals: 3, keepAllPolys: true },
+    ],
+  },
+  {
+    key: 'TWN',
+    adm0: ['TWN'],
+    simplifyThreshold: 6e-4,
+    minArea: 1.5e-6,
+    regions: [
+      { id: 'tw-north', name: 'Taiwan - Taipei & North', codes: ['TW-TPE', 'TW-TPQ', 'TW-KEE', 'TW-TAO', 'TW-HSQ', 'TW-HSZ', 'TW-ILA', 'TW-MIA', 'TW-HUA'], centroid: [121.5, 24.8], decimals: 3 },
+      { id: 'tw-south', name: 'Taiwan - Taichung, Tainan & Kaohsiung', codes: ['TW-TXG', 'TW-CHA', 'TW-NAN', 'TW-YUN', 'TW-CYQ', 'TW-CYI', 'TW-TNN', 'TW-KHH', 'TW-PIF', 'TW-TTT', 'TW-PEN', 'TW-KIN'], centroid: [120.5, 23.2], decimals: 3 },
+    ],
+  },
+  {
+    key: 'THA',
+    adm0: ['THA'],
+    simplifyThreshold: 2.5e-3,
+    minArea: 2e-6,
+    regions: [
+      { id: 'th-north', name: 'Thailand - Chiang Mai & North', regions: ['Northern'], centroid: [99.2, 18.8] },
+      { id: 'th-bangkok', name: 'Thailand - Bangkok & Central', regions: ['Central', 'Eastern', 'Western', 'Northeastern'], centroid: [101.2, 14.5] },
+      { id: 'th-south', name: 'Thailand - Phuket, Krabi & South', regions: ['Southern'], centroid: [99.1, 8.2] },
+    ],
+  },
+  {
+    key: 'IDN',
+    adm0: ['IDN'],
+    simplifyThreshold: 5e-3,
+    minArea: 5e-6,
+    regions: [
+      { id: 'id-bali', name: 'Indonesia - Bali & Nusa Tenggara', codes: ['ID-BA', 'ID-NB', 'ID-NT'], centroid: [115.2, -8.4], decimals: 3, keepAllPolys: true },
+      { id: 'id-java', name: 'Indonesia - Jakarta & Java', codes: ['ID-JK', 'ID-BT', 'ID-JB', 'ID-JT', 'ID-YO', 'ID-JI'], centroid: [110.3, -7.4] },
+      { id: 'id-sumatra', name: 'Indonesia - Sumatra', codes: ['ID-AC', 'ID-SU', 'ID-SB', 'ID-RI', 'ID-KR', 'ID-JA', 'ID-SS', 'ID-BE', 'ID-LA', 'ID-BB'], centroid: [101.5, -0.8] },
+      { id: 'id-eastern', name: 'Indonesia - Kalimantan, Sulawesi & Papua', codes: ['ID-KB', 'ID-KT', 'ID-KS', 'ID-KI', 'ID-SA', 'ID-GO', 'ID-ST', 'ID-SR', 'ID-SN', 'ID-SG', 'ID-MA', 'ID-MU', 'ID-PB', 'ID-PA'], centroid: [116.5, -1.0] },
+    ],
+  },
+  {
+    key: 'MYS',
+    adm0: ['MYS'],
+    simplifyThreshold: 2e-3,
+    minArea: 2e-6,
+    regions: [
+      { id: 'my-kl', name: 'Malaysia - Kuala Lumpur & Malacca', codes: ['MY-14', 'MY-16', 'MY-10', 'MY-05', 'MY-04', 'MY-01', 'MY-06', 'MY-11', 'MY-03'], centroid: [102.2, 3.3] },
+      { id: 'my-penang', name: 'Malaysia - Penang & Langkawi', codes: ['MY-07', 'MY-02', 'MY-09', 'MY-08'], centroid: [100.6, 5.2], decimals: 3 },
+      { id: 'my-borneo', name: 'Malaysia - Sabah & Sarawak (Borneo)', codes: ['MY-12', 'MY-13', 'MY-15'], centroid: [115.5, 3.8] },
+    ],
+  },
+  {
+    key: 'PHL',
+    adm0: ['PHL'],
+    simplifyThreshold: 2.5e-3,
+    minArea: 3e-6,
+    regions: [
+      {
+        id: 'ph-luzon',
+        name: 'Philippines - Manila & Luzon',
+        matchFn: (p) =>
+          p.iso_3166_2 !== 'PH-PLW' &&
+          [
+            'National Capital Region',
+            'Ilocos (Region I)',
+            'Cagayan Valley (Region II)',
+            'Central Luzon (Region III)',
+            'CALABARZON (Region IV-A)',
+            'Bicol (Region V)',
+            'Cordillera Administrative Region (CAR)',
+            'MIMAROPA (Region IV-B)',
+          ].includes(p.region),
+        centroid: [121.1, 15.2],
+      },
+      {
+        id: 'ph-cebu',
+        name: 'Philippines - Cebu & Visayas',
+        regions: ['Western Visayas (Region VI)', 'Central Visayas (Region VII)', 'Eastern Visayas (Region VIII)'],
+        centroid: [123.9, 10.4],
+        decimals: 3,
+      },
+      {
+        id: 'ph-palawan',
+        name: 'Philippines - Palawan & Mindanao',
+        matchFn: (p) =>
+          p.iso_3166_2 === 'PH-PLW' ||
+          [
+            'Zamboanga Peninsula (Region IX)',
+            'Northern Mindanao (Region X)',
+            'Davao (Region XI)',
+            'SOCCSKSARGEN (Region XII)',
+            'Dinagat Islands (Region XIII)',
+            'Autonomous Region in Muslim Mindanao (ARMM)',
+          ].includes(p.region),
+        centroid: [119.4, 9.8],
+      },
+    ],
+  },
+  {
+    key: 'IND',
+    adm0: ['IND'],
+    simplifyThreshold: 4e-3,
+    minArea: 3e-6,
+    regions: [
+      { id: 'in-delhi', name: 'India - Delhi, Agra & Varanasi', codes: ['IN-DL', 'IN-UP', 'IN-HR', 'IN-UT', 'IN-MP', 'IN-CT', 'IN-BR', 'IN-JH'], centroid: [79.5, 26.5] },
+      { id: 'in-rajasthan', name: 'India - Rajasthan & Gujarat', codes: ['IN-RJ', 'IN-GJ'], centroid: [73.6, 26.2] },
+      { id: 'in-himalaya', name: 'India - Ladakh & Himalaya', codes: ['IN-LA', 'IN-JK', 'IN-HP', 'IN-PB', 'IN-CH'], centroid: [76.8, 33.0] },
+      { id: 'in-west', name: 'India - Mumbai & Goa', codes: ['IN-MH', 'IN-GA', 'IN-DH'], centroid: [75.5, 18.8] },
+      { id: 'in-south', name: 'India - Kerala, Tamil Nadu & South', codes: ['IN-KL', 'IN-TN', 'IN-KA', 'IN-AP', 'IN-TG', 'IN-PY', 'IN-LD', 'IN-AN'], centroid: [77.8, 12.8] },
+      { id: 'in-east', name: 'India - Kolkata, Darjeeling & Northeast', codes: ['IN-WB', 'IN-OR', 'IN-SK', 'IN-AS', 'IN-AR', 'IN-ML', 'IN-MN', 'IN-MZ', 'IN-NL', 'IN-TR'], centroid: [88.4, 24.5] },
+    ],
+  },
+  {
+    key: 'NZL',
+    adm0: ['NZL'],
+    simplifyThreshold: 1.5e-3,
+    minArea: 2e-6,
+    exclude: (p) => p.region !== 'North Island' && p.region !== 'South Island',
+    regions: [
+      { id: 'nz-north', name: 'New Zealand - North Island', regions: ['North Island'], centroid: [175.6, -38.4], decimals: 3 },
+      { id: 'nz-south', name: 'New Zealand - South Island', regions: ['South Island'], centroid: [170.5, -43.8], decimals: 3 },
+    ],
+  },
+  {
+    key: 'CAN',
+    adm0: ['CAN'],
+    simplifyThreshold: 1.5e-2,
+    minArea: 1e-5,
+    regions: [
+      { id: 'ca-bc', name: 'Canada - Vancouver & BC', codes: ['CA-BC'], centroid: [-124.5, 53.5] },
+      { id: 'ca-rockies', name: 'Canada - Canadian Rockies & Prairies', codes: ['CA-AB', 'CA-SK', 'CA-MB'], centroid: [-113.5, 53.5] },
+      { id: 'ca-ontario', name: 'Canada - Toronto & Ontario', codes: ['CA-ON'], centroid: [-84.5, 49.0] },
+      { id: 'ca-quebec', name: 'Canada - Quebec & Atlantic', codes: ['CA-QC', 'CA-NB', 'CA-NS', 'CA-PE', 'CA-NL'], centroid: [-71.5, 51.0] },
+      { id: 'ca-north', name: 'Canada - Yukon & Yellowknife', codes: ['CA-YT', 'CA-NT', 'CA-NU'], centroid: [-114.4, 64.5] },
+    ],
+  },
+  {
+    key: 'MEX',
+    adm0: ['MEX'],
+    simplifyThreshold: 4e-3,
+    minArea: 3e-6,
+    regions: [
+      { id: 'mx-cdmx', name: 'Mexico - Mexico City, Guanajuato & Guadalajara', codes: ['MX-DIF', 'MX-MEX', 'MX-MOR', 'MX-PUE', 'MX-TLA', 'MX-HID', 'MX-QUE', 'MX-GUA', 'MX-MIC', 'MX-JAL', 'MX-COL', 'MX-NAY', 'MX-AGU', 'MX-ZAC', 'MX-SLP', 'MX-VER'], centroid: [-100.5, 20.5] },
+      { id: 'mx-cancun', name: 'Mexico - Cancun & Yucatan', codes: ['MX-ROO', 'MX-YUC', 'MX-CAM', 'MX-TAB'], centroid: [-89.0, 20.2] },
+      { id: 'mx-oaxaca', name: 'Mexico - Oaxaca & Chiapas', codes: ['MX-OAX', 'MX-CHP', 'MX-GRO'], centroid: [-96.5, 17.0] },
+      { id: 'mx-north', name: 'Mexico - Baja California & North', codes: ['MX-BCS', 'MX-BCN', 'MX-SON', 'MX-CHH', 'MX-COA', 'MX-NLE', 'MX-TAM', 'MX-DUR', 'MX-SIN', 'MX-X01~'], centroid: [-107.0, 26.8] },
+    ],
+  },
+  {
+    key: 'BRA',
+    adm0: ['BRA'],
+    simplifyThreshold: 5e-3,
+    minArea: 4e-6,
+    regions: [
+      { id: 'br-rio', name: 'Brazil - Rio de Janeiro & Sao Paulo', codes: ['BR-RJ', 'BR-SP', 'BR-MG', 'BR-ES', 'BR-DF', 'BR-GO', 'BR-MS', 'BR-MT'], centroid: [-46.5, -20.5] },
+      { id: 'br-iguazu', name: 'Brazil - Iguazu & South', codes: ['BR-PR', 'BR-SC', 'BR-RS'], centroid: [-52.0, -27.2] },
+      { id: 'br-northeast', name: 'Brazil - Salvador & Northeast', codes: ['BR-MA', 'BR-PI', 'BR-CE', 'BR-RN', 'BR-PB', 'BR-PE', 'BR-AL', 'BR-SE', 'BR-BA'], centroid: [-41.5, -9.5] },
+      { id: 'br-amazon', name: 'Brazil - Amazon & Manaus', codes: ['BR-AM', 'BR-PA', 'BR-AC', 'BR-RO', 'BR-RR', 'BR-AP', 'BR-TO'], centroid: [-60.5, -4.0] },
+    ],
+  },
+  {
+    key: 'ARG',
+    adm0: ['ARG'],
+    simplifyThreshold: 5e-3,
+    minArea: 4e-6,
+    regions: [
+      { id: 'ar-buenosaires', name: 'Argentina - Buenos Aires & Pampas', codes: ['AR-C', 'AR-B', 'AR-E', 'AR-N', 'AR-W', 'AR-S', 'AR-X', 'AR-L', 'AR-H', 'AR-P', 'AR-G'], centroid: [-60.5, -34.5] },
+      { id: 'ar-andes', name: 'Argentina - Mendoza, Salta & Andes', codes: ['AR-M', 'AR-A', 'AR-Y', 'AR-T', 'AR-K', 'AR-F', 'AR-J', 'AR-D'], centroid: [-67.5, -29.5] },
+      { id: 'ar-patagonia', name: 'Argentina - Patagonia & Ushuaia', codes: ['AR-Q', 'AR-R', 'AR-U', 'AR-Z', 'AR-V'], centroid: [-69.5, -45.5] },
+    ],
+  },
+  {
+    key: 'PER',
+    adm0: ['PER'],
+    simplifyThreshold: 4e-3,
+    minArea: 3e-6,
+    regions: [
+      { id: 'pe-lima', name: 'Peru - Lima, Nazca & Coast', codes: ['PE-LIM', 'PE-CAL', 'PE-ICA', 'PE-ANC', 'PE-LAL', 'PE-LAM', 'PE-PIU', 'PE-TUM', 'PE-CAJ', 'PE-JUN', 'PE-PAS', 'PE-HUC', 'PE-HUV', 'PE-AYA'], centroid: [-76.5, -11.8] },
+      { id: 'pe-cusco', name: 'Peru - Cusco, Machu Picchu & Titicaca', codes: ['PE-CUS', 'PE-PUN', 'PE-ARE', 'PE-MOQ', 'PE-TAC', 'PE-APU'], centroid: [-71.8, -14.8] },
+      { id: 'pe-amazon', name: 'Peru - Amazon (Iquitos)', codes: ['PE-LOR', 'PE-AMA', 'PE-SAM', 'PE-UCA', 'PE-MDD'], centroid: [-74.2, -5.5] },
+    ],
+  },
+  {
+    key: 'CHL',
+    adm0: ['CHL'],
+    simplifyThreshold: 8e-3,
+    minArea: 8e-6,
+    regions: [
+      { id: 'cl-atacama', name: 'Chile - Atacama Desert & North', codes: ['CL-AP', 'CL-TA', 'CL-AN', 'CL-AT', 'CL-CO'], centroid: [-69.5, -24.0] },
+      { id: 'cl-santiago', name: 'Chile - Santiago & Valparaiso', codes: ['CL-RM', 'CL-VS', 'CL-LI', 'CL-ML', 'CL-NB', 'CL-BI', 'CL-AR', 'CL-LR', 'CL-LL'], centroid: [-71.8, -36.5] },
+      { id: 'cl-patagonia', name: 'Chile - Torres del Paine & Patagonia', codes: ['CL-AI', 'CL-MA'], centroid: [-72.8, -49.0] },
+    ],
+  },
+  {
+    key: 'ZAF',
+    adm0: ['ZAF'],
+    simplifyThreshold: 4e-3,
+    minArea: 3e-6,
+    regions: [
+      { id: 'za-capetown', name: 'South Africa - Cape Town & Garden Route', codes: ['ZA-WC', 'ZA-EC', 'ZA-NC'], centroid: [21.0, -32.2] },
+      { id: 'za-kruger', name: 'South Africa - Johannesburg & Kruger', codes: ['ZA-GT', 'ZA-LP', 'ZA-MP', 'ZA-NW', 'ZA-FS'], centroid: [28.5, -25.8] },
+      { id: 'za-durban', name: 'South Africa - Durban & Drakensberg', codes: ['ZA-NL'], centroid: [30.6, -28.8] },
+    ],
+  },
+  {
+    key: 'EGY',
+    adm0: ['EGY'],
+    simplifyThreshold: 3e-3,
+    minArea: 3e-6,
+    regions: [
+      { id: 'eg-cairo', name: 'Egypt - Cairo, Giza & Alexandria', codes: ['EG-C', 'EG-GZ', 'EG-ALX', 'EG-MT', 'EG-BH', 'EG-KFS', 'EG-DT', 'EG-DK', 'EG-GH', 'EG-MNF', 'EG-KB', 'EG-SHR', 'EG-IS', 'EG-PTS', 'EG-SUZ', 'EG-FYM', 'EG-BNS', 'EG-MN', 'EG-WAD'], centroid: [30.5, 29.5] },
+      { id: 'eg-luxor', name: 'Egypt - Luxor, Aswan & Abu Simbel', codes: ['EG-LX', 'EG-ASN', 'EG-KN', 'EG-SHG', 'EG-AST'], centroid: [32.6, 25.4] },
+      { id: 'eg-redsea', name: 'Egypt - Red Sea & Sinai', codes: ['EG-JS', 'EG-SIN', 'EG-BA'], centroid: [34.1, 27.6] },
+    ],
+  },
+  {
+    key: 'MAR',
+    adm0: ['MAR'],
+    simplifyThreshold: 3e-3,
+    minArea: 3e-6,
+    exclude: (p) => p.iso_3166_2 === 'MA-15' || p.iso_3166_2 === 'MA-16',
+    regions: [
+      { id: 'ma-north', name: 'Morocco - Fes, Chefchaouen & Casablanca', codes: ['MA-01', 'MA-02', 'MA-03', 'MA-04', 'MA-05', 'MA-06', 'MA-07', 'MA-08', 'MA-09'], centroid: [-5.2, 34.0] },
+      { id: 'ma-south', name: 'Morocco - Marrakech & Sahara', codes: ['MA-10', 'MA-11', 'MA-12', 'MA-13', 'MA-14'], centroid: [-7.5, 31.0] },
+    ],
+  },
+  {
+    key: 'RUS',
+    adm0: ['RUS'],
+    simplifyThreshold: 1.4e-2,
+    minArea: 8e-6,
+    exclude: (p) => String(p.iso_3166_2 || '').startsWith('UA-'),
+    regions: [
+      { id: 'ru-west', name: 'Russia - Moscow & St. Petersburg', regions: ['Central', 'Northwestern', 'Volga'], centroid: [39.0, 57.5] },
+      { id: 'ru-siberia', name: 'Russia - Siberia & Lake Baikal', regions: ['Urals', 'Siberian'], centroid: [96.0, 61.5] },
+      { id: 'ru-fareast', name: 'Russia - Vladivostok & Far East', regions: ['Far Eastern'], centroid: [136.0, 62.5] },
+    ],
+  },
+];
 
 const FIPS_TO_US_CODE = {
   '01': 'us-AL', '02': 'us-AK', '04': 'us-AZ', '05': 'us-AR', '06': 'us-CA',
@@ -159,8 +525,30 @@ const US_CENTROID_OVERRIDES = {
   'us-DE': [-75.5, 39.0],
 };
 
+async function loadNaturalEarthAdmin1() {
+  const cachedPath = '/tmp/ne_10m_admin1.geojson';
+  if (fs.existsSync(cachedPath)) {
+    console.log('Reading cached Natural Earth Admin-1 GeoJSON from /tmp/ne_10m_admin1.geojson...');
+    return JSON.parse(fs.readFileSync(cachedPath, 'utf8'));
+  }
+  console.log('Fetching Natural Earth Admin-1 GeoJSON (~40 MB)...');
+  const url = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson';
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Natural Earth Admin-1 fetch failed: ${res.status}`);
+  const text = await res.text();
+  fs.writeFileSync(cachedPath, text);
+  return JSON.parse(text);
+}
+
+function matchesWorldRegion(props, spec) {
+  if (spec.matchFn) return spec.matchFn(props);
+  if (spec.codes) return spec.codes.includes(props.iso_3166_2);
+  if (spec.regions) return spec.regions.includes(props.region);
+  return false;
+}
+
 async function buildWorld() {
-  console.log('Building world.geo.json (World Countries + 51 US States)...');
+  console.log('Building world.geo.json (150 Countries + 51 US States + 87 Major Country Regions)...');
   const worldTopoPath = path.join(rootDir, 'node_modules', 'world-atlas', 'countries-110m.json');
   const worldTopo = JSON.parse(fs.readFileSync(worldTopoPath, 'utf8'));
   const fc = topojson.feature(worldTopo, worldTopo.objects.countries);
@@ -170,7 +558,7 @@ async function buildWorld() {
     const rawId = f.id ?? f.properties?.iso_n3 ?? '';
     const strId = String(rawId).trim();
     const id = /^\d+$/.test(strId) ? strId.padStart(3, '0') : strId;
-    if (!id || id === '010' || id === '840') continue; // Exclude Antarctica & single USA polygon
+    if (!id || id === '010' || id === '840' || SPLIT_WORLD_ISO_IDS.has(id)) continue;
 
     const centroid = WORLD_CENTROID_OVERRIDES[id] || getLargestPolygonCentroid(f.geometry);
     features.push({
@@ -215,11 +603,91 @@ async function buildWorld() {
     usCount++;
   }
 
+  // Build dissolved tourist sub-regions for 22 major non-European countries from Natural Earth Admin-1
+  const admin1 = await loadNaturalEarthAdmin1();
+  let subRegionCount = 0;
+
+  for (const group of WORLD_COUNTRY_GROUPS) {
+    const adm0Set = new Set(group.adm0);
+    const groupFeatures = admin1.features.filter((f) => {
+      const p = f.properties || {};
+      if (!adm0Set.has(p.adm0_a3)) return false;
+      if (group.exclude && group.exclude(p)) return false;
+      return true;
+    });
+
+    if (groupFeatures.length === 0) {
+      throw new Error(`No Natural Earth Admin-1 features found for group ${group.key}`);
+    }
+
+    const rawTopo = topojsonServer.topology(
+      { admin1: { type: 'FeatureCollection', features: groupFeatures } },
+      1e5
+    );
+    const simpTopo = topojsonSimplify.simplify(
+      topojsonSimplify.presimplify(rawTopo),
+      group.simplifyThreshold
+    );
+    const geoms = simpTopo.objects.admin1.geometries;
+    const seenIndices = new Map();
+
+    for (const reg of group.regions) {
+      const matched = [];
+      geoms.forEach((g, idx) => {
+        if (matchesWorldRegion(g.properties, reg)) {
+          if (seenIndices.has(idx)) {
+            throw new Error(
+              `Duplicate Admin-1 match in ${group.key}: ${g.properties.iso_3166_2} (${g.properties.name}) matched by both ${seenIndices.get(idx)} and ${reg.id}`
+            );
+          }
+          seenIndices.set(idx, reg.id);
+          matched.push(g);
+        }
+      });
+
+      if (matched.length === 0) {
+        throw new Error(`No Admin-1 geometries matched for ${reg.id} in group ${group.key}`);
+      }
+
+      const merged = topojson.merge(simpTopo, matched);
+      if (!merged || !merged.coordinates || merged.coordinates.length === 0) {
+        throw new Error(`Empty merged geometry for ${reg.id}`);
+      }
+
+      const pruned = pruneMicroPolygons(merged, Boolean(reg.keepAllPolys), group.minArea || 1.2e-6);
+      const fixedGeom = normalizeGeometryWinding(pruned);
+      const area = geoArea(fixedGeom);
+      if (area > Math.PI) {
+        throw new Error(`Subregion ${reg.id} has inverted winding area ${area}`);
+      }
+
+      features.push({
+        type: 'Feature',
+        id: reg.id,
+        properties: {
+          id: reg.id,
+          name: reg.name,
+          centroid: reg.centroid || getLargestPolygonCentroid(fixedGeom),
+        },
+        geometry: cleanGeometryRings(fixedGeom, reg.decimals || 2),
+      });
+      subRegionCount++;
+    }
+
+    // Verify 0 unmatched provinces in this country group
+    const unmatched = geoms
+      .filter((_, idx) => !seenIndices.has(idx))
+      .map((g) => `${g.properties.iso_3166_2}:${g.properties.name}[${g.properties.region}]`);
+    if (unmatched.length > 0) {
+      throw new Error(`Unmatched Admin-1 provinces in ${group.key}: ${unmatched.join(', ')}`);
+    }
+  }
+
   const out = { type: 'FeatureCollection', features };
   const outPath = path.join(geoOutDir, 'world.geo.json');
   fs.writeFileSync(outPath, JSON.stringify(out));
   console.log(
-    `  -> Wrote ${features.length} world features (${usCount} US states) (${(
+    `  -> Wrote ${features.length} world features (${usCount} US states, ${subRegionCount} country sub-regions) (${(
       fs.statSync(outPath).size / 1024
     ).toFixed(1)} KB)`
   );

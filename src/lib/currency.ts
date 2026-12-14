@@ -92,6 +92,7 @@ export const CURRENCY_MAP: Record<string, CurrencyMeta> = {
   LAK: { code: 'LAK', symbol: '₭', nameJa: 'キープ', jpyRate: 0.0069 },
   MNT: { code: 'MNT', symbol: '₮', nameJa: 'トゥグルグ', jpyRate: 0.044 },
   PKR: { code: 'PKR', symbol: 'PKR', nameJa: 'パキスタンルピー', jpyRate: 0.55, spaceAfterSymbol: true },
+  HKD: { code: 'HKD', symbol: 'HK$', nameJa: '香港ドル', jpyRate: 19.5 },
   TJS: { code: 'TJS', symbol: 'TJS', nameJa: 'ソモニ', jpyRate: 14.2, spaceAfterSymbol: true },
   TMT: { code: 'TMT', symbol: 'TMT', nameJa: 'マナト', jpyRate: 43.4, spaceAfterSymbol: true },
   ALL: { code: 'ALL', symbol: 'ALL', nameJa: 'レク', jpyRate: 1.65, spaceAfterSymbol: true },
@@ -238,13 +239,43 @@ function getEuropeLocalCurrencyCode(countryJa: string): string {
   return 'EUR';
 }
 
+const SUBREGION_PREFIX_CURRENCY: Record<string, string> = {
+  us: 'USD',
+  au: 'AUD',
+  vn: 'VND',
+  cn: 'CNY',
+  jp: 'JPY',
+  kr: 'KRW',
+  tw: 'TWD',
+  th: 'THB',
+  id: 'IDR',
+  my: 'MYR',
+  ph: 'PHP',
+  in: 'INR',
+  nz: 'NZD',
+  ca: 'CAD',
+  mx: 'MXN',
+  br: 'BRL',
+  ar: 'ARS',
+  pe: 'PEN',
+  cl: 'CLP',
+  za: 'ZAR',
+  eg: 'EGP',
+  ma: 'MAD',
+  ru: 'RUB',
+};
+
 export function getLocalCurrencyCode(destination: AnyDestination): string {
   if (destination.mode === 'london') return 'GBP';
   if (destination.mode === 'europe') {
     return getEuropeLocalCurrencyCode(destination.item.countryJa);
   }
   const id = destination.item.id;
-  if (id.startsWith('us-')) return 'USD';
+  if (id === 'cn-hk-macau') return 'HKD';
+  const prefixMatch = id.match(/^([a-z]{2})-/);
+  if (prefixMatch && SUBREGION_PREFIX_CURRENCY[prefixMatch[1]]) {
+    return SUBREGION_PREFIX_CURRENCY[prefixMatch[1]];
+  }
   return WORLD_CURRENCY_BY_ID[id] || 'USD';
 }
 
