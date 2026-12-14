@@ -36,6 +36,7 @@ export interface VaultMeta {
   actor: Actor;
   requireLockEachOpen: boolean;
   firebaseConfig?: FirebaseConfigData | null;
+  firebaseMigrated?: boolean;
 }
 
 export interface InvitePayload {
@@ -43,6 +44,7 @@ export interface InvitePayload {
   s: string; // roomSalt
   fb?: FirebaseConfigData;
   p?: string; // optional passcode for 1-tap mode
+  a?: Actor; // preferred actor for the recipient device
 }
 
 export type SyncStatus = 'local' | 'connecting' | 'live' | 'error';
@@ -65,6 +67,10 @@ const SESSION_PASS_KEY = 'va_session_pass_v1';
 const CIPHER_PREFIX = 'va_cipher_v1_';
 const BC_NAME = 'voyage-atlas-live-v1';
 export const OPEN_ACCESS_KEY = 'voyage-atlas-open-k7m4x9p2';
+export const DEFAULT_FIREBASE_CONFIG: FirebaseConfigData = {
+  databaseURL: 'https://travel-map-fe2de-default-rtdb.firebaseio.com',
+};
+export const DEFAULT_SHARED_ROOM_SALT = 'kaori-kohei-atlas-fe2de-v1';
 
 export function createEmptyState(): VoyageState {
   return {
@@ -300,6 +306,7 @@ export function buildInviteUrl(params: {
   firebaseConfig?: FirebaseConfigData | null;
   passcode?: string;
   includePasscode: boolean;
+  actor?: Actor;
 }): string {
   const payload: InvitePayload = {
     v: 1,
@@ -310,6 +317,9 @@ export function buildInviteUrl(params: {
   }
   if (params.includePasscode && params.passcode) {
     payload.p = params.passcode;
+  }
+  if (params.actor) {
+    payload.a = params.actor;
   }
   const encoded = encodeUtf8Base64Url(JSON.stringify(payload));
   const baseUrl = `${window.location.origin}${window.location.pathname}`;

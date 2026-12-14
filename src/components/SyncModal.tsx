@@ -84,6 +84,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
     firebaseConfig,
     passcode,
     includePasscode: true,
+    actor: actor === 'me' ? 'kaori' : 'me',
   });
 
   const copyText = async (text: string, label: string) => {

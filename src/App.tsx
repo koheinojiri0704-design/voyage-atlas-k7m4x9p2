@@ -25,6 +25,8 @@ import {
 import {
   createEmptyState,
   createSampleState,
+  DEFAULT_FIREBASE_CONFIG,
+  DEFAULT_SHARED_ROOM_SALT,
   diffRemoteEvents,
   ensureRoomSalt,
   getPlaceLabel,
@@ -120,8 +122,9 @@ export const App: React.FC = () => {
       if (parsedInvite) {
         const salt = parsedInvite.s;
         const pass = parsedInvite.p || OPEN_ACCESS_KEY;
-        const firebaseConfig = parsedInvite.fb ?? existingMeta?.firebaseConfig ?? null;
-        const actor: Actor = existingMeta?.actor || 'kaori';
+        const firebaseConfig =
+          parsedInvite.fb ?? existingMeta?.firebaseConfig ?? DEFAULT_FIREBASE_CONFIG;
+        const actor: Actor = parsedInvite.a || existingMeta?.actor || 'kaori';
 
         let initialState = createEmptyState();
         try {
@@ -168,6 +171,7 @@ export const App: React.FC = () => {
           actor,
           requireLockEachOpen: false,
           firebaseConfig,
+          firebaseMigrated: true,
         };
         saveVaultMeta(nextMeta);
         saveSessionPasscode(pass, false);
@@ -183,7 +187,74 @@ export const App: React.FC = () => {
         return;
       }
 
-      const salt = existingMeta?.roomSalt || ensureRoomSalt();
+      const shouldAutoConnect =
+        !existingMeta ||
+        (!existingMeta.firebaseMigrated &&
+          (!existingMeta.firebaseConfig ||
+            existingMeta.firebaseConfig.databaseURL === DEFAULT_FIREBASE_CONFIG.databaseURL));
+
+      if (shouldAutoConnect) {
+        const salt = DEFAULT_SHARED_ROOM_SALT;
+        const activePass = OPEN_ACCESS_KEY;
+        const firebaseConfig = DEFAULT_FIREBASE_CONFIG;
+        let loadedState = createEmptyState();
+
+        try {
+          const roomId = await deriveRoomId(activePass, salt);
+          const env = loadLocalEnvelope(roomId);
+          if (env) {
+            const dec = await decryptPayload<VoyageState>(env, activePass, salt);
+            loadedState = { ...dec, profile: normalizeProfile(dec.profile) };
+          }
+        } catch {
+          loadedState = createEmptyState();
+        }
+
+        if (existingMeta?.roomSalt && existingMeta.roomSalt !== salt) {
+          const prevCandidates = [
+            loadSavedPasscode(false),
+            loadSavedPasscode(true),
+            OPEN_ACCESS_KEY,
+          ].filter((v): v is string => Boolean(v));
+          for (const prevPass of prevCandidates) {
+            try {
+              const prevRoomId = await deriveRoomId(prevPass, existingMeta.roomSalt);
+              const prevEnv = loadLocalEnvelope(prevRoomId);
+              if (prevEnv) {
+                const prevDec = await decryptPayload<VoyageState>(
+                  prevEnv,
+                  prevPass,
+                  existingMeta.roomSalt
+                );
+                loadedState = mergeStates(
+                  { ...prevDec, profile: normalizeProfile(prevDec.profile) },
+                  loadedState
+                );
+                break;
+              }
+            } catch {
+              // Try next candidate
+            }
+          }
+        }
+
+        const nextMeta: VaultMeta = {
+          roomSalt: salt,
+          actor: existingMeta?.actor || 'me',
+          requireLockEachOpen: false,
+          firebaseConfig,
+          firebaseMigrated: true,
+        };
+        saveVaultMeta(nextMeta);
+        saveSessionPasscode(activePass, false);
+        setVaultMeta(nextMeta);
+        setState(loadedState);
+        setUnlockedPasscode(activePass);
+        setBooting(false);
+        return;
+      }
+
+      const salt = existingMeta.roomSalt || ensureRoomSalt();
       const candidatePass = loadSavedPasscode(false) || loadSavedPasscode(true) || OPEN_ACCESS_KEY;
       let activePass = candidatePass;
       let loadedState = createEmptyState();
@@ -211,9 +282,10 @@ export const App: React.FC = () => {
 
       const nextMeta: VaultMeta = {
         roomSalt: salt,
-        actor: existingMeta?.actor || 'me',
+        actor: existingMeta.actor || 'me',
         requireLockEachOpen: false,
-        firebaseConfig: existingMeta?.firebaseConfig ?? null,
+        firebaseConfig: existingMeta.firebaseConfig ?? null,
+        firebaseMigrated: true,
       };
       saveVaultMeta(nextMeta);
       saveSessionPasscode(activePass, false);
@@ -664,7 +736,11 @@ export const App: React.FC = () => {
         state={state}
         onClose={() => setSyncModalOpen(false)}
         onSaveFirebaseConfig={(cfg: FirebaseConfigData | null) => {
-          const updated: VaultMeta = { ...vaultMeta, firebaseConfig: cfg };
+          const updated: VaultMeta = {
+            ...vaultMeta,
+            firebaseConfig: cfg,
+            firebaseMigrated: true,
+          };
           saveVaultMeta(updated);
           setVaultMeta(updated);
         }}
