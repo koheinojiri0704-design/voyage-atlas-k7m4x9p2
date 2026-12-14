@@ -226,17 +226,19 @@ async function buildWorld() {
 }
 
 const EUROPE_REGIONS = [
-  // UK (14)
+  // UK (17)
   { id: 'eu-london', patterns: ['UKI*', 'UKH2*', 'UKH3*'] },
   { id: 'eu-oxford', patterns: ['UKJ1*'] },
   { id: 'eu-brighton', patterns: ['UKJ2*', 'UKJ3*', 'UKJ4*'] },
   { id: 'eu-cambridge', patterns: ['UKH1*'] },
-  { id: 'eu-bath', patterns: ['UKK1*'] },
+  { id: 'eu-bath', patterns: ['UKK11', 'UKK12', 'UKK14', 'UKK15'] },
+  { id: 'eu-cotswolds', patterns: ['UKK13'] },
   { id: 'eu-cornwall', patterns: ['UKK2*', 'UKK3*', 'UKK4*'] },
   { id: 'eu-wales', patterns: ['UKL*'] },
   { id: 'eu-stoke-on-trent', patterns: ['UKG23', 'UKG24'] },
   { id: 'eu-stratford', patterns: ['UKG1*', 'UKG21', 'UKG22', 'UKG3*', 'UKF*'] },
-  { id: 'eu-manchester', patterns: ['UKD3*', 'UKD4*', 'UKD6*', 'UKD7*'] },
+  { id: 'eu-manchester', patterns: ['UKD3*', 'UKD4*', 'UKD6*'] },
+  { id: 'eu-liverpool', patterns: ['UKD7*'] },
   { id: 'eu-lake-district', patterns: ['UKD1*'] },
   { id: 'eu-york', patterns: ['UKE*', 'UKC*'] },
   { id: 'eu-edinburgh', patterns: ['UKM7*', 'UKM8*', 'UKM9*'] },
@@ -247,7 +249,7 @@ const EUROPE_REGIONS = [
   { id: 'eu-dublin', patterns: ['IE06*'] },
   { id: 'eu-galway', patterns: ['IE04*', 'IE05*'] },
 
-  // France (13)
+  // France (15)
   { id: 'eu-paris', patterns: ['FR10*'] },
   { id: 'eu-lille', patterns: ['FRE*'] },
   { id: 'eu-mont-saint-michel', patterns: ['FRD*'] },
@@ -257,12 +259,14 @@ const EUROPE_REGIONS = [
   { id: 'eu-dijon', patterns: ['FRC*', 'FRF2*', 'FRF3*'] },
   { id: 'eu-lyon', patterns: ['FRK1*', 'FRK21', 'FRK22', 'FRK23', 'FRK25', 'FRK26'] },
   { id: 'eu-chamonix', patterns: ['FRK24', 'FRK27', 'FRK28'] },
-  { id: 'eu-nice', patterns: ['FRL03', 'FRL05'] },
-  { id: 'eu-provence', patterns: ['FRL01', 'FRL02', 'FRL04', 'FRL06', 'FRM*'] },
+  { id: 'eu-nice', patterns: ['FRL03'] },
+  { id: 'eu-verdon', patterns: ['FRL05'] },
+  { id: 'eu-provence', patterns: ['FRL01', 'FRL02', 'FRL04', 'FRL06'] },
+  { id: 'eu-corsica', patterns: ['FRM*'] },
   { id: 'eu-bordeaux', patterns: ['FRI*'] },
   { id: 'eu-carcassonne', patterns: ['FRJ*'] },
 
-  // Spain (9)
+  // Spain (10)
   { id: 'eu-barcelona', patterns: ['ES51*'] },
   { id: 'eu-valencia', patterns: ['ES52*'] },
   { id: 'eu-mallorca', patterns: ['ES53*'] },
@@ -271,7 +275,8 @@ const EUROPE_REGIONS = [
   { id: 'eu-san-sebastian', patterns: ['ES21*', 'ES22*', 'ES23*'] },
   { id: 'eu-santiago', patterns: ['ES1*'] },
   { id: 'eu-seville', patterns: ['ES612', 'ES613', 'ES615', 'ES618'] },
-  { id: 'eu-granada', patterns: ['ES611', 'ES614', 'ES616', 'ES617', 'ES62*'] },
+  { id: 'eu-granada', patterns: ['ES611', 'ES614', 'ES616', 'ES62*'] },
+  { id: 'eu-ronda', patterns: ['ES617'] },
 
   // Portugal (3)
   { id: 'eu-lisbon', patterns: ['PT17*', 'PT18*'] },
@@ -288,36 +293,42 @@ const EUROPE_REGIONS = [
   { id: 'eu-bruges', patterns: ['BE23*', 'BE25*'] },
   { id: 'eu-luxembourg', patterns: ['LU0*'] },
 
-  // Italy (10)
+  // Italy (12)
   { id: 'eu-rome', patterns: ['ITI4*', 'ITI2*', 'ITI3*', 'ITF1*', 'ITF2*'] },
   { id: 'eu-florence', patterns: ['ITI1*'] },
   { id: 'eu-venice', patterns: ['ITH3*', 'ITH4*'] },
   { id: 'eu-dolomites', patterns: ['ITH1*', 'ITH2*', 'ITH5*'] },
-  { id: 'eu-milan', patterns: ['ITC4*', 'ITC1*', 'ITC2*'] },
+  { id: 'eu-milan', patterns: ['ITC41', 'ITC46', 'ITC47', 'ITC48', 'ITC49', 'ITC4A', 'ITC4B', 'ITC4C', 'ITC4D', 'ITC1*'] },
+  { id: 'eu-lake-como', patterns: ['ITC42', 'ITC43', 'ITC44', 'ITC2*'] },
   { id: 'eu-cinque-terre', patterns: ['ITC3*'] },
-  { id: 'eu-naples', patterns: ['ITF3*'] },
+  { id: 'eu-naples', patterns: ['ITF31', 'ITF32', 'ITF33', 'ITF34'] },
+  { id: 'eu-amalfi', patterns: ['ITF35'] },
   { id: 'eu-alberobello', patterns: ['ITF4*', 'ITF5*', 'ITF6*'] },
   { id: 'eu-sicily', patterns: ['ITG1*'] },
   { id: 'eu-sardinia', patterns: ['ITG2*'] },
 
-  // Germany (7)
-  { id: 'eu-munich', patterns: ['DE21*', 'DE22*', 'DE23*', 'DE27*'] },
+  // Germany (9)
+  { id: 'eu-munich', patterns: ['DE211', 'DE212', 'DE213', 'DE214', 'DE215', 'DE216', 'DE217', 'DE218', 'DE219', 'DE21A', 'DE21B', 'DE21C', 'DE21E', 'DE21F', 'DE21G', 'DE21H', 'DE21I', 'DE21J', 'DE21K', 'DE21L', 'DE21M', 'DE22*', 'DE23*'] },
+  { id: 'eu-neuschwanstein', patterns: ['DE27*', 'DE21D', 'DE21N'] },
   { id: 'eu-rothenburg', patterns: ['DE24*', 'DE25*', 'DE26*'] },
   { id: 'eu-berlin', patterns: ['DE3*', 'DE4*', 'DE8*', 'DEE*'] },
   { id: 'eu-dresden', patterns: ['DED*', 'DEG*'] },
-  { id: 'eu-frankfurt', patterns: ['DE1*', 'DE7*', 'DEB*', 'DEC*'] },
+  { id: 'eu-frankfurt', patterns: ['DE11*', 'DE125', 'DE126', 'DE127', 'DE128', 'DE7*', 'DEB*', 'DEC*'] },
+  { id: 'eu-baden-baden', patterns: ['DE121', 'DE122', 'DE123', 'DE124', 'DE129', 'DE12A', 'DE12B', 'DE12C', 'DE13*', 'DE14*'] },
   { id: 'eu-cologne', patterns: ['DEA*'] },
   { id: 'eu-hamburg', patterns: ['DE5*', 'DE6*', 'DE9*', 'DEF*'] },
 
-  // Switzerland & Liechtenstein (4)
-  { id: 'eu-zurich', patterns: ['CH03*', 'CH04*', 'CH05*', 'LI0*'] },
+  // Switzerland & Liechtenstein (5)
+  { id: 'eu-zurich', patterns: ['CH03*', 'CH04*', 'CH051', 'CH052', 'CH053', 'CH054', 'CH055', 'CH057', 'LI0*'] },
+  { id: 'eu-st-moritz', patterns: ['CH056'] },
   { id: 'eu-interlaken', patterns: ['CH02*', 'CH06*'] },
   { id: 'eu-zermatt', patterns: ['CH012', 'CH07*'] },
   { id: 'eu-geneva', patterns: ['CH011', 'CH013'] },
 
-  // Austria (3)
+  // Austria (4)
   { id: 'eu-vienna', patterns: ['AT1*', 'AT2*'] },
-  { id: 'eu-salzburg', patterns: ['AT31*', 'AT32*'] },
+  { id: 'eu-salzburg', patterns: ['AT32*'] },
+  { id: 'eu-hallstatt', patterns: ['AT31*'] },
   { id: 'eu-innsbruck', patterns: ['AT33*', 'AT34*'] },
 
   // Croatia & Slovenia (5)
@@ -330,7 +341,7 @@ const EUROPE_REGIONS = [
     patterns: ['SI*', 'HR05*', 'HR06*', 'HR021', 'HR022', 'HR023', 'HR024', 'HR025', 'HR026', 'HR028'],
   },
 
-  // Central & Eastern Europe (8)
+  // Central & Eastern Europe (9)
   { id: 'eu-prague', patterns: ['CZ01*', 'CZ02*', 'CZ04*', 'CZ05*'] },
   { id: 'eu-cesky-krumlov', patterns: ['CZ03*', 'CZ06*', 'CZ07*', 'CZ08*'] },
   { id: 'eu-budapest', patterns: ['HU*'] },
@@ -338,21 +349,24 @@ const EUROPE_REGIONS = [
   { id: 'eu-warsaw', patterns: ['PL71*', 'PL81*', 'PL84*', 'PL9*'] },
   { id: 'eu-gdansk', patterns: ['PL4*', 'PL6*'] },
   { id: 'eu-bratislava', patterns: ['SK*'] },
-  { id: 'eu-bucharest', patterns: ['RO*'] },
+  { id: 'eu-bucharest', patterns: ['RO2*', 'RO3*', 'RO4*'] },
+  { id: 'eu-transylvania', patterns: ['RO1*'] },
 
-  // Nordics (10)
+  // Nordics (12)
   { id: 'eu-copenhagen', patterns: ['DK*'] },
   { id: 'eu-stockholm', patterns: ['SE1*'] },
   { id: 'eu-gothenburg', patterns: ['SE2*'] },
   { id: 'eu-lapland-se', patterns: ['SE3*'] },
   { id: 'eu-oslo', patterns: ['NO02*', 'NO08*', 'NO09*'] },
-  { id: 'eu-bergen', patterns: ['NO0A*', 'NO06*'] },
-  { id: 'eu-tromso', patterns: ['NO07*'] },
+  { id: 'eu-bergen', patterns: ['NO0A1', 'NO0A2', 'NO06*'] },
+  { id: 'eu-geiranger', patterns: ['NO0A3'] },
+  { id: 'eu-tromso', patterns: ['NO074'] },
+  { id: 'eu-lofoten', patterns: ['NO071'] },
   { id: 'eu-helsinki', patterns: ['FI1B*', 'FI1C*', 'FI19*', 'FI20*'] },
   { id: 'eu-rovaniemi', patterns: ['FI1D*'] },
   { id: 'eu-reykjavik', patterns: ['IS0*'] },
 
-  // Mediterranean, Baltics & Balkans (12)
+  // Mediterranean, Baltics & Balkans (14)
   { id: 'eu-athens', patterns: ['EL3*', 'EL62*', 'EL63*', 'EL64*', 'EL65*'] },
   { id: 'eu-meteora', patterns: ['EL5*', 'EL61*'] },
   { id: 'eu-santorini', patterns: ['EL42*', 'EL41*'] },
@@ -370,7 +384,8 @@ const EUROPE_REGIONS = [
 ];
 
 const EUROPE_NEIGHBOR_COUNTRIES = [
-  // Balkans & Eastern Europe (5)
+  // Microstates & Balkans & Eastern Europe (6)
+  { id: 'eu-monte-carlo', matchId: '492', decimals: 4 },
   { id: 'eu-sarajevo', matchId: '070' },
   { id: 'eu-pristina', matchName: 'Kosovo' },
   { id: 'eu-chisinau', matchId: '498' },
@@ -492,7 +507,7 @@ async function buildEurope() {
         nutsCount: 0,
         centroid: getLargestPolygonCentroid(fixedGeom),
       },
-      geometry: cleanGeometryRings(fixedGeom, 2),
+      geometry: cleanGeometryRings(fixedGeom, nc.decimals || 2),
     });
   }
 

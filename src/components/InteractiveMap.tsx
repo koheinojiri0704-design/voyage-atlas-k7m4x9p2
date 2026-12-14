@@ -67,10 +67,13 @@ const EXTRA_CALLOUT_SET = new Set(EXTRA_WORLD_CALLOUTS.map((c) => c.id));
 const PRIORITY_EUROPE = new Set([
   'eu-london',
   'eu-edinburgh',
+  'eu-liverpool',
   'eu-dublin',
   'eu-paris',
   'eu-saint-malo',
   'eu-nice',
+  'eu-monte-carlo',
+  'eu-corsica',
   'eu-amsterdam',
   'eu-utrecht',
   'eu-brussels',
@@ -83,11 +86,15 @@ const PRIORITY_EUROPE = new Set([
   'eu-florence',
   'eu-venice',
   'eu-naples',
+  'eu-amalfi',
   'eu-sicily',
   'eu-berlin',
   'eu-munich',
+  'eu-neuschwanstein',
+  'eu-baden-baden',
   'eu-zurich',
   'eu-vienna',
+  'eu-hallstatt',
   'eu-prague',
   'eu-budapest',
   'eu-krakow',
@@ -100,6 +107,7 @@ const PRIORITY_EUROPE = new Set([
   'eu-stockholm',
   'eu-oslo',
   'eu-bergen',
+  'eu-lofoten',
   'eu-helsinki',
   'eu-reykjavik',
   'eu-istanbul',
@@ -922,7 +930,10 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           meFlag,
           isSelected,
           isHovered,
-          isCallout: city.id === 'eu-malta' || city.id === 'eu-luxembourg',
+          isCallout:
+            city.id === 'eu-malta' ||
+            city.id === 'eu-luxembourg' ||
+            city.id === 'eu-monte-carlo',
         });
       }
     } else {
@@ -1196,7 +1207,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               </g>
             )}
 
-            {/* EUROPE & NEIGHBORS TERRAIN (134 Regions) */}
+            {/* EUROPE & NEIGHBORS TERRAIN (149 Regions) */}
             {mapGeometry.kind === 'europe' && (
               <g>
                 <path

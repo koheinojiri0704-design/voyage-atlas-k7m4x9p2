@@ -1074,7 +1074,7 @@
   },
   "eu-manchester": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Manchester_Town_Hall_from_Lloyd_St.jpg/960px-Manchester_Town_Hall_from_Lloyd_St.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "リヴァプール＆マンチェスター",
+    "caption": "マンチェスター＆チェスター",
     "wiki": "https://en.wikipedia.org/wiki/Manchester_Town_Hall"
   },
   "eu-lake-district": {
@@ -1303,9 +1303,9 @@
     "wiki": "https://en.wikipedia.org/wiki/Vernazza"
   },
   "eu-naples": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Positano_Sunset.JPG/960px-Positano_Sunset.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "アマルフィ海岸＆ポジターノ",
-    "wiki": "https://en.wikipedia.org/wiki/Positano"
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Italie_2020_%2849608950896%29.jpg/960px-Italie_2020_%2849608950896%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ナポリ湾＆カプリ島",
+    "wiki": "https://en.wikipedia.org/wiki/Capri"
   },
   "eu-alberobello": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Alberobello_BW_2016-10-16_13-43-03.jpg/960px-Alberobello_BW_2016-10-16_13-43-03.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1323,9 +1323,9 @@
     "wiki": "https://en.wikipedia.org/wiki/Costa_Smeralda"
   },
   "eu-munich": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Schloss_Neuschwanstein_%2845_mm%29.jpg/960px-Schloss_Neuschwanstein_%2845_mm%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "ノイシュヴァンシュタイン城",
-    "wiki": "https://en.wikipedia.org/wiki/Neuschwanstein_Castle"
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Rathaus_and_Marienplatz_from_Peterskirche_-_August_2006.jpg/960px-Rathaus_and_Marienplatz_from_Peterskirche_-_August_2006.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ミュンヘン・マリエン広場＆新市庁舎",
+    "wiki": "https://en.wikipedia.org/wiki/Marienplatz"
   },
   "eu-rothenburg": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Rothenburg_BW_4.JPG/960px-Rothenburg_BW_4.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1386,9 +1386,9 @@
     "wiki": "https://en.wikipedia.org/wiki/Sch%C3%B6nbrunn_Palace"
   },
   "eu-salzburg": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Hallstatt_-_Zentrum_.JPG/960px-Hallstatt_-_Zentrum_.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "ハルシュタット湖畔の風景",
-    "wiki": "https://en.wikipedia.org/wiki/Hallstatt"
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Salzburg_-_Festung_Hohensalzburg.JPG/960px-Salzburg_-_Festung_Hohensalzburg.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ザルツブルク旧市街＆ホーエンザルツブルク城塞",
+    "wiki": "https://en.wikipedia.org/wiki/Hohensalzburg_Fortress"
   },
   "eu-innsbruck": {
     "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/IA_GoldenesDachl-A.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
@@ -1459,9 +1459,9 @@
     "wiki": "https://en.wikipedia.org/wiki/Bratislava_Castle"
   },
   "eu-bucharest": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Castelul_Bran2.jpg/960px-Castelul_Bran2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "トランシルヴァニア・ブラン城",
-    "wiki": "https://en.wikipedia.org/wiki/Bran_Castle"
+    "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/18/Bucharest_-_Palace_of_the_Parliament_%282024%29_%282%29.jpg/960px-Bucharest_-_Palace_of_the_Parliament_%282024%29_%282%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ブカレスト＆ペレシュ城",
+    "wiki": "https://en.wikipedia.org/wiki/Palace_of_the_Parliament"
   },
   "eu-copenhagen": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/The_Nyhavn_Canal_3.jpg/960px-The_Nyhavn_Canal_3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1495,7 +1495,7 @@
   },
   "eu-tromso": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Arctic_Cathedral_in_Tromsoe.jpg/960px-Arctic_Cathedral_in_Tromsoe.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "ロフォーテン諸島＆北極圏絶景",
+    "caption": "トロムソ＆北極圏オーロラ",
     "wiki": "https://en.wikipedia.org/wiki/Arctic_Cathedral"
   },
   "eu-helsinki": {
@@ -1709,6 +1709,82 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Naqsh-i_Jahan_Square%2C_Jan._2018.jpg/960px-Naqsh-i_Jahan_Square%2C_Jan._2018.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "イスファハーン・イマーム広場（イラン）",
     "wiki": "https://en.wikipedia.org/wiki/Naqsh-e_Jahan_Square"
+  },
+  "eu-liverpool": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Royal_Liver_Building.jpg/960px-Royal_Liver_Building.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "リヴァプール・ロイヤル・アルバート・ドック＆ピアヘッド",
+    "wiki": "https://en.wikipedia.org/wiki/Royal_Liver_Building"
+  },
+  "eu-cotswolds": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Arlington_Row_Bibury.jpg/960px-Arlington_Row_Bibury.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "コッツウォルズ・バイブリーのアーリントン・ロウ",
+    "wiki": "https://en.wikipedia.org/wiki/Arlington_Row"
+  },
+  "eu-monte-carlo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/The_Casino%2C_Monte_Carlo_-_panoramio_cropped.jpg/960px-The_Casino%2C_Monte_Carlo_-_panoramio_cropped.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "モンテカルロ・カジノ＆モナコ公国",
+    "wiki": "https://en.wikipedia.org/wiki/Monte_Carlo_Casino"
+  },
+  "eu-baden-baden": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Baden-Baden_10-2015_img05_View_from_Merkur.jpg/960px-Baden-Baden_10-2015_img05_View_from_Merkur.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "バーデン＝バーデン＆黒い森の温泉郷",
+    "wiki": "https://en.wikipedia.org/wiki/Baden-Baden"
+  },
+  "eu-neuschwanstein": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Schloss_Neuschwanstein_%2845_mm%29.jpg/960px-Schloss_Neuschwanstein_%2845_mm%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ノイシュヴァンシュタイン城＆アルプス",
+    "wiki": "https://en.wikipedia.org/wiki/Neuschwanstein_Castle"
+  },
+  "eu-hallstatt": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Hallstatt_-_Zentrum_.JPG/960px-Hallstatt_-_Zentrum_.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ハルシュタット湖畔の風景",
+    "wiki": "https://en.wikipedia.org/wiki/Hallstatt"
+  },
+  "eu-amalfi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Positano_Sunset.JPG/960px-Positano_Sunset.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "アマルフィ海岸＆ポジターノ",
+    "wiki": "https://en.wikipedia.org/wiki/Positano"
+  },
+  "eu-lake-como": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Sentiero_del_Viandante_DSC_6340_%2814020554463%29.jpg/960px-Sentiero_del_Viandante_DSC_6340_%2814020554463%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "コモ湖＆ベッラージョの湖畔絶景",
+    "wiki": "https://en.wikipedia.org/wiki/Bellagio,_Lombardy"
+  },
+  "eu-st-moritz": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/RhB_Ge_4-4_III_UNESCO_Weltkulturerbe_auf_Landwasserviadukt.jpg/960px-RhB_Ge_4-4_III_UNESCO_Weltkulturerbe_auf_Landwasserviadukt.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "サン・モリッツ＆ベルニナ急行ラントヴァッサー橋",
+    "wiki": "https://en.wikipedia.org/wiki/Landwasser_Viaduct"
+  },
+  "eu-corsica": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Aerial_image_of_Bonifacio_%28view_from_the_southwest%29.jpg/960px-Aerial_image_of_Bonifacio_%28view_from_the_southwest%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "コルシカ島・断崖の城塞ボニファシオ",
+    "wiki": "https://en.wikipedia.org/wiki/Bonifacio,_Corse-du-Sud"
+  },
+  "eu-verdon": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Verdon_Gorge_1.jpg/960px-Verdon_Gorge_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ヴェルドン渓谷＆サント＝クロワ湖",
+    "wiki": "https://en.wikipedia.org/wiki/Verdon_Gorge"
+  },
+  "eu-ronda": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Punte_Nuevo_Bridge%2C_Ronda_-_Spain.jpg/960px-Punte_Nuevo_Bridge%2C_Ronda_-_Spain.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ロンダ・ヌエボ橋の断崖絶景",
+    "wiki": "https://en.wikipedia.org/wiki/Puente_Nuevo",
+    "portrait": true
+  },
+  "eu-lofoten": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Moskenes_Reinebringen_lub_2025-07-21_img09_Aussicht.jpg/960px-Moskenes_Reinebringen_lub_2025-07-21_img09_Aussicht.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ロフォーテン諸島レーヌの絶景漁村",
+    "wiki": "https://en.wikipedia.org/wiki/Lofoten"
+  },
+  "eu-geiranger": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Geirangerfjord_.jpg/960px-Geirangerfjord_.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "ガイランゲルフィヨルド＆オーレスン",
+    "wiki": "https://en.wikipedia.org/wiki/Geirangerfjord"
+  },
+  "eu-transylvania": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Castelul_Bran2.jpg/960px-Castelul_Bran2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "トランシルヴァニア・ブラン城＆シギショアラ",
+    "wiki": "https://en.wikipedia.org/wiki/Bran_Castle"
   },
   "us-NY": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/960px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",

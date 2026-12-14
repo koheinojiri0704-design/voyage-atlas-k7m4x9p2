@@ -19,11 +19,15 @@ interface ExploreDrawerProps {
 function normalizeSearchText(input: string): string {
   return input
     .toLowerCase()
-    .replace(/[・＝=\s\-ー]/g, '')
+    .replace(/リバプール/g, 'リヴァプール')
+    .replace(/ノイシュバンシュタイン/g, 'ノイシュヴァンシュタイン')
+    .replace(/ゲイランゲル/g, 'ガイランゲル')
+    .replace(/トランシルバニア/g, 'トランシルヴァニア')
     .replace(/セビリヤ/g, 'セビリア')
     .replace(/プレトビツェ|プレトヴィツェ/g, 'プリトヴィツェ')
     .replace(/ベネチア|ヴェネチア/g, 'ヴェネツィア')
-    .replace(/サラエボ/g, 'サラエヴォ');
+    .replace(/サラエボ/g, 'サラエヴォ')
+    .replace(/[・＝=\s\-ー]/g, '');
 }
 
 export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({

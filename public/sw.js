@@ -1,4 +1,4 @@
-const CACHE_NAME = 'voyage-atlas-v9';
+const CACHE_NAME = 'voyage-atlas-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
