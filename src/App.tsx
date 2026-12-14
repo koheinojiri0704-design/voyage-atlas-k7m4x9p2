@@ -135,6 +135,34 @@ export const App: React.FC = () => {
           // Ignore decrypt errors on mismatched cached envelope
         }
 
+        if (existingMeta?.roomSalt && existingMeta.roomSalt !== salt) {
+          const prevCandidates = [
+            loadSavedPasscode(false),
+            loadSavedPasscode(true),
+            OPEN_ACCESS_KEY,
+          ].filter((v): v is string => Boolean(v));
+          for (const prevPass of prevCandidates) {
+            try {
+              const prevRoomId = await deriveRoomId(prevPass, existingMeta.roomSalt);
+              const prevEnv = loadLocalEnvelope(prevRoomId);
+              if (prevEnv) {
+                const prevDec = await decryptPayload<VoyageState>(
+                  prevEnv,
+                  prevPass,
+                  existingMeta.roomSalt
+                );
+                initialState = mergeStates(
+                  { ...prevDec, profile: normalizeProfile(prevDec.profile) },
+                  initialState
+                );
+                break;
+              }
+            } catch {
+              // Try next candidate
+            }
+          }
+        }
+
         const nextMeta: VaultMeta = {
           roomSalt: salt,
           actor,
@@ -204,6 +232,37 @@ export const App: React.FC = () => {
     const client = new RealtimeSyncClient({
       onRemoteState: (remote, source) => {
         const prev = stateRef.current;
+
+        if (source === 'firebase-init') {
+          if (!remote) {
+            if (Object.keys(prev.records).length > 0) {
+              client.pushState(prev).catch(() => {});
+            }
+            return;
+          }
+          const merged = mergeStates(prev, remote);
+          setState(merged);
+          const hasLocalAdditions =
+            Object.entries(merged.records).some(([id, rec]) => {
+              const rRec = remote.records?.[id];
+              return !rRec || (rec.updatedAt || 0) > (rRec.updatedAt || 0);
+            }) ||
+            merged.profile.kaoriName !== remote.profile?.kaoriName ||
+            merged.profile.meName !== remote.profile?.meName;
+          if (hasLocalAdditions) {
+            client.pushState(merged).catch(() => {});
+          }
+          if (Object.keys(prev.records).length === 0 && Object.keys(merged.records).length > 0) {
+            pushToast({
+              id: `sync-init-${Date.now()}`,
+              title: '☁️ クラウドから旅の記録を同期しました',
+              tone: 'info',
+            });
+          }
+          return;
+        }
+
+        if (!remote) return;
         const merged = mergeStates(prev, remote);
         const events = diffRemoteEvents(prev, merged, merged.profile);
         setState(merged);
@@ -211,12 +270,6 @@ export const App: React.FC = () => {
           events.forEach((ev) => {
             if (ev.tone === 'both') fireCelebrationConfetti();
             pushToast(ev);
-          });
-        } else if (source === 'firebase' && Object.keys(prev.records).length === 0 && Object.keys(merged.records).length > 0) {
-          pushToast({
-            id: `sync-init-${Date.now()}`,
-            title: '☁️ クラウドから旅の記録を同期しました',
-            tone: 'info',
           });
         }
       },
@@ -230,19 +283,12 @@ export const App: React.FC = () => {
     });
 
     syncClientRef.current = client;
-    client
-      .start({
-        passcode: unlockedPasscode,
-        salt: vaultMeta.roomSalt,
-        actor: vaultMeta.actor,
-        firebaseConfig: vaultMeta.firebaseConfig,
-      })
-      .then(() => {
-        // Push initial local state up if needed
-        if (Object.keys(stateRef.current.records).length > 0) {
-          client.pushState(stateRef.current).catch(() => {});
-        }
-      });
+    client.start({
+      passcode: unlockedPasscode,
+      salt: vaultMeta.roomSalt,
+      actor: vaultMeta.actor,
+      firebaseConfig: vaultMeta.firebaseConfig,
+    });
 
     return () => {
       client.stop();

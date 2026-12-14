@@ -147,10 +147,10 @@ export interface ToastItem {
 }
 
 export interface FirebaseConfigData {
-  apiKey: string;
-  authDomain?: string;
   databaseURL: string;
-  projectId: string;
+  apiKey?: string;
+  authDomain?: string;
+  projectId?: string;
   storageBucket?: string;
   messagingSenderId?: string;
   appId?: string;

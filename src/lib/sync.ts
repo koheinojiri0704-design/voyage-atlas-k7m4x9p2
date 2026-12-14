@@ -319,59 +319,68 @@ export function buildInviteUrl(params: {
 export function parseFirebaseConfig(input: string): FirebaseConfigData {
   const trimmed = input.trim();
   if (!trimmed) {
-    throw new Error('設定テキストが空です');
+    throw new Error('Realtime Database の URL または firebaseConfig を貼り付けてください');
   }
 
-  let candidate = trimmed;
-  // Extract object block if user pasted the entire JS snippet
-  const firstBrace = candidate.indexOf('{');
-  const lastBrace = candidate.lastIndexOf('}');
-  if (firstBrace !== -1 && lastBrace > firstBrace) {
-    candidate = candidate.slice(firstBrace, lastBrace + 1);
-  }
+  const extractField = (key: string): string | undefined => {
+    const m = trimmed.match(new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`));
+    return m ? m[1].trim() : undefined;
+  };
 
-  // Strip JS line comments
-  candidate = candidate.replace(/^\s*\/\/.*$/gm, '');
+  const rtdbMatch = trimmed.match(
+    /https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)/i
+  );
 
-  // Try direct JSON parse first
-  let parsed: Record<string, unknown> | null = null;
-  try {
-    parsed = JSON.parse(candidate);
-  } catch {
-    // Normalize JS object literal -> valid JSON
-    const jsonLike = candidate
-      .replace(/(['"])?([a-zA-Z0-9_]+)\1\s*:/g, '"$2":')
-      .replace(/'([^'\\]*(\\.[^'\\]*)*)'/g, '"$1"')
-      .replace(/,\s*([}\]])/g, '$1');
-    parsed = JSON.parse(jsonLike);
-  }
+  const apiKey = extractField('apiKey');
+  const authDomain = extractField('authDomain');
+  const projectId = extractField('projectId');
+  const storageBucket = extractField('storageBucket');
+  const messagingSenderId = extractField('messagingSenderId');
+  const appId = extractField('appId');
 
-  if (!parsed || typeof parsed !== 'object') {
-    throw new Error('オブジェクト形式を解析できませんでした');
-  }
+  const rawDatabaseURL = (extractField('databaseURL') || rtdbMatch?.[0] || '')
+    .trim()
+    .replace(/\/+$/, '');
 
-  const apiKey = String(parsed.apiKey || '').trim();
-  const databaseURL = String(parsed.databaseURL || '').trim();
-  const projectId = String(parsed.projectId || '').trim();
+  const validRtdbUrl = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)$/i.test(
+    rawDatabaseURL
+  );
 
-  if (!apiKey || !projectId) {
-    throw new Error('apiKey と projectId が見つかりません');
-  }
-  if (!databaseURL) {
+  if (!rawDatabaseURL || !validRtdbUrl) {
+    if (projectId || apiKey) {
+      throw new Error(
+        '貼り付けた firebaseConfig に databaseURL が含まれていません。Firebaseの「構築 → Realtime Database → データ」タブの上部にある URL（https://〜.firebasedatabase.app または 〜.firebaseio.com）をそのままコピーして貼り付けてください。'
+      );
+    }
     throw new Error(
-      'databaseURL が見つかりません。Firebase Console で Realtime Database を有効化した後の設定を貼り付けてください'
+      'Realtime Database の URL（https://〜.firebasedatabase.app または 〜.firebaseio.com）が見つかりませんでした。Firestore ではなく「Realtime Database」の画面上部にあるURLをコピーしてください。'
     );
   }
 
   return {
-    apiKey,
-    authDomain: parsed.authDomain ? String(parsed.authDomain) : undefined,
-    databaseURL,
-    projectId,
-    storageBucket: parsed.storageBucket ? String(parsed.storageBucket) : undefined,
-    messagingSenderId: parsed.messagingSenderId ? String(parsed.messagingSenderId) : undefined,
-    appId: parsed.appId ? String(parsed.appId) : undefined,
+    databaseURL: rawDatabaseURL,
+    ...(apiKey ? { apiKey } : {}),
+    ...(authDomain ? { authDomain } : {}),
+    ...(projectId ? { projectId } : {}),
+    ...(storageBucket ? { storageBucket } : {}),
+    ...(messagingSenderId ? { messagingSenderId } : {}),
+    ...(appId ? { appId } : {}),
   };
+}
+
+export function formatFirebaseError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err || '');
+  const lower = raw.toLowerCase();
+  if (lower.includes('permission_denied') || lower.includes('permission denied')) {
+    return 'Firebaseのセキュリティルールにより接続が拒否されました。「Realtime Database → ルール」タブに下のJSONルールを貼り付けて「公開」を押してください。';
+  }
+  if (lower.includes('timeout')) {
+    return 'Firebaseに接続できませんでした。Realtime Databaseが作成済みか、URLに間違いがないか確認してください。';
+  }
+  if (lower.includes('invalid url') || lower.includes('databaseurl') || lower.includes('firebase url')) {
+    return 'Realtime Database の URL 形式が正しくありません。';
+  }
+  return raw || 'Firebase接続エラー';
 }
 
 export function getSuggestedFirebaseRules(): string {
@@ -399,6 +408,8 @@ export function getSuggestedFirebaseRules(): string {
   );
 }
 
+let firebaseAppSeq = 0;
+
 export class RealtimeSyncClient {
   private app: FirebaseApp | null = null;
   private db: Database | null = null;
@@ -406,6 +417,8 @@ export class RealtimeSyncClient {
   private unsubPresence: Unsubscribe | null = null;
   private bc: BroadcastChannel | null = null;
   private heartbeatTimer: number | null = null;
+  private connectTimer: number | null = null;
+  private initialSyncDone = false;
   private roomId = '';
   private passcode = '';
   private salt = '';
@@ -414,7 +427,10 @@ export class RealtimeSyncClient {
 
   constructor(
     private callbacks: {
-      onRemoteState: (remote: VoyageState, source: 'firebase' | 'broadcast') => void;
+      onRemoteState: (
+        remote: VoyageState | null,
+        source: 'firebase-init' | 'firebase' | 'broadcast'
+      ) => void;
       onStatusChange: (status: SyncStatus, errorMessage?: string) => void;
       onPartnerPresence: (online: boolean) => void;
     }
@@ -431,6 +447,7 @@ export class RealtimeSyncClient {
     this.passcode = params.passcode;
     this.salt = params.salt;
     this.actor = params.actor;
+    this.initialSyncDone = false;
     this.roomId = await deriveRoomId(params.passcode, params.salt);
 
     // 1. Setup local BroadcastChannel for instant multi-tab sync
@@ -455,7 +472,7 @@ export class RealtimeSyncClient {
     }
 
     // 2. If no Firebase config, operate in local + BroadcastChannel mode
-    if (!params.firebaseConfig) {
+    if (!params.firebaseConfig || !params.firebaseConfig.databaseURL) {
       this.callbacks.onStatusChange('local');
       this.callbacks.onPartnerPresence(false);
       return this.roomId;
@@ -463,19 +480,27 @@ export class RealtimeSyncClient {
 
     // 3. Connect to Firebase Realtime Database
     this.callbacks.onStatusChange('connecting');
+    this.connectTimer = window.setTimeout(() => {
+      if (!this.initialSyncDone) {
+        this.callbacks.onStatusChange('error', formatFirebaseError(new Error('TIMEOUT')));
+      }
+    }, 9000);
+
     try {
-      const appName = `voyage-atlas-${this.roomId.slice(0, 8)}`;
+      const appName = `voyage-atlas-${++firebaseAppSeq}`;
       this.app = initializeApp(params.firebaseConfig, appName);
 
-      // Try silent Anonymous Auth first, gracefully continue if disabled
-      try {
-        const auth = getAuth(this.app);
-        await signInAnonymously(auth);
-      } catch {
-        // Acceptable when rules allow rooms/$roomId directly
+      // Try silent Anonymous Auth only when apiKey is supplied
+      if (params.firebaseConfig.apiKey) {
+        try {
+          const auth = getAuth(this.app);
+          await signInAnonymously(auth);
+        } catch {
+          // Acceptable when rules allow rooms/$roomId directly
+        }
       }
 
-      this.db = getDatabase(this.app);
+      this.db = getDatabase(this.app, params.firebaseConfig.databaseURL);
       const stateRef = ref(this.db, `rooms/${this.roomId}/state`);
       const presenceRoomRef = ref(this.db, `rooms/${this.roomId}/presence`);
       const myPresenceRef = ref(this.db, `rooms/${this.roomId}/presence/${this.actor}`);
@@ -483,7 +508,12 @@ export class RealtimeSyncClient {
       // Register presence with disconnect cleanup
       const writePresence = () => {
         if (!this.db) return;
-        set(myPresenceRef, { online: true, ts: Date.now() }).catch(() => {});
+        set(myPresenceRef, { online: true, ts: Date.now() }).catch((err) => {
+          const formatted = formatFirebaseError(err);
+          if (formatted.includes('セキュリティルール')) {
+            this.callbacks.onStatusChange('error', formatted);
+          }
+        });
       };
       onDisconnect(myPresenceRef).remove().catch(() => {});
       writePresence();
@@ -500,29 +530,47 @@ export class RealtimeSyncClient {
       this.unsubState = onValue(
         stateRef,
         async (snap) => {
+          if (this.connectTimer !== null) {
+            clearTimeout(this.connectTimer);
+            this.connectTimer = null;
+          }
+          const isInit = !this.initialSyncDone;
+          this.initialSyncDone = true;
           this.callbacks.onStatusChange('live');
+
           const val = snap.val();
-          if (!val) return;
-          if (!isEncryptedEnvelope(val)) return;
-          if (val.updatedAt <= this.lastWrittenUpdatedAt) return;
+          if (!val || !isEncryptedEnvelope(val)) {
+            if (isInit) {
+              this.callbacks.onRemoteState(null, 'firebase-init');
+            }
+            return;
+          }
+          if (!isInit && val.updatedAt <= this.lastWrittenUpdatedAt) return;
           try {
             const decrypted = await decryptPayload<VoyageState>(val, this.passcode, this.salt);
             saveLocalEnvelope(this.roomId, val);
-            this.callbacks.onRemoteState(decrypted, 'firebase');
+            this.callbacks.onRemoteState(decrypted, isInit ? 'firebase-init' : 'firebase');
           } catch {
             this.callbacks.onStatusChange(
               'error',
-              'あいことばが異なるためクラウド上のデータを復号できませんでした'
+              '招待元の設定と一致しないためクラウド上のデータを復号できませんでした'
             );
           }
         },
         (err) => {
-          this.callbacks.onStatusChange('error', err.message || 'Firebase接続エラー');
+          if (this.connectTimer !== null) {
+            clearTimeout(this.connectTimer);
+            this.connectTimer = null;
+          }
+          this.callbacks.onStatusChange('error', formatFirebaseError(err));
         }
       );
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Firebase初期化エラー';
-      this.callbacks.onStatusChange('error', msg);
+      if (this.connectTimer !== null) {
+        clearTimeout(this.connectTimer);
+        this.connectTimer = null;
+      }
+      this.callbacks.onStatusChange('error', formatFirebaseError(err));
     }
 
     return this.roomId;
@@ -541,11 +589,20 @@ export class RealtimeSyncClient {
 
     if (this.db) {
       const stateRef = ref(this.db, `rooms/${this.roomId}/state`);
-      await set(stateRef, envelope);
+      try {
+        await set(stateRef, envelope);
+      } catch (err) {
+        this.callbacks.onStatusChange('error', formatFirebaseError(err));
+        throw err;
+      }
     }
   }
 
   stop(): void {
+    if (this.connectTimer !== null) {
+      clearTimeout(this.connectTimer);
+      this.connectTimer = null;
+    }
     if (this.heartbeatTimer !== null) {
       clearInterval(this.heartbeatTimer);
       this.heartbeatTimer = null;

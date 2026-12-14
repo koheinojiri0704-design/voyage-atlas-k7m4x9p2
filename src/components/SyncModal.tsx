@@ -60,9 +60,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
   onResetAllData,
   onImportState,
 }) => {
-  const [fbText, setFbText] = useState(
-    firebaseConfig ? JSON.stringify(firebaseConfig, null, 2) : ''
-  );
+  const [fbText, setFbText] = useState(firebaseConfig?.databaseURL || '');
   const [fbError, setFbError] = useState<string | null>(null);
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
   const [kaoriNameDraft, setKaoriNameDraft] = useState(profile.kaoriName);
@@ -73,8 +71,10 @@ export const SyncModal: React.FC<SyncModalProps> = ({
     if (open) {
       setKaoriNameDraft(profile.kaoriName);
       setMeNameDraft(profile.meName);
+      setFbText(firebaseConfig?.databaseURL || '');
+      setFbError(null);
     }
-  }, [open, profile.kaoriName, profile.meName]);
+  }, [open, profile.kaoriName, profile.meName, firebaseConfig?.databaseURL]);
 
   if (!open) return null;
 
@@ -121,6 +121,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
     try {
       const cfg = parseFirebaseConfig(fbText);
       onSaveFirebaseConfig(cfg);
+      setFbText(cfg.databaseURL);
       setCopiedWhich('fb-saved');
       window.setTimeout(() => setCopiedWhich(null), 2200);
     } catch (err) {
@@ -183,7 +184,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                 ? partnerOnline
                   ? `🟢 ${partnerName} が現在オンラインで同じ地図を見ています！`
                   : `✨ ${partnerName} の操作はこの画面にリアルタイムで即反映されます。`
-                : '別のスマホ同士（あなたのiPhoneと香織のiPhone）でリアルタイム同期するには、下の3分ウィザードで無料の Firebase Realtime Database を1度だけ繋ぎます。'}
+                : '別のスマホ同士（航平のiPhoneと香織のiPhoneなど）で自動同期するには、下の2ステップで Firebase の Realtime Database URL を1行貼るだけです。'}
             </p>
             {syncError && <div className="error-msg">{syncError}</div>}
           </div>
@@ -194,6 +195,11 @@ export const SyncModal: React.FC<SyncModalProps> = ({
               <Share2 size={16} />
               {partnerName} へ専用招待リンクを送る
             </h3>
+            <div className={`sync-readiness-pill ${firebaseConfig?.databaseURL ? 'ready' : 'pending'}`}>
+              {firebaseConfig?.databaseURL
+                ? '☁️ クラウド同期付きの共有リンク準備OK'
+                : '⚠️ 下の「Realtime Database URL」を貼って接続すると、2人のスマホ間で自動同期する共有リンクになります'}
+            </div>
             <p className="wizard-step">
               パスワード入力は不要です。このリンクをLINE等で送るだけで、相手もワンタップで同じ地図を開けます（設定情報はURLの <code>#</code> 以降に埋め込まれ、サーバーには送信されません）。
             </p>
@@ -205,14 +211,14 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             </div>
           </div>
 
-          {/* Firebase Realtime Setup Wizard */}
+          {/* Firebase Realtime Setup Wizard (URL-only 2 steps) */}
           <div className="sync-section">
             <h3>
               <Cloud size={16} />
-              無料リアルタイム共有ウィザード（Firebase RTDB）
+              無料リアルタイム共有ウィザード（Firebase RTDB・2ステップ）
             </h3>
             <div className="wizard-step">
-              <strong>1.</strong>{' '}
+              <strong>1. データベース作成＆ルール公開：</strong>{' '}
               <a
                 href="https://console.firebase.google.com/"
                 target="_blank"
@@ -220,11 +226,11 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                 style={{ color: 'var(--me)', fontWeight: 600 }}
               >
                 Firebase Console
-              </a>{' '}
-              で無料プロジェクトを作成し、「構築 → Realtime Database → データベースを作成」を実行。
-            </div>
-            <div className="wizard-step">
-              <strong>2.</strong> 「ルール」タブに以下を貼り付けて公開（ルート一覧を禁止し、2人のハッシュ化された秘密ルームだけ同期します。中身は全て端末内AES暗号文です）：
+              </a>
+              （例：<code>travel-map</code>）の左メニュー「構築 →{' '}
+              <strong>Realtime Database</strong>」（※FirestoreではなくRealtime
+              Database）→「データベースを作成」を実行したあと、「<strong>ルール</strong>」タブに下のJSONを貼り付けて「
+              <strong>公開</strong>」を押します。
             </div>
             <pre className="code-snippet">{getSuggestedFirebaseRules()}</pre>
             <button
@@ -238,15 +244,17 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             </button>
 
             <div className="wizard-step">
-              <strong>3.</strong> 「プロジェクトの設定 → ウェブアプリ（&lt;/&gt;）」で表示される{' '}
-              <code>firebaseConfig</code> を丸ごと下に貼り付けて保存！
+              <strong>2. URLを1行貼るだけ！：</strong> 「<strong>データ</strong>」タブの上部に表示されるURL（
+              <code>https://...firebasedatabase.app</code> または <code>https://...firebaseio.com</code>
+              ）をコピーして下に貼り付け、ボタンを押します。（※ウェブアプリ作成や{' '}
+              <code>firebaseConfig</code> は不要ですが、丸ごと貼ってもURLを自動抽出します）
             </div>
             <textarea
               className="memo-textarea"
-              style={{ minHeight: 92, fontFamily: 'monospace', fontSize: '0.76rem' }}
+              style={{ minHeight: 62, fontFamily: 'monospace', fontSize: '0.76rem' }}
               value={fbText}
               onChange={(e) => setFbText(e.target.value)}
-              placeholder={'const firebaseConfig = {\n  apiKey: "...",\n  databaseURL: "https://...-default-rtdb.firebaseio.com",\n  projectId: "..."\n};'}
+              placeholder="https://travel-map-xxxxx-default-rtdb.asia-southeast1.firebasedatabase.app"
             />
             {fbError && (
               <div className="error-msg" style={{ marginTop: 8 }}>
@@ -256,7 +264,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
               <button type="button" className="primary-btn" onClick={handleSaveFirebase}>
                 {copiedWhich === 'fb-saved' ? <Check size={16} /> : <Cloud size={16} />}
-                {copiedWhich === 'fb-saved' ? '保存＆接続しました！' : 'この設定でリアルタイム同期する'}
+                {copiedWhich === 'fb-saved' ? '保存＆接続しました！' : '接続して共有リンクを作る'}
               </button>
               {firebaseConfig && (
                 <button
@@ -265,6 +273,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                   style={{ width: 'auto', flexShrink: 0 }}
                   onClick={() => {
                     setFbText('');
+                    setFbError(null);
                     onSaveFirebaseConfig(null);
                   }}
                 >
@@ -272,6 +281,11 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                 </button>
               )}
             </div>
+            {syncStatus === 'live' && (
+              <div className="sync-connected-banner">
+                ✅ Firebase接続済み！上の「招待リンクを送る / コピー」をパートナーに送ってください
+              </div>
+            )}
           </div>
 
           {/* Profile & Privacy */}
