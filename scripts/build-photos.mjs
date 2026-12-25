@@ -300,7 +300,8 @@ const PHOTO_SPECS = {
   'cn-tibet': { title: 'Potala Palace', captionJa: 'チベット・ポタラ宮殿（ラサ）', fallbackTitles: ['Yamdrok Lake'] },
   'cn-xinjiang': { title: 'Karakul Lake (Xinjiang)', captionJa: 'パミール高原・カシュガル＆天山', fallbackTitles: ['Id Kah Mosque', 'Kanas Lake'] },
   'cn-northeast': { title: 'Harbin International Ice and Snow Sculpture Festival', captionJa: 'ハルビン氷祭り＆東北', fallbackTitles: ['Saint Sophia Cathedral, Harbin', 'Heaven Lake'] },
-  // Japan (47)
+  // Japan (country 392 on World tab + 47 prefectures on Japan tab)
+  '392': { title: 'Mount Fuji', captionJa: '富士山と日本（詳細は「日本」タブで47都道府県攻略！）', fallbackTitles: ['Sensō-ji', 'Kiyomizu-dera'] },
   'jp-hokkaido': { title: 'Otaru Canal', captionJa: '北海道・小樽運河', fallbackTitles: ['Sapporo', 'Mount Hakodate'] },
   'jp-aomori': { title: 'Hirosaki Castle', captionJa: '青森・弘前城', fallbackTitles: ['Oirase Gorge', 'Nebuta Matsuri'] },
   'jp-iwate': { title: 'Chūson-ji', captionJa: '岩手・中尊寺金色堂', fallbackTitles: ['Jōdogahama', 'Morioka'] },

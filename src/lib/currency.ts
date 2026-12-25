@@ -267,6 +267,7 @@ const SUBREGION_PREFIX_CURRENCY: Record<string, string> = {
 
 export function getLocalCurrencyCode(destination: AnyDestination): string {
   if (destination.mode === 'london') return 'GBP';
+  if (destination.mode === 'japan') return 'JPY';
   if (destination.mode === 'europe') {
     return getEuropeLocalCurrencyCode(destination.item.countryJa);
   }

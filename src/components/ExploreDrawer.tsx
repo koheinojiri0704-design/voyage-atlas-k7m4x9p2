@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { LONDON_LANDMARKS } from '../data/londonLandmarks';
+import { JAPAN_PREFECTURES } from '../data/japanPrefectures';
 import { EUROPE_CITIES } from '../data/europeCities';
 import { WORLD_COUNTRIES } from '../data/worldCountries';
 import { MapMode, PlaceRecord, ProfileSettings, StatusFilter } from '../data/types';
@@ -60,31 +61,41 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
               searchStr: normalizeSearchText(`${l.nameJa} ${l.nameEn} ${l.borough} ${l.nearestTube}`),
             };
           })
-        : mode === 'europe'
-          ? EUROPE_CITIES.map((c) => {
-              const advisory = getTravelAdvisory(c.id);
-              return {
-                id: c.id,
-                title: `${c.flag} ${c.cityJa}`,
-                sub: `${c.countryJa}（${c.regionJa}） ・ ${c.costTier}`,
-                advisory,
-                searchStr: normalizeSearchText(
-                  `${c.cityJa} ${c.cityEn} ${c.countryJa} ${c.regionJa} ${c.subCities.join(' ')} ${advisory ? `${advisory.badgeText} 危険 渡航注意 渡航非推奨` : ''}`
-                ),
-              };
-            })
-          : WORLD_COUNTRIES.map((w) => {
-              const advisory = getTravelAdvisory(w.id);
-              return {
-                id: w.id,
-                title: `${w.flag} ${w.nameJa}`,
-                sub: `${w.continent} ・ ${w.costTier} ・ 難易度${'★'.repeat(w.difficulty)}`,
-                advisory,
-                searchStr: normalizeSearchText(
-                  `${w.nameJa} ${w.shortNameJa || ''} ${w.nameEn} ${w.continent} ${w.highlights.join(' ')} ${advisory ? `${advisory.badgeText} 危険 渡航注意 渡航非推奨` : ''}`
-                ),
-              };
-            });
+        : mode === 'japan'
+          ? JAPAN_PREFECTURES.map((p) => ({
+              id: p.id,
+              title: `${p.flag} ${p.nameJa}`,
+              sub: `47都道府県 ・ ${p.costTier} ・ ${p.bestSeason}`,
+              advisory: undefined,
+              searchStr: normalizeSearchText(
+                `日本 ${p.nameJa} ${p.shortNameJa || ''} ${p.nameEn} ${p.summary} ${p.highlights.join(' ')}`
+              ),
+            }))
+          : mode === 'europe'
+            ? EUROPE_CITIES.map((c) => {
+                const advisory = getTravelAdvisory(c.id);
+                return {
+                  id: c.id,
+                  title: `${c.flag} ${c.cityJa}`,
+                  sub: `${c.countryJa}（${c.regionJa}） ・ ${c.costTier}`,
+                  advisory,
+                  searchStr: normalizeSearchText(
+                    `${c.cityJa} ${c.cityEn} ${c.countryJa} ${c.regionJa} ${c.subCities.join(' ')} ${advisory ? `${advisory.badgeText} 危険 渡航注意 渡航非推奨` : ''}`
+                  ),
+                };
+              })
+            : WORLD_COUNTRIES.map((w) => {
+                const advisory = getTravelAdvisory(w.id);
+                return {
+                  id: w.id,
+                  title: `${w.flag} ${w.nameJa}`,
+                  sub: `${w.continent} ・ ${w.costTier} ・ 難易度${'★'.repeat(w.difficulty)}`,
+                  advisory,
+                  searchStr: normalizeSearchText(
+                    `${w.nameJa} ${w.shortNameJa || ''} ${w.nameEn} ${w.continent} ${w.highlights.join(' ')} ${advisory ? `${advisory.badgeText} 危険 渡航注意 渡航非推奨` : ''}`
+                  ),
+                };
+              });
 
     return rawList.filter((item) => {
       if (q && !item.searchStr.includes(q)) return false;
@@ -118,9 +129,11 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
   const modeTitle =
     mode === 'london'
       ? `ロンドン名所エリアを探す（${LONDON_LANDMARKS.length}エリア）`
-      : mode === 'europe'
-        ? `ヨーロッパ＆周辺地域を探す（${EUROPE_CITIES.length}地域）`
-        : `世界の国・主要エリアを探す（${WORLD_COUNTRIES.length}地域）`;
+      : mode === 'japan'
+        ? `日本の47都道府県を探す（${JAPAN_PREFECTURES.length}都道府県）`
+        : mode === 'europe'
+          ? `ヨーロッパ＆周辺地域を探す（${EUROPE_CITIES.length}地域）`
+          : `世界の国・主要エリアを探す（${WORLD_COUNTRIES.length}地域）`;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -152,9 +165,11 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
               placeholder={
                 mode === 'london'
                   ? 'スポット名、区、駅名で検索...'
-                  : mode === 'europe'
-                    ? '都市名、国名、地域名で検索...'
-                    : '国名、都市・エリア名、名所名で検索...'
+                  : mode === 'japan'
+                    ? '都道府県名、名所・グルメで検索...'
+                    : mode === 'europe'
+                      ? '都市名、国名、地域名で検索...'
+                      : '国名、都市・エリア名、名所名で検索...'
               }
               autoFocus
             />

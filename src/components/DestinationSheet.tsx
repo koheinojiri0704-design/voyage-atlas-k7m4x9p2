@@ -163,7 +163,8 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
     };
   } else {
     const w = destination.item;
-    kicker = `${w.flag} ${w.continent}`;
+    kicker =
+      destination.mode === 'japan' ? '🇯🇵 日本 ・ 47都道府県' : `${w.flag} ${w.continent}`;
     title = w.nameJa;
     subtitle = w.nameEn;
     summary = w.summary;

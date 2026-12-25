@@ -1,11 +1,26 @@
 import { IconKey, WorldCountryMeta } from './types';
 import { US_STATES } from './usStates';
 import { WORLD_SUBREGIONS } from './worldRegions';
-import { JAPAN_PREFECTURES } from './japanPrefectures';
 
-// Detailed curated country profiles (remaining single-polygon nations + US states + 87 split sub-regions)
+// Detailed curated country profiles (remaining single-polygon nations + US states + 79 split sub-regions)
 const CURATED_COUNTRIES: WorldCountryMeta[] = [
   // === ASIA ===
+  {
+    id: '392',
+    nameJa: '日本',
+    nameEn: 'Japan',
+    flag: '🇯🇵',
+    continent: 'アジア',
+    icon: 'torii',
+    summary: '春の桜と秋の紅葉、京都・大阪・東京の王道ルートから北海道＆沖縄の大自然、各地の温泉と極上グルメまで！47都道府県の細かい塗りつぶし攻略は「日本」タブへ。',
+    highlights: ['東京・京都・大阪の王道ルート', '北海道＆沖縄の大自然リゾート', '温泉・グルメ・新幹線旅'],
+    costTier: '¥¥¥',
+    costDetail: '1日目安 ¥14,000〜¥28,000（47都道府県の細かい攻略は「日本」タブへ！）',
+    difficulty: 1,
+    difficultyNote: '母国ならではの安心感！都道府県別の詳細攻略は上部の「日本」タブからどうぞ',
+    climate: '四季明瞭（春の桜・秋の紅葉が絶景）',
+    bestSeason: '3月〜5月・10月〜11月',
+  },
   {
     id: '702',
     nameJa: 'シンガポール',
@@ -1008,7 +1023,6 @@ export const WORLD_COUNTRIES: WorldCountryMeta[] = [
   ...EXPANDED_COUNTRIES,
   ...US_STATES,
   ...WORLD_SUBREGIONS,
-  ...JAPAN_PREFECTURES,
 ].map((c) => (WORLD_ICON_OVERRIDES[c.id] ? { ...c, icon: WORLD_ICON_OVERRIDES[c.id] } : c));
 
 export const WORLD_COUNTRY_BY_ID: Record<string, WorldCountryMeta> = Object.fromEntries(

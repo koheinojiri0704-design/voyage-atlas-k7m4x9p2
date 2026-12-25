@@ -16,11 +16,13 @@ import {
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { Dices, Maximize2, Minus, Plus } from 'lucide-react';
 import worldGeoRaw from '../data/geo/world.geo.json';
+import japanGeoRaw from '../data/geo/japan.geo.json';
 import europeGeoRaw from '../data/geo/europe.geo.json';
 import londonBoroughsRaw from '../data/geo/london-boroughs.geo.json';
 import londonZonesRaw from '../data/geo/london-zones.geo.json';
 import { LONDON_PARKS, RIVER_THAMES_COORDS } from '../data/londonGeography';
 import { LONDON_LANDMARKS } from '../data/londonLandmarks';
+import { JAPAN_PREFECTURE_BY_ID } from '../data/japanPrefectures';
 import { EUROPE_CITIES } from '../data/europeCities';
 import { WORLD_COUNTRY_BY_ID } from '../data/worldCountries';
 import {
@@ -39,6 +41,10 @@ const LOGICAL_W = 1000;
 const LOGICAL_H = 680;
 
 const worldGeo = worldGeoRaw as unknown as FeatureCollection<
+  Geometry,
+  { id: string; name: string; centroid: [number, number] }
+>;
+const japanGeo = japanGeoRaw as unknown as FeatureCollection<
   Geometry,
   { id: string; name: string; centroid: [number, number] }
 >;
@@ -63,7 +69,6 @@ const EXTRA_WORLD_CALLOUTS: Array<{ id: string; coords: [number, number] }> = [
   { id: '196', coords: [33.43, 35.12] },  // Cyprus
   { id: '096', coords: [114.72, 4.53] },  // Brunei
   { id: 'cn-hk-macau', coords: [114.17, 22.32] },
-  { id: 'jp-okinawa', coords: [127.8, 26.3] },
   { id: 'kr-jeju', coords: [126.5, 33.4] },
   { id: 'id-bali', coords: [115.2, -8.4] },
   { id: 'us-DC', coords: [-77.04, 38.9] },
@@ -72,6 +77,19 @@ const EXTRA_WORLD_CALLOUTS: Array<{ id: string; coords: [number, number] }> = [
 ];
 
 const EXTRA_CALLOUT_SET = new Set(EXTRA_WORLD_CALLOUTS.map((c) => c.id));
+
+const PRIORITY_JAPAN = new Set([
+  'jp-hokkaido',
+  'jp-miyagi',
+  'jp-tokyo',
+  'jp-aichi',
+  'jp-ishikawa',
+  'jp-kyoto',
+  'jp-osaka',
+  'jp-hiroshima',
+  'jp-fukuoka',
+  'jp-okinawa',
+]);
 
 const PRIORITY_EUROPE = new Set([
   'eu-london',
@@ -155,8 +173,8 @@ const PRIORITY_LONDON = new Set([
 ]);
 
 const PRIORITY_WORLD = new Set([
-  // East & Southeast Asia sub-regions
-  'jp-tokyo', 'jp-kyoto', 'jp-osaka', 'jp-hokkaido', 'jp-fukuoka', 'jp-okinawa',
+  // East & Southeast Asia sub-regions (Japan 47 detail lives on Japan tab)
+  '392',
   'kr-seoul', 'tw-north',
   'cn-beijing', 'cn-shanghai', 'cn-hk-macau', 'cn-sichuan',
   'vn-north', 'vn-central', 'vn-south',
@@ -178,6 +196,8 @@ export interface FlyTarget {
   lng: number;
   lat: number;
   zoom?: number;
+  preserveZoom?: boolean;
+  onlyPanIfCovered?: boolean;
   nonce: number;
 }
 
@@ -253,6 +273,7 @@ function getMedallionColors(status: ConquestStatus) {
 }
 
 function getMaxScale(mode: MapMode): number {
+  if (mode === 'japan') return 18;
   if (mode === 'europe') return 65;
   return 90; // london & world (resolves Trafalgar<->National Gallery 1.32px & US DC<->MD 1.23px on 390px mobile)
 }
@@ -415,6 +436,46 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         xy: proj(lm.coords) || [0, 0],
       }));
       return { kind: 'london' as const, proj, boroughs, zones, thamesPath, parks, landmarks };
+    }
+
+    if (mode === 'japan') {
+      const proj = geoMercator().fitExtent(
+        [
+          [32, 66],
+          [LOGICAL_W - 32, LOGICAL_H - 36],
+        ],
+        japanGeo
+      );
+      const pathGen = geoPath(proj);
+      const graticulePath = pathGen(geoGraticule10()) || '';
+      const prefectures = japanGeo.features.map((f) => ({
+        id: f.properties.id,
+        name: f.properties.name,
+        d: pathGen(f) || '',
+        centroidXY: proj(f.properties.centroid) || [0, 0],
+      }));
+      const insetLine: Feature = {
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [128.2, 36.8],
+            [134.8, 36.8],
+            [134.8, 41.3],
+          ],
+        },
+      };
+      const insetDividerPath = pathGen(insetLine) || '';
+      const insetLabelXY = proj([131.5, 37.25]) || [0, 0];
+      return {
+        kind: 'japan' as const,
+        proj,
+        graticulePath,
+        prefectures,
+        insetDividerPath,
+        insetLabelXY,
+      };
     }
 
     if (mode === 'europe') {
@@ -608,6 +669,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     const isMobile = vpSizeRef.current.w < 680;
     if (mode === 'london') {
       flyToLngLat(-0.123, 51.511, isMobile ? 2.65 : 2.05, false, true);
+    } else if (mode === 'japan') {
+      applyCamera(0, 0, isMobile ? 1.05 : 1, true, true);
     } else if (mode === 'europe') {
       applyCamera(0, 0, 1, true, true);
     } else {
@@ -620,6 +683,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     const isMobile = vpSizeRef.current.w < 680;
     if (mode === 'london') {
       flyToLngLat(-0.123, 51.511, isMobile ? 2.65 : 2.05, false, false);
+    } else if (mode === 'japan') {
+      applyCamera(0, 0, isMobile ? 1.05 : 1, false, true);
     } else if (mode === 'europe') {
       if (isMobile) {
         flyToLngLat(10, 48.5, 2.35, false, false);
@@ -635,24 +700,55 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     }
   }, [mode, flyToLngLat, applyCamera]);
 
-  // Fly smoothly when parent triggers flyTarget
+  // Fly smoothly when parent triggers flyTarget (never auto-zoom-out!)
   useEffect(() => {
     if (!flyTarget) return;
-    const isMobile = vpSizeRef.current.w < 680;
+    const { w, h } = vpSizeRef.current;
+    const cur = camRef.current;
+
+    if (flyTarget.preserveZoom) {
+      if (flyTarget.onlyPanIfCovered) {
+        const projected = mapGeometry.proj([flyTarget.lng, flyTarget.lat]);
+        if (!projected) return;
+        const { totalScale, totalTx, totalTy } = computeSvgMapping(
+          cur.tx,
+          cur.ty,
+          cur.scale,
+          w,
+          h
+        );
+        const sx = totalTx + projected[0] * totalScale;
+        const sy = totalTy + projected[1] * totalScale;
+        const isCovered =
+          w >= 768
+            ? sx > w - 430 || sx < 36 || sy < 96 || sy > h - 56
+            : sy > h * 0.44 || sy < 105 || sx < 22 || sx > w - 22;
+        if (!isCovered) return;
+      }
+      flyToLngLat(flyTarget.lng, flyTarget.lat, cur.scale, true, true);
+      return;
+    }
+
+    const isMobile = w < 680;
     const defaultZoom =
       mode === 'london'
         ? isMobile
           ? 6.5
           : 4.2
-        : mode === 'europe'
+        : mode === 'japan'
           ? isMobile
-            ? 4.8
-            : 3.5
-          : isMobile
-            ? 5.5
-            : 4.0;
-    flyToLngLat(flyTarget.lng, flyTarget.lat, flyTarget.zoom || defaultZoom, true, true);
-  }, [flyTarget, flyToLngLat, mode]);
+            ? 3.2
+            : 2.6
+          : mode === 'europe'
+            ? isMobile
+              ? 4.8
+              : 3.5
+            : isMobile
+              ? 5.5
+              : 4.0;
+    const targetScale = Math.max(cur.scale, flyTarget.zoom || defaultZoom);
+    flyToLngLat(flyTarget.lng, flyTarget.lat, targetScale, true, true);
+  }, [flyTarget, flyToLngLat, mapGeometry, computeSvgMapping, mode]);
 
   const zoomAtPoint = useCallback(
     (clientX: number, clientY: number, factor: number, syncNow: boolean, animate = false) => {
@@ -913,6 +1009,38 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           isCallout: false,
         });
       }
+    } else if (mapGeometry.kind === 'japan') {
+      for (const p of mapGeometry.prefectures) {
+        const meta = JAPAN_PREFECTURE_BY_ID[p.id];
+        if (!meta) continue;
+        const rec = records[p.id];
+        const status = getConquestStatus(rec);
+        const kaoriFlag = Boolean(rec?.kaoriFlag);
+        const meFlag = Boolean(rec?.meFlag);
+        const isSelected = selectedId === p.id;
+        const isHovered = hoverId === p.id;
+        let priority = 10;
+        if (PRIORITY_JAPAN.has(p.id)) priority += 24;
+        if (kaoriFlag || meFlag) priority += 45;
+        if (status !== 'none') priority += 65;
+        if (isHovered) priority += 120;
+        if (isSelected) priority += 200;
+
+        candidates.push({
+          id: p.id,
+          lx: p.centroidXY[0],
+          ly: p.centroidXY[1],
+          label: meta.shortNameJa || meta.nameJa,
+          icon: resolveDestinationIcon({ icon: meta.icon, continent: 'アジア' }),
+          priority,
+          status,
+          kaoriFlag,
+          meFlag,
+          isSelected,
+          isHovered,
+          isCallout: false,
+        });
+      }
     } else if (mapGeometry.kind === 'europe') {
       for (const city of mapGeometry.cities) {
         const rec = records[city.id];
@@ -1063,6 +1191,10 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         showMedallion = true;
       } else if (mapGeometry.kind === 'london') {
         showMedallion = !collidesMedallion && (item.isVisited || item.hasFlag || s >= 1.5);
+      } else if (mapGeometry.kind === 'japan') {
+        showMedallion =
+          !collidesMedallion &&
+          (item.isVisited || item.hasFlag || PRIORITY_JAPAN.has(item.id) || s >= 1.45);
       } else if (mapGeometry.kind === 'europe') {
         showMedallion =
           !collidesMedallion &&
@@ -1121,6 +1253,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       } else if (hasFreeSlot) {
         if (mapGeometry.kind === 'london') {
           showLabel = item.showMedallion || s >= 2.6;
+        } else if (mapGeometry.kind === 'japan') {
+          showLabel = item.isVisited || item.hasFlag || item.showMedallion || s >= 1.55;
         } else if (mapGeometry.kind === 'europe') {
           showLabel = item.showMedallion || s >= 1.75;
         } else {
@@ -1271,6 +1405,73 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               </g>
             )}
 
+            {/* JAPAN TERRAIN (47 Prefectures + Okinawa Inset) */}
+            {mapGeometry.kind === 'japan' && (
+              <g>
+                <path
+                  d={mapGeometry.graticulePath}
+                  fill="none"
+                  stroke="#C5DAE6"
+                  strokeWidth={0.55}
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
+                />
+                <path
+                  d={mapGeometry.insetDividerPath}
+                  fill="none"
+                  stroke="#8DA8BC"
+                  strokeWidth={1.15}
+                  strokeDasharray="5 4"
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
+                />
+                <text
+                  x={mapGeometry.insetLabelXY[0]}
+                  y={mapGeometry.insetLabelXY[1]}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fill="#6B8296"
+                  pointerEvents="none"
+                  style={{ userSelect: 'none' }}
+                >
+                  沖縄（拡大枠）
+                </text>
+                {mapGeometry.prefectures.map((pref) => {
+                  const rec = records[pref.id];
+                  const status = getConquestStatus(rec);
+                  const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
+                  const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
+                  const isSelected = selectedId === pref.id;
+                  const isHovered = hoverId === pref.id;
+                  return (
+                    <path
+                      key={pref.id}
+                      d={pref.d}
+                      data-place-id={pref.id}
+                      className={`geo-land ${isSelected ? 'selected' : ''}`}
+                      fill={statusFill(status, hasFlag, mutualFlag)}
+                      stroke={
+                        isSelected
+                          ? '#1E242B'
+                          : isHovered
+                            ? '#1E242B'
+                            : statusStroke(status, hasFlag)
+                      }
+                      strokeWidth={isSelected ? 1.8 : isHovered ? 1.4 : 0.85}
+                      vectorEffect="non-scaling-stroke"
+                      onPointerEnter={() => setHoverId(pref.id)}
+                      onPointerLeave={() => setHoverId((cur) => (cur === pref.id ? null : cur))}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleTapSelect(pref.id);
+                      }}
+                    />
+                  );
+                })}
+              </g>
+            )}
+
             {/* EUROPE & NEIGHBORS TERRAIN (149 Regions) */}
             {mapGeometry.kind === 'europe' && (
               <g>
@@ -1325,7 +1526,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               </g>
             )}
 
-            {/* WORLD TERRAIN (150 Countries + 51 US States + 47 Japan Prefectures + 79 Sub-Regions) */}
+            {/* WORLD TERRAIN (151 Countries + 51 US States + 79 Sub-Regions) */}
             {mapGeometry.kind === 'world' && (
               <g>
                 <path
@@ -1396,6 +1597,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                 mapGeometry.kind === 'london' || item.isCallout || item.showMedallion;
               const isVisibleDot =
                 mapGeometry.kind === 'london' ||
+                mapGeometry.kind === 'japan' ||
                 mapGeometry.kind === 'europe' ||
                 item.isCallout ||
                 item.status !== 'none' ||
@@ -1537,7 +1739,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             <span className="dot-b" /> 2人制覇
           </span>
           <span className="legend-item">🚩 行きたい</span>
-          {mode !== 'london' && (
+          {mode !== 'london' && mode !== 'japan' && (
             <span className="legend-item">
               <span className="dot-adv" /> 渡航注意・非推奨
             </span>

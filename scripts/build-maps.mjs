@@ -146,13 +146,13 @@ const WORLD_CENTROID_OVERRIDES = {
   '620': [-8.2, 39.6],   // Portugal
   '724': [-3.7, 40.4],   // Spain
   '826': [-2.5, 54.0],   // United Kingdom
+  '392': [138.25, 36.2], // Japan (single country on World tab)
 };
 
 const SPLIT_WORLD_ISO_IDS = new Set([
   '036', // Australia
   '704', // Vietnam
   '156', // China
-  '392', // Japan
   '410', // South Korea
   '158', // Taiwan
   '764', // Thailand
@@ -236,61 +236,6 @@ const WORLD_COUNTRY_GROUPS = [
       { id: 'cn-tibet', name: 'China - Tibet', codes: ['CN-XZ'], centroid: [88.8, 31.5] },
       { id: 'cn-xinjiang', name: 'China - Xinjiang', codes: ['CN-XJ'], centroid: [85.2, 41.2] },
       { id: 'cn-northeast', name: 'China - Northeast', codes: ['CN-LN', 'CN-JL', 'CN-HL'], centroid: [126.5, 45.5] },
-    ],
-  },
-  {
-    key: 'JPN',
-    adm0: ['JPN'],
-    simplifyThreshold: 5e-4,
-    minArea: 1.2e-6,
-    regions: [
-      { id: 'jp-hokkaido', name: 'Japan - Hokkaido', codes: ['JP-01'], centroid: [142.57, 43.38], decimals: 3 },
-      { id: 'jp-aomori', name: 'Japan - Aomori', codes: ['JP-02'], centroid: [140.83, 40.78], decimals: 3 },
-      { id: 'jp-iwate', name: 'Japan - Iwate', codes: ['JP-03'], centroid: [141.36, 39.59], decimals: 3 },
-      { id: 'jp-miyagi', name: 'Japan - Miyagi', codes: ['JP-04'], centroid: [140.92, 38.44], decimals: 3 },
-      { id: 'jp-akita', name: 'Japan - Akita', codes: ['JP-05'], centroid: [140.40, 39.74], decimals: 3 },
-      { id: 'jp-yamagata', name: 'Japan - Yamagata', codes: ['JP-06'], centroid: [140.09, 38.44], decimals: 3 },
-      { id: 'jp-fukushima', name: 'Japan - Fukushima', codes: ['JP-07'], centroid: [140.21, 37.37], decimals: 3 },
-      { id: 'jp-ibaraki', name: 'Japan - Ibaraki', codes: ['JP-08'], centroid: [140.31, 36.29], decimals: 3 },
-      { id: 'jp-tochigi', name: 'Japan - Tochigi', codes: ['JP-09'], centroid: [139.80, 36.68], decimals: 3 },
-      { id: 'jp-gunma', name: 'Japan - Gunma', codes: ['JP-10'], centroid: [138.96, 36.50], decimals: 3 },
-      { id: 'jp-saitama', name: 'Japan - Saitama', codes: ['JP-11'], centroid: [139.32, 35.99], decimals: 3 },
-      { id: 'jp-chiba', name: 'Japan - Chiba', codes: ['JP-12'], centroid: [140.19, 35.51], decimals: 3 },
-      { id: 'jp-tokyo', name: 'Japan - Tokyo', codes: ['JP-13'], centroid: [139.43, 35.70], decimals: 3 },
-      { id: 'jp-kanagawa', name: 'Japan - Kanagawa', codes: ['JP-14'], centroid: [139.33, 35.40], decimals: 3 },
-      { id: 'jp-niigata', name: 'Japan - Niigata', codes: ['JP-15'], centroid: [138.93, 37.47], decimals: 3 },
-      { id: 'jp-toyama', name: 'Japan - Toyama', codes: ['JP-16'], centroid: [137.24, 36.63], decimals: 3 },
-      { id: 'jp-ishikawa', name: 'Japan - Ishikawa', codes: ['JP-17'], centroid: [136.76, 36.77], decimals: 3 },
-      { id: 'jp-fukui', name: 'Japan - Fukui', codes: ['JP-18'], centroid: [136.19, 35.83], decimals: 3 },
-      { id: 'jp-yamanashi', name: 'Japan - Yamanashi', codes: ['JP-19'], centroid: [138.59, 35.60], decimals: 3 },
-      { id: 'jp-nagano', name: 'Japan - Nagano', codes: ['JP-20'], centroid: [138.02, 36.12], decimals: 3 },
-      { id: 'jp-gifu', name: 'Japan - Gifu', codes: ['JP-21'], centroid: [137.03, 35.77], decimals: 3 },
-      { id: 'jp-shizuoka', name: 'Japan - Shizuoka', codes: ['JP-22'], centroid: [138.32, 35.01], decimals: 3 },
-      { id: 'jp-aichi', name: 'Japan - Aichi', codes: ['JP-23'], centroid: [137.20, 35.03], decimals: 3 },
-      { id: 'jp-mie', name: 'Japan - Mie', codes: ['JP-24'], centroid: [136.37, 34.50], decimals: 3 },
-      { id: 'jp-shiga', name: 'Japan - Shiga', codes: ['JP-25'], centroid: [136.12, 35.20], decimals: 3 },
-      { id: 'jp-kyoto', name: 'Japan - Kyoto', codes: ['JP-26'], centroid: [135.43, 35.25], decimals: 3 },
-      { id: 'jp-osaka', name: 'Japan - Osaka', codes: ['JP-27'], centroid: [135.49, 34.60], decimals: 3 },
-      { id: 'jp-hyogo', name: 'Japan - Hyogo', codes: ['JP-28'], centroid: [134.82, 35.09], decimals: 3 },
-      { id: 'jp-nara', name: 'Japan - Nara', codes: ['JP-29'], centroid: [135.86, 34.29], decimals: 3 },
-      { id: 'jp-wakayama', name: 'Japan - Wakayama', codes: ['JP-30'], centroid: [135.50, 33.90], decimals: 3 },
-      { id: 'jp-tottori', name: 'Japan - Tottori', codes: ['JP-31'], centroid: [133.85, 35.36], decimals: 3 },
-      { id: 'jp-shimane', name: 'Japan - Shimane', codes: ['JP-32'], centroid: [132.52, 35.01], decimals: 3 },
-      { id: 'jp-okayama', name: 'Japan - Okayama', codes: ['JP-33'], centroid: [133.81, 34.90], decimals: 3 },
-      { id: 'jp-hiroshima', name: 'Japan - Hiroshima', codes: ['JP-34'], centroid: [132.79, 34.61], decimals: 3 },
-      { id: 'jp-yamaguchi', name: 'Japan - Yamaguchi', codes: ['JP-35'], centroid: [131.54, 34.20], decimals: 3 },
-      { id: 'jp-tokushima', name: 'Japan - Tokushima', codes: ['JP-36'], centroid: [134.23, 33.91], decimals: 3 },
-      { id: 'jp-kagawa', name: 'Japan - Kagawa', codes: ['JP-37'], centroid: [133.98, 34.21], decimals: 3 },
-      { id: 'jp-ehime', name: 'Japan - Ehime', codes: ['JP-38'], centroid: [132.85, 33.60], decimals: 3 },
-      { id: 'jp-kochi', name: 'Japan - Kochi', codes: ['JP-39'], centroid: [133.35, 33.41], decimals: 3 },
-      { id: 'jp-fukuoka', name: 'Japan - Fukuoka', codes: ['JP-40'], centroid: [130.66, 33.52], decimals: 3 },
-      { id: 'jp-saga', name: 'Japan - Saga', codes: ['JP-41'], centroid: [130.11, 33.27], decimals: 3 },
-      { id: 'jp-nagasaki', name: 'Japan - Nagasaki', codes: ['JP-42'], centroid: [129.92, 32.94], decimals: 3 },
-      { id: 'jp-kumamoto', name: 'Japan - Kumamoto', codes: ['JP-43'], centroid: [130.83, 32.64], decimals: 3 },
-      { id: 'jp-oita', name: 'Japan - Oita', codes: ['JP-44'], centroid: [131.43, 33.19], decimals: 3 },
-      { id: 'jp-miyazaki', name: 'Japan - Miyazaki', codes: ['JP-45'], centroid: [131.29, 32.18], decimals: 3 },
-      { id: 'jp-kagoshima', name: 'Japan - Kagoshima', codes: ['JP-46'], centroid: [130.63, 31.63], decimals: 3 },
-      { id: 'jp-okinawa', name: 'Japan - Okinawa', codes: ['JP-47'], centroid: [127.80, 26.30], decimals: 3, keepAllPolys: true },
     ],
   },
   {
@@ -1159,7 +1104,145 @@ async function buildLondon() {
   buildLondonZones();
 }
 
+const JAPAN_PREFECTURES_SPEC = [
+  { id: 'jp-hokkaido', name: 'Hokkaido', code: 'JP-01', centroid: [142.57, 43.38] },
+  { id: 'jp-aomori', name: 'Aomori', code: 'JP-02', centroid: [140.83, 40.78] },
+  { id: 'jp-iwate', name: 'Iwate', code: 'JP-03', centroid: [141.36, 39.59] },
+  { id: 'jp-miyagi', name: 'Miyagi', code: 'JP-04', centroid: [140.92, 38.44] },
+  { id: 'jp-akita', name: 'Akita', code: 'JP-05', centroid: [140.40, 39.74] },
+  { id: 'jp-yamagata', name: 'Yamagata', code: 'JP-06', centroid: [140.09, 38.44] },
+  { id: 'jp-fukushima', name: 'Fukushima', code: 'JP-07', centroid: [140.21, 37.37] },
+  { id: 'jp-ibaraki', name: 'Ibaraki', code: 'JP-08', centroid: [140.31, 36.29] },
+  { id: 'jp-tochigi', name: 'Tochigi', code: 'JP-09', centroid: [139.80, 36.68] },
+  { id: 'jp-gunma', name: 'Gunma', code: 'JP-10', centroid: [138.96, 36.50] },
+  { id: 'jp-saitama', name: 'Saitama', code: 'JP-11', centroid: [139.32, 35.99] },
+  { id: 'jp-chiba', name: 'Chiba', code: 'JP-12', centroid: [140.19, 35.51] },
+  { id: 'jp-tokyo', name: 'Tokyo', code: 'JP-13', centroid: [139.43, 35.70] },
+  { id: 'jp-kanagawa', name: 'Kanagawa', code: 'JP-14', centroid: [139.33, 35.40] },
+  { id: 'jp-niigata', name: 'Niigata', code: 'JP-15', centroid: [138.93, 37.47] },
+  { id: 'jp-toyama', name: 'Toyama', code: 'JP-16', centroid: [137.24, 36.63] },
+  { id: 'jp-ishikawa', name: 'Ishikawa', code: 'JP-17', centroid: [136.76, 36.77] },
+  { id: 'jp-fukui', name: 'Fukui', code: 'JP-18', centroid: [136.19, 35.83] },
+  { id: 'jp-yamanashi', name: 'Yamanashi', code: 'JP-19', centroid: [138.59, 35.60] },
+  { id: 'jp-nagano', name: 'Nagano', code: 'JP-20', centroid: [138.02, 36.12] },
+  { id: 'jp-gifu', name: 'Gifu', code: 'JP-21', centroid: [137.03, 35.77] },
+  { id: 'jp-shizuoka', name: 'Shizuoka', code: 'JP-22', centroid: [138.32, 35.01] },
+  { id: 'jp-aichi', name: 'Aichi', code: 'JP-23', centroid: [137.20, 35.03] },
+  { id: 'jp-mie', name: 'Mie', code: 'JP-24', centroid: [136.37, 34.50] },
+  { id: 'jp-shiga', name: 'Shiga', code: 'JP-25', centroid: [136.12, 35.20] },
+  { id: 'jp-kyoto', name: 'Kyoto', code: 'JP-26', centroid: [135.43, 35.25] },
+  { id: 'jp-osaka', name: 'Osaka', code: 'JP-27', centroid: [135.49, 34.60] },
+  { id: 'jp-hyogo', name: 'Hyogo', code: 'JP-28', centroid: [134.82, 35.09] },
+  { id: 'jp-nara', name: 'Nara', code: 'JP-29', centroid: [135.86, 34.29] },
+  { id: 'jp-wakayama', name: 'Wakayama', code: 'JP-30', centroid: [135.50, 33.90] },
+  { id: 'jp-tottori', name: 'Tottori', code: 'JP-31', centroid: [133.85, 35.36] },
+  { id: 'jp-shimane', name: 'Shimane', code: 'JP-32', centroid: [132.52, 35.01] },
+  { id: 'jp-okayama', name: 'Okayama', code: 'JP-33', centroid: [133.81, 34.90] },
+  { id: 'jp-hiroshima', name: 'Hiroshima', code: 'JP-34', centroid: [132.79, 34.61] },
+  { id: 'jp-yamaguchi', name: 'Yamaguchi', code: 'JP-35', centroid: [131.54, 34.20] },
+  { id: 'jp-tokushima', name: 'Tokushima', code: 'JP-36', centroid: [134.23, 33.91] },
+  { id: 'jp-kagawa', name: 'Kagawa', code: 'JP-37', centroid: [133.98, 34.21] },
+  { id: 'jp-ehime', name: 'Ehime', code: 'JP-38', centroid: [132.85, 33.60] },
+  { id: 'jp-kochi', name: 'Kochi', code: 'JP-39', centroid: [133.35, 33.41] },
+  { id: 'jp-fukuoka', name: 'Fukuoka', code: 'JP-40', centroid: [130.66, 33.52] },
+  { id: 'jp-saga', name: 'Saga', code: 'JP-41', centroid: [130.11, 33.27] },
+  { id: 'jp-nagasaki', name: 'Nagasaki', code: 'JP-42', centroid: [129.92, 32.94] },
+  { id: 'jp-kumamoto', name: 'Kumamoto', code: 'JP-43', centroid: [130.83, 32.64] },
+  { id: 'jp-oita', name: 'Oita', code: 'JP-44', centroid: [131.43, 33.19] },
+  { id: 'jp-miyazaki', name: 'Miyazaki', code: 'JP-45', centroid: [131.29, 32.18] },
+  { id: 'jp-kagoshima', name: 'Kagoshima', code: 'JP-46', centroid: [130.63, 31.63] },
+  { id: 'jp-okinawa', name: 'Okinawa', code: 'JP-47', centroid: [127.80, 26.30], isOkinawa: true },
+];
+
+function translateGeometry(geom, dLon, dLat) {
+  const shiftRing = (ring) => ring.map(([lon, lat]) => [lon + dLon, lat + dLat]);
+  if (geom.type === 'Polygon') {
+    return { type: 'Polygon', coordinates: geom.coordinates.map(shiftRing) };
+  }
+  return {
+    type: 'MultiPolygon',
+    coordinates: geom.coordinates.map((poly) => poly.map(shiftRing)),
+  };
+}
+
+function filterPolygons(geom, predicate) {
+  const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+  const kept = polys.filter((poly) => {
+    const outer = poly[0];
+    if (!outer || outer.length === 0) return false;
+    let sumLon = 0;
+    let sumLat = 0;
+    for (const [lon, lat] of outer) {
+      sumLon += lon;
+      sumLat += lat;
+    }
+    return predicate(sumLon / outer.length, sumLat / outer.length, outer);
+  });
+  if (kept.length === 1) return { type: 'Polygon', coordinates: kept[0] };
+  return { type: 'MultiPolygon', coordinates: kept };
+}
+
+async function buildJapan() {
+  console.log('Building japan.geo.json (47 prefectures + Okinawa inset)...');
+  const neAdmin1 = await loadNaturalEarthAdmin1();
+  const jpnFeatures = neAdmin1.features.filter((f) => f.properties.adm0_a3 === 'JPN');
+  const topo = topojsonServer.topology({ provs: { type: 'FeatureCollection', features: jpnFeatures } });
+  const preSimp = topojsonSimplify.presimplify(topo);
+  const simpTopo = topojsonSimplify.simplify(preSimp, 1.5e-4);
+  const geoms = simpTopo.objects.provs.geometries;
+
+  const features = [];
+  for (const spec of JAPAN_PREFECTURES_SPEC) {
+    const matched = geoms.filter((g) => g.properties.iso_3166_2 === spec.code);
+    if (matched.length === 0) {
+      throw new Error(`No JPN Admin-1 geometry matched for ${spec.id} (${spec.code})`);
+    }
+    let geom = topojson.merge(simpTopo, matched);
+
+    if (spec.id === 'jp-tokyo') {
+      geom = filterPolygons(geom, (avgLon, avgLat) => avgLat >= 34.5 && avgLon <= 140.5);
+    } else if (spec.id === 'jp-okinawa') {
+      geom = filterPolygons(
+        geom,
+        (avgLon, avgLat) => avgLon >= 123.5 && avgLon <= 129.0 && avgLat >= 24.2 && avgLat <= 27.2
+      );
+      geom = translateGeometry(geom, 5.2, 13.4);
+    } else {
+      geom = pruneMicroPolygons(geom, false, 4e-7);
+    }
+
+    const fixedGeom = normalizeGeometryWinding(geom);
+    const area = geoArea(fixedGeom);
+    if (!(area > 0 && area <= Math.PI)) {
+      throw new Error(`Japan prefecture ${spec.id} has invalid winding area ${area}`);
+    }
+
+    const centroid = spec.isOkinawa
+      ? [spec.centroid[0] + 5.2, spec.centroid[1] + 13.4]
+      : spec.centroid;
+
+    features.push({
+      type: 'Feature',
+      id: spec.id,
+      properties: {
+        id: spec.id,
+        name: spec.name,
+        centroid,
+      },
+      geometry: cleanGeometryRings(fixedGeom, 4),
+    });
+  }
+
+  const out = { type: 'FeatureCollection', features };
+  const outPath = path.join(geoOutDir, 'japan.geo.json');
+  fs.writeFileSync(outPath, JSON.stringify(out));
+  console.log(
+    `  -> Wrote ${features.length} Japan prefectures (${(fs.statSync(outPath).size / 1024).toFixed(1)} KB)`
+  );
+}
+
 await buildWorld();
+await buildJapan();
 await buildEurope();
 await buildLondon();
 console.log('All cartographic assets built successfully!');

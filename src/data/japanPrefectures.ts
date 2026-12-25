@@ -61,12 +61,12 @@ const RAW_JAPAN_PREFECTURES: RawJapanPref[] = [
   { id: 'jp-oita', nameJa: '大分県', shortNameJa: '大分', nameEn: 'Oita', icon: 'thermal', costTier: '¥¥', spot: '日本一の「おんせん県」！朝霧の金鱗湖が神秘的な由布院、色鮮やかな別府地獄めぐり、関アジ・関サバ＆とり天！', highlights: ['由布院の金鱗湖＆食べ歩き', '別府地獄めぐり＆砂湯', '九重“夢”大吊橋＆とり天'], climate: '冬も湯けむり天国で一年中快適', bestSeason: '4月〜5月・10月〜2月' },
   { id: 'jp-miyazaki', nameJa: '宮崎県', shortNameJa: '宮崎', nameEn: 'Miyazaki', icon: 'waterfall', costTier: '¥¥', spot: '真名井の滝をボートでくぐる神話の絶景・高千穂峡、波状岩に囲まれた青島神社、太陽の南国ロード＆本場チキン南蛮・マンゴー！', highlights: ['高千穂峡の手漕ぎボート', '青島神社＆日南海岸・モアイ', '宮崎牛・チキン南蛮＆マンゴー'], climate: '晴天率全国トップクラスの南国', bestSeason: '4月〜5月・10月〜11月' },
   { id: 'jp-kagoshima', nameJa: '鹿児島県', shortNameJa: '鹿児島', nameEn: 'Kagoshima', icon: 'mountain', costTier: '¥¥', spot: '錦江湾越しに雄大な噴煙を上げる桜島、もののけの森・世界遺産屋久島、指宿の天然砂むし温泉＆奄美大島の透明海！', highlights: ['桜島＆仙巌園の絶景', '世界遺産・屋久島の苔の森', '指宿砂むし温泉・奄美大島＆黒豚'], climate: '本土は温暖、離島は亜熱帯', bestSeason: '4月〜5月・10月〜11月' },
-  { id: 'jp-okinawa', nameJa: '沖縄県', shortNameJa: '沖縄', nameEn: 'Okinawa', icon: 'beach', costTier: '¥¥¥', spot: '息を呑む宮古ブルー＆石垣川平湾の海！美ら海水族館、竹富島の水牛車、ウミガメと泳ぐシュノーケリング＆沖縄そば！', highlights: ['宮古島・伊良部大橋＆前浜ビーチ', '石垣島・川平湾＆竹富島', '美ら海水族館・古宇利島＆沖縄そば'], climate: '亜熱帯海洋性（冬も20℃前後で快適）', bestSeason: '4月〜6月・9月〜10月', callout: true },
+  { id: 'jp-okinawa', nameJa: '沖縄県', shortNameJa: '沖縄', nameEn: 'Okinawa', icon: 'beach', costTier: '¥¥¥', spot: '息を呑む宮古ブルー＆石垣川平湾の海！美ら海水族館、竹富島の水牛車、ウミガメと泳ぐシュノーケリング＆沖縄そば！', highlights: ['宮古島・伊良部大橋＆前浜ビーチ', '石垣島・川平湾＆竹富島', '美ら海水族館・古宇利島＆沖縄そば'], climate: '亜熱帯海洋性（冬も20℃前後で快適）', bestSeason: '4月〜6月・9月〜10月' },
 ];
 
 export const JAPAN_PREFECTURES: WorldCountryMeta[] = RAW_JAPAN_PREFECTURES.map((p) => ({
   id: p.id,
-  nameJa: `日本・${p.nameJa}`,
+  nameJa: p.nameJa,
   shortNameJa: p.shortNameJa,
   nameEn: `${p.nameEn}, Japan`,
   flag: '🇯🇵',
@@ -83,5 +83,8 @@ export const JAPAN_PREFECTURES: WorldCountryMeta[] = RAW_JAPAN_PREFECTURES.map((
   difficultyNote: '鉄道・バス・レンタカー完備で言葉の壁も治安の心配もゼロ！',
   climate: p.climate,
   bestSeason: p.bestSeason,
-  ...(p.callout ? { callout: true } : {}),
 }));
+
+export const JAPAN_PREFECTURE_BY_ID: Record<string, WorldCountryMeta> = Object.fromEntries(
+  JAPAN_PREFECTURES.map((p) => [p.id, p])
+);

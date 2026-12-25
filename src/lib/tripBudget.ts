@@ -561,6 +561,18 @@ function getWorldTransportAndStay(id: string, difficulty: number): {
       summary: 'ロンドン発・国内周遊',
     };
   }
+  if (id === '392') {
+    return {
+      hub: 'tokyo',
+      hubBadge: '東京拠点',
+      recommendedStay: '2〜4泊目安（国内周遊）',
+      nights: [2, 4],
+      icon: 'train',
+      label: '国内移動（新幹線/国内線・往復）',
+      jpy: [20000, 48000],
+      summary: '東京発・国内周遊（詳細は日本タブへ）',
+    };
+  }
 
   const centroid = WORLD_CENTROIDS[id] || [0, 20];
   const dL = haversineKm(LONDON, centroid);
@@ -692,7 +704,7 @@ export function getTripBudgetPlan(destination: AnyDestination): TripBudgetPlan {
   if (destination.mode === 'europe') {
     hub = 'london';
     meta = getEuropeTransportAndStay(id, destination.item.coords);
-  } else if (id.startsWith('jp-')) {
+  } else if (destination.mode === 'japan' || id.startsWith('jp-')) {
     hub = 'tokyo';
     meta = getJapanTransportAndStay(id);
   } else {

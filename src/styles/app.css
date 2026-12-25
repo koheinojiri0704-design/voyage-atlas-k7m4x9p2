@@ -1299,13 +1299,28 @@
 
   .mode-tabs {
     padding: 3px;
+    gap: 1px;
+  }
+
+  .mode-tab {
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    gap: 3px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mode-tab svg {
+    display: none;
   }
 
   .mode-tab {
     padding: 6px 9px;
     font-size: 0.74rem;
-    gap: 4px;
   }
+}
+
+@media (max-width: 680px) {
 
   .icon-pill-btn {
     width: 34px;

@@ -1,4 +1,4 @@
-export type MapMode = 'london' | 'europe' | 'world';
+export type MapMode = 'london' | 'japan' | 'europe' | 'world';
 
 export type Actor = 'kaori' | 'me';
 
@@ -127,6 +127,7 @@ export interface WorldCountryMeta {
 
 export type AnyDestination =
   | { mode: 'london'; item: LondonLandmark }
+  | { mode: 'japan'; item: WorldCountryMeta }
   | { mode: 'europe'; item: EuropeCity }
   | { mode: 'world'; item: WorldCountryMeta };
 

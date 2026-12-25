@@ -1,4 +1,5 @@
 import { LONDON_LANDMARKS } from '../data/londonLandmarks';
+import { JAPAN_PREFECTURES } from '../data/japanPrefectures';
 import { EUROPE_CITIES } from '../data/europeCities';
 import { WORLD_COUNTRIES } from '../data/worldCountries';
 import { ConquestStatus, MapMode, PlaceRecord } from '../data/types';
@@ -41,9 +42,11 @@ export function computeModeStats(
   const ids =
     mode === 'london'
       ? LONDON_LANDMARKS.map((d) => d.id)
-      : mode === 'europe'
-      ? EUROPE_CITIES.map((d) => d.id)
-      : WORLD_COUNTRIES.map((d) => d.id);
+      : mode === 'japan'
+        ? JAPAN_PREFECTURES.map((d) => d.id)
+        : mode === 'europe'
+          ? EUROPE_CITIES.map((d) => d.id)
+          : WORLD_COUNTRIES.map((d) => d.id);
 
   let bothCount = 0;
   let kaoriOnly = 0;

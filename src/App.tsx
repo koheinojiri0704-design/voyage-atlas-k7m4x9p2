@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Globe, Landmark, Map, Search, Share2 } from 'lucide-react';
+import { Compass, Globe, Landmark, Map, Search, Share2 } from 'lucide-react';
 import {
   Actor,
   AnyDestination,
@@ -12,9 +12,11 @@ import {
   VoyageState,
 } from './data/types';
 import { LONDON_LANDMARKS } from './data/londonLandmarks';
+import { JAPAN_PREFECTURES, JAPAN_PREFECTURE_BY_ID } from './data/japanPrefectures';
 import { EUROPE_CITIES } from './data/europeCities';
 import { WORLD_COUNTRY_BY_ID } from './data/worldCountries';
 import worldGeoRaw from './data/geo/world.geo.json';
+import japanGeoRaw from './data/geo/japan.geo.json';
 import { decryptPayload, deriveRoomId } from './lib/crypto';
 import { getTravelAdvisory } from './lib/advisories';
 import {
@@ -61,6 +63,14 @@ worldCentroidLookup['702'] = [103.82, 1.35];
 worldCentroidLookup['462'] = [73.22, 3.2];
 worldCentroidLookup['470'] = [14.51, 35.9];
 
+const japanCentroidLookup: Record<string, [number, number]> = Object.fromEntries(
+  (
+    japanGeoRaw as unknown as {
+      features: Array<{ id: string; properties: { centroid: [number, number] } }>;
+    }
+  ).features.map((f) => [f.id, f.properties.centroid])
+);
+
 function fireCelebrationConfetti() {
   confetti({
     particleCount: 55,
@@ -74,6 +84,9 @@ function getCoordinatesForId(mode: MapMode, id: string): [number, number] | null
   if (mode === 'london') {
     const lm = LONDON_LANDMARKS.find((l) => l.id === id);
     return lm ? lm.coords : null;
+  }
+  if (mode === 'japan') {
+    return japanCentroidLookup[id] || null;
   }
   if (mode === 'europe') {
     const eu = EUROPE_CITIES.find((c) => c.id === id);
@@ -481,13 +494,32 @@ export const App: React.FC = () => {
     [mode]
   );
 
+  const selectOnMap = useCallback(
+    (id: string) => {
+      setSelectedId(id);
+      const coords = getCoordinatesForId(mode, id);
+      if (coords) {
+        setFlyTarget({
+          lng: coords[0],
+          lat: coords[1],
+          preserveZoom: true,
+          onlyPanIfCovered: true,
+          nonce: Date.now(),
+        });
+      }
+    },
+    [mode]
+  );
+
   const handleGacha = useCallback(() => {
     const poolIds =
       mode === 'london'
         ? LONDON_LANDMARKS.map((l) => l.id)
-        : mode === 'europe'
-          ? EUROPE_CITIES.map((c) => c.id)
-          : Object.keys(WORLD_COUNTRY_BY_ID);
+        : mode === 'japan'
+          ? JAPAN_PREFECTURES.map((p) => p.id)
+          : mode === 'europe'
+            ? EUROPE_CITIES.map((c) => c.id)
+            : Object.keys(WORLD_COUNTRY_BY_ID);
 
     const safePool = poolIds.filter((id) => getTravelAdvisory(id)?.level !== 'high');
     const activePool = safePool.length > 0 ? safePool : poolIds;
@@ -528,6 +560,10 @@ export const App: React.FC = () => {
       const item = LONDON_LANDMARKS.find((l) => l.id === selectedId);
       return item ? { mode: 'london', item } : null;
     }
+    if (mode === 'japan') {
+      const item = JAPAN_PREFECTURE_BY_ID[selectedId];
+      return item ? { mode: 'japan', item } : null;
+    }
     if (mode === 'europe') {
       const item = EUROPE_CITIES.find((c) => c.id === selectedId);
       return item ? { mode: 'europe', item } : null;
@@ -537,18 +573,28 @@ export const App: React.FC = () => {
   }, [mode, selectedId]);
 
   const londonStats = useMemo(() => computeModeStats('london', state.records), [state.records]);
+  const japanStats = useMemo(() => computeModeStats('japan', state.records), [state.records]);
   const europeStats = useMemo(() => computeModeStats('europe', state.records), [state.records]);
   const worldStats = useMemo(() => computeModeStats('world', state.records), [state.records]);
   const activeStats =
-    mode === 'london' ? londonStats : mode === 'europe' ? europeStats : worldStats;
+    mode === 'london'
+      ? londonStats
+      : mode === 'japan'
+        ? japanStats
+        : mode === 'europe'
+          ? europeStats
+          : worldStats;
   const boroughStats = useMemo(
     () => computeLondonBoroughStats(state.records),
     [state.records]
   );
 
   const coupleTitle = getCoupleTitle(
-    londonStats.bothCount + europeStats.bothCount + worldStats.bothCount,
-    londonStats.eitherCount + europeStats.eitherCount + worldStats.eitherCount
+    londonStats.bothCount + japanStats.bothCount + europeStats.bothCount + worldStats.bothCount,
+    londonStats.eitherCount +
+      japanStats.eitherCount +
+      europeStats.eitherCount +
+      worldStats.eitherCount
   );
 
   if (booting || !unlockedPasscode || !vaultMeta) {
@@ -582,6 +628,14 @@ export const App: React.FC = () => {
             >
               <Landmark size={15} />
               ロンドン
+            </button>
+            <button
+              type="button"
+              className={`mode-tab ${mode === 'japan' ? 'active' : ''}`}
+              onClick={() => switchMode('japan')}
+            >
+              <Compass size={15} />
+              日本
             </button>
             <button
               type="button"
@@ -690,7 +744,7 @@ export const App: React.FC = () => {
         boroughStats={boroughStats}
         selectedId={selectedId}
         flyTarget={flyTarget}
-        onSelectPlace={(id) => selectAndFly(id)}
+        onSelectPlace={(id) => selectOnMap(id)}
         onGacha={handleGacha}
       />
 

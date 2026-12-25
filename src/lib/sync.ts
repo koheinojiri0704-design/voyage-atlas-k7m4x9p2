@@ -19,6 +19,7 @@ import {
 } from '../data/types';
 import { LONDON_LANDMARKS } from '../data/londonLandmarks';
 import { EUROPE_CITIES } from '../data/europeCities';
+import { JAPAN_PREFECTURE_BY_ID } from '../data/japanPrefectures';
 import { WORLD_COUNTRY_BY_ID } from '../data/worldCountries';
 import {
   decryptPayload,
@@ -73,7 +74,6 @@ export const DEFAULT_FIREBASE_CONFIG: FirebaseConfigData = {
 export const DEFAULT_SHARED_ROOM_SALT = 'kaori-kohei-atlas-fe2de-v1';
 
 export const LEGACY_WORLD_ID_MAP: Record<string, string> = {
-  '392': 'jp-tokyo',
   'jp-tohoku': 'jp-miyagi',
   'jp-kanto': 'jp-tokyo',
   'jp-chubu': 'jp-aichi',
@@ -122,6 +122,29 @@ export function normalizeVoyageState(raw: VoyageState): VoyageState {
       };
     }
   }
+
+  // Seed World '392' (Japan) from existing jp-* prefecture visits only when '392' is absent
+  if (!nextRecords['392']) {
+    let anyJpKaori = false;
+    let anyJpMe = false;
+    let maxJpUpdated = 0;
+    for (const [id, rec] of Object.entries(nextRecords)) {
+      if (!id.startsWith('jp-')) continue;
+      if (rec.kaori) anyJpKaori = true;
+      if (rec.me) anyJpMe = true;
+      if (rec.kaori || rec.me) {
+        maxJpUpdated = Math.max(maxJpUpdated, rec.updatedAt || 0);
+      }
+    }
+    if (anyJpKaori || anyJpMe) {
+      nextRecords['392'] = {
+        kaori: anyJpKaori,
+        me: anyJpMe,
+        updatedAt: maxJpUpdated || Date.now(),
+      };
+    }
+  }
+
   return {
     records: nextRecords,
     profile: normalizeProfile(raw.profile),
@@ -168,6 +191,7 @@ export function createSampleState(): VoyageState {
       'eu-dubrovnik': { kaoriFlag: true, updatedAt: now - 2000 },
 
       // World + Split Regions + Japan Prefectures + US States samples
+      '392': { kaori: true, me: true, updatedAt: now - 1510 },
       'jp-tokyo': { kaori: true, me: true, updatedAt: now - 1500 },
       'jp-kyoto': { kaori: true, me: true, updatedAt: now - 1450 },
       '826': { kaori: true, me: true, updatedAt: now - 1400 },
@@ -193,6 +217,8 @@ export function createSampleState(): VoyageState {
 export function getPlaceLabel(id: string): string {
   const ldn = LONDON_LANDMARKS.find((l) => l.id === id);
   if (ldn) return ldn.nameJa;
+  const jp = JAPAN_PREFECTURE_BY_ID[id];
+  if (jp) return `🇯🇵 ${jp.nameJa}`;
   const eu = EUROPE_CITIES.find((c) => c.id === id);
   if (eu) return eu.cityJa;
   const w = WORLD_COUNTRY_BY_ID[id];
