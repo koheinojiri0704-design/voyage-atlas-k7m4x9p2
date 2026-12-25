@@ -291,7 +291,7 @@ function tokenToCode(tok: string): string {
 const CURRENCY_TOKEN_RX =
   /(£|€|¥|\$|CHF|DKK|SEK|NOK|ISK|CAD|AUD|NZD)\s*([\d,]+(?:\.\d+)?)(?:\s*([〜~-])\s*(?:(?:£|€|¥|\$|CHF|DKK|SEK|NOK|ISK|CAD|AUD|NZD)\s*)?([\d,]+(?:\.\d+)?)?)?/g;
 
-interface ParsedRange {
+export interface ParsedRange {
   sourceCode: string;
   min: number;
   max: number | null;
@@ -569,3 +569,23 @@ function buildBreakdown(
     rateHint,
   };
 }
+
+export function getDailyJpyRange(destination: AnyDestination): {
+  minJpy: number;
+  maxJpy: number;
+  openEnded: boolean;
+  parsed: ParsedRange | null;
+} {
+  const parsed = parseCostDetail(destination.item.costDetail, destination.mode);
+  if (!parsed) {
+    return { minJpy: 0, maxJpy: 0, openEnded: false, parsed: null };
+  }
+  const srcRate = (CURRENCY_MAP[parsed.sourceCode] || CURRENCY_MAP.USD).jpyRate;
+  const minJpy = Math.round(parsed.min * srcRate);
+  const maxJpy =
+    parsed.max !== null
+      ? Math.round(parsed.max * srcRate)
+      : Math.round(minJpy * (parsed.openEnded ? 1.6 : 1.0));
+  return { minJpy, maxJpy, openEnded: parsed.openEnded, parsed };
+}
+

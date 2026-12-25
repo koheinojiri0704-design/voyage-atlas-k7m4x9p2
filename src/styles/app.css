@@ -1511,9 +1511,132 @@
 }
 
 .cost-rate-hint {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-size: 0.68rem;
   color: var(--muted);
+}
+
+/* === BUDGET & STAY BREAKDOWN === */
+.budget-stay-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: #f4f1e8;
+  border: 1px solid #e4ddcd;
+  margin: 8px 0 7px;
+}
+
+.budget-hub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.budget-transit-meta {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.budget-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0 6px;
+}
+
+.budget-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+}
+
+.budget-row-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.budget-row-icon {
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.budget-row-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.budget-row-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.budget-row-sub {
+  font-size: 0.66rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.budget-row-val {
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  margin-left: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.budget-total-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #1e242b;
+  color: #fff;
+  margin-top: 2px;
+}
+
+.budget-total-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.budget-total-val {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  margin-left: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* === TRAVEL SAFETY ADVISORY INDICATORS === */

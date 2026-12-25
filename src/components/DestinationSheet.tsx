@@ -1,17 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  BedDouble,
   Calendar,
   Camera,
   Check,
+  Clock,
   CloudSun,
   Compass,
   ExternalLink,
   Flag,
   MapPin,
   NotebookPen,
+  Plane,
   Sparkles,
+  Ticket,
   TrainFront,
+  UtensilsCrossed,
   Wallet,
   X,
 } from 'lucide-react';
@@ -19,6 +24,7 @@ import { Actor, AnyDestination, IconKey, PlaceRecord, ProfileSettings } from '..
 import { getTravelAdvisory } from '../lib/advisories';
 import { getMultiCurrencyCost } from '../lib/currency';
 import { BoroughStat, getConquestStatus } from '../lib/stats';
+import { BudgetLineItem, getTripBudgetPlan } from '../lib/tripBudget';
 import { PlaceIllustrationBadge, resolveDestinationIcon } from './PlaceIllustration';
 import placePhotosRaw from '../data/placePhotos.json';
 
@@ -44,6 +50,14 @@ interface DestinationSheetProps {
 
 function renderDifficultyStars(diff: number): string {
   return '★'.repeat(diff) + '☆'.repeat(5 - diff);
+}
+
+function renderBudgetIcon(icon: BudgetLineItem['icon']) {
+  if (icon === 'hotel') return <BedDouble size={14} />;
+  if (icon === 'plane') return <Plane size={14} />;
+  if (icon === 'train') return <TrainFront size={14} />;
+  if (icon === 'ticket') return <Ticket size={14} />;
+  return <UtensilsCrossed size={14} />;
 }
 
 export const DestinationSheet: React.FC<DestinationSheetProps> = ({
@@ -94,6 +108,7 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
   const meFlag = Boolean(record?.meFlag);
   const mutualFlag = kaoriFlag && meFlag;
   const costBreakdown = getMultiCurrencyCost(destination);
+  const tripBudget = getTripBudgetPlan(destination);
   const advisory = getTravelAdvisory(destination.item.id);
 
   let kicker = '';
@@ -354,10 +369,21 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
               <div className="intel-top">
                 <span className="intel-label">
                   <Wallet size={14} />
-                  コスト感
+                  予算・滞在目安
                 </span>
                 <span className="intel-badge">{costTier}</span>
               </div>
+
+              <div className="budget-stay-bar">
+                <span className="budget-hub-pill">
+                  <Clock size={13} />
+                  <span>
+                    {tripBudget.hubBadge}・{tripBudget.recommendedStay}
+                  </span>
+                </span>
+                <span className="budget-transit-meta">{tripBudget.transportSummary}</span>
+              </div>
+
               <div className="cost-currency-list">
                 {costBreakdown.rows.map((row) => (
                   <div key={row.code + row.kind} className={`cost-currency-row tone-${row.tone}`}>
@@ -366,9 +392,40 @@ export const DestinationSheet: React.FC<DestinationSheetProps> = ({
                   </div>
                 ))}
               </div>
-              <p className="intel-detail">{costBreakdown.note}</p>
+
+              <div className="budget-breakdown">
+                {tripBudget.items.map((item) => (
+                  <div key={item.key} className="budget-row">
+                    <div className="budget-row-head">
+                      <span className="budget-row-icon">{renderBudgetIcon(item.icon)}</span>
+                      <div className="budget-row-titles">
+                        <span className="budget-row-label">{item.label}</span>
+                        {item.subNote && <span className="budget-row-sub">{item.subNote}</span>}
+                      </div>
+                    </div>
+                    <span className="budget-row-val">{item.amountText}</span>
+                  </div>
+                ))}
+
+                {tripBudget.totalTripEstimate && (
+                  <div className="budget-total-row">
+                    <span className="budget-total-label">{tripBudget.totalTripEstimate.label}</span>
+                    <span className="budget-total-val">
+                      {tripBudget.totalTripEstimate.amountText}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {tripBudget.tipNote && (
+                <p className="intel-detail">
+                  {destination.mode === 'london' ? tripBudget.tipNote : `💡 ${tripBudget.tipNote}`}
+                </p>
+              )}
               <p className="cost-rate-hint">
-                ※{costBreakdown.unitLabel}・{costBreakdown.rateHint}
+                {destination.mode === 'london'
+                  ? `※${costBreakdown.unitLabel}・${costBreakdown.rateHint}`
+                  : `※2名1室シェア時の1人あたり目安・${costBreakdown.rateHint}`}
               </p>
             </div>
 
