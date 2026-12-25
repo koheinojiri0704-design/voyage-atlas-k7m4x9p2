@@ -1,6 +1,7 @@
 import { IconKey, WorldCountryMeta } from './types';
 import { US_STATES } from './usStates';
 import { WORLD_SUBREGIONS } from './worldRegions';
+import { JAPAN_PREFECTURES } from './japanPrefectures';
 
 // Detailed curated country profiles (remaining single-polygon nations + US states + 87 split sub-regions)
 const CURATED_COUNTRIES: WorldCountryMeta[] = [
@@ -1007,6 +1008,7 @@ export const WORLD_COUNTRIES: WorldCountryMeta[] = [
   ...EXPANDED_COUNTRIES,
   ...US_STATES,
   ...WORLD_SUBREGIONS,
+  ...JAPAN_PREFECTURES,
 ].map((c) => (WORLD_ICON_OVERRIDES[c.id] ? { ...c, icon: WORLD_ICON_OVERRIDES[c.id] } : c));
 
 export const WORLD_COUNTRY_BY_ID: Record<string, WorldCountryMeta> = Object.fromEntries(

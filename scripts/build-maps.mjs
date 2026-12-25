@@ -241,17 +241,56 @@ const WORLD_COUNTRY_GROUPS = [
   {
     key: 'JPN',
     adm0: ['JPN'],
-    simplifyThreshold: 1.2e-3,
-    minArea: 1.5e-6,
+    simplifyThreshold: 5e-4,
+    minArea: 1.2e-6,
     regions: [
-      { id: 'jp-hokkaido', name: 'Japan - Hokkaido', codes: ['JP-01'], centroid: [142.8, 43.4], decimals: 3 },
-      { id: 'jp-tohoku', name: 'Japan - Tohoku', codes: ['JP-02', 'JP-03', 'JP-04', 'JP-05', 'JP-06', 'JP-07'], centroid: [140.7, 39.2], decimals: 3 },
-      { id: 'jp-kanto', name: 'Japan - Kanto', codes: ['JP-08', 'JP-09', 'JP-10', 'JP-11', 'JP-12', 'JP-13', 'JP-14'], centroid: [139.7, 35.9], decimals: 3 },
-      { id: 'jp-chubu', name: 'Japan - Chubu & Hokuriku', codes: ['JP-15', 'JP-16', 'JP-17', 'JP-18', 'JP-19', 'JP-20', 'JP-21', 'JP-22', 'JP-23'], centroid: [137.4, 36.2], decimals: 3 },
-      { id: 'jp-kansai', name: 'Japan - Kansai', codes: ['JP-24', 'JP-25', 'JP-26', 'JP-27', 'JP-28', 'JP-29', 'JP-30'], centroid: [135.7, 34.7], decimals: 3 },
-      { id: 'jp-chugoku-shikoku', name: 'Japan - Chugoku & Shikoku', codes: ['JP-31', 'JP-32', 'JP-33', 'JP-34', 'JP-35', 'JP-36', 'JP-37', 'JP-38', 'JP-39'], centroid: [133.4, 34.4], decimals: 3 },
-      { id: 'jp-kyushu', name: 'Japan - Kyushu', codes: ['JP-40', 'JP-41', 'JP-42', 'JP-43', 'JP-44', 'JP-45', 'JP-46'], centroid: [131.0, 32.8], decimals: 3 },
-      { id: 'jp-okinawa', name: 'Japan - Okinawa', codes: ['JP-47'], centroid: [127.8, 26.3], decimals: 3, keepAllPolys: true },
+      { id: 'jp-hokkaido', name: 'Japan - Hokkaido', codes: ['JP-01'], centroid: [142.57, 43.38], decimals: 3 },
+      { id: 'jp-aomori', name: 'Japan - Aomori', codes: ['JP-02'], centroid: [140.83, 40.78], decimals: 3 },
+      { id: 'jp-iwate', name: 'Japan - Iwate', codes: ['JP-03'], centroid: [141.36, 39.59], decimals: 3 },
+      { id: 'jp-miyagi', name: 'Japan - Miyagi', codes: ['JP-04'], centroid: [140.92, 38.44], decimals: 3 },
+      { id: 'jp-akita', name: 'Japan - Akita', codes: ['JP-05'], centroid: [140.40, 39.74], decimals: 3 },
+      { id: 'jp-yamagata', name: 'Japan - Yamagata', codes: ['JP-06'], centroid: [140.09, 38.44], decimals: 3 },
+      { id: 'jp-fukushima', name: 'Japan - Fukushima', codes: ['JP-07'], centroid: [140.21, 37.37], decimals: 3 },
+      { id: 'jp-ibaraki', name: 'Japan - Ibaraki', codes: ['JP-08'], centroid: [140.31, 36.29], decimals: 3 },
+      { id: 'jp-tochigi', name: 'Japan - Tochigi', codes: ['JP-09'], centroid: [139.80, 36.68], decimals: 3 },
+      { id: 'jp-gunma', name: 'Japan - Gunma', codes: ['JP-10'], centroid: [138.96, 36.50], decimals: 3 },
+      { id: 'jp-saitama', name: 'Japan - Saitama', codes: ['JP-11'], centroid: [139.32, 35.99], decimals: 3 },
+      { id: 'jp-chiba', name: 'Japan - Chiba', codes: ['JP-12'], centroid: [140.19, 35.51], decimals: 3 },
+      { id: 'jp-tokyo', name: 'Japan - Tokyo', codes: ['JP-13'], centroid: [139.43, 35.70], decimals: 3 },
+      { id: 'jp-kanagawa', name: 'Japan - Kanagawa', codes: ['JP-14'], centroid: [139.33, 35.40], decimals: 3 },
+      { id: 'jp-niigata', name: 'Japan - Niigata', codes: ['JP-15'], centroid: [138.93, 37.47], decimals: 3 },
+      { id: 'jp-toyama', name: 'Japan - Toyama', codes: ['JP-16'], centroid: [137.24, 36.63], decimals: 3 },
+      { id: 'jp-ishikawa', name: 'Japan - Ishikawa', codes: ['JP-17'], centroid: [136.76, 36.77], decimals: 3 },
+      { id: 'jp-fukui', name: 'Japan - Fukui', codes: ['JP-18'], centroid: [136.19, 35.83], decimals: 3 },
+      { id: 'jp-yamanashi', name: 'Japan - Yamanashi', codes: ['JP-19'], centroid: [138.59, 35.60], decimals: 3 },
+      { id: 'jp-nagano', name: 'Japan - Nagano', codes: ['JP-20'], centroid: [138.02, 36.12], decimals: 3 },
+      { id: 'jp-gifu', name: 'Japan - Gifu', codes: ['JP-21'], centroid: [137.03, 35.77], decimals: 3 },
+      { id: 'jp-shizuoka', name: 'Japan - Shizuoka', codes: ['JP-22'], centroid: [138.32, 35.01], decimals: 3 },
+      { id: 'jp-aichi', name: 'Japan - Aichi', codes: ['JP-23'], centroid: [137.20, 35.03], decimals: 3 },
+      { id: 'jp-mie', name: 'Japan - Mie', codes: ['JP-24'], centroid: [136.37, 34.50], decimals: 3 },
+      { id: 'jp-shiga', name: 'Japan - Shiga', codes: ['JP-25'], centroid: [136.12, 35.20], decimals: 3 },
+      { id: 'jp-kyoto', name: 'Japan - Kyoto', codes: ['JP-26'], centroid: [135.43, 35.25], decimals: 3 },
+      { id: 'jp-osaka', name: 'Japan - Osaka', codes: ['JP-27'], centroid: [135.49, 34.60], decimals: 3 },
+      { id: 'jp-hyogo', name: 'Japan - Hyogo', codes: ['JP-28'], centroid: [134.82, 35.09], decimals: 3 },
+      { id: 'jp-nara', name: 'Japan - Nara', codes: ['JP-29'], centroid: [135.86, 34.29], decimals: 3 },
+      { id: 'jp-wakayama', name: 'Japan - Wakayama', codes: ['JP-30'], centroid: [135.50, 33.90], decimals: 3 },
+      { id: 'jp-tottori', name: 'Japan - Tottori', codes: ['JP-31'], centroid: [133.85, 35.36], decimals: 3 },
+      { id: 'jp-shimane', name: 'Japan - Shimane', codes: ['JP-32'], centroid: [132.52, 35.01], decimals: 3 },
+      { id: 'jp-okayama', name: 'Japan - Okayama', codes: ['JP-33'], centroid: [133.81, 34.90], decimals: 3 },
+      { id: 'jp-hiroshima', name: 'Japan - Hiroshima', codes: ['JP-34'], centroid: [132.79, 34.61], decimals: 3 },
+      { id: 'jp-yamaguchi', name: 'Japan - Yamaguchi', codes: ['JP-35'], centroid: [131.54, 34.20], decimals: 3 },
+      { id: 'jp-tokushima', name: 'Japan - Tokushima', codes: ['JP-36'], centroid: [134.23, 33.91], decimals: 3 },
+      { id: 'jp-kagawa', name: 'Japan - Kagawa', codes: ['JP-37'], centroid: [133.98, 34.21], decimals: 3 },
+      { id: 'jp-ehime', name: 'Japan - Ehime', codes: ['JP-38'], centroid: [132.85, 33.60], decimals: 3 },
+      { id: 'jp-kochi', name: 'Japan - Kochi', codes: ['JP-39'], centroid: [133.35, 33.41], decimals: 3 },
+      { id: 'jp-fukuoka', name: 'Japan - Fukuoka', codes: ['JP-40'], centroid: [130.66, 33.52], decimals: 3 },
+      { id: 'jp-saga', name: 'Japan - Saga', codes: ['JP-41'], centroid: [130.11, 33.27], decimals: 3 },
+      { id: 'jp-nagasaki', name: 'Japan - Nagasaki', codes: ['JP-42'], centroid: [129.92, 32.94], decimals: 3 },
+      { id: 'jp-kumamoto', name: 'Japan - Kumamoto', codes: ['JP-43'], centroid: [130.83, 32.64], decimals: 3 },
+      { id: 'jp-oita', name: 'Japan - Oita', codes: ['JP-44'], centroid: [131.43, 33.19], decimals: 3 },
+      { id: 'jp-miyazaki', name: 'Japan - Miyazaki', codes: ['JP-45'], centroid: [131.29, 32.18], decimals: 3 },
+      { id: 'jp-kagoshima', name: 'Japan - Kagoshima', codes: ['JP-46'], centroid: [130.63, 31.63], decimals: 3 },
+      { id: 'jp-okinawa', name: 'Japan - Okinawa', codes: ['JP-47'], centroid: [127.80, 26.30], decimals: 3, keepAllPolys: true },
     ],
   },
   {
@@ -997,6 +1036,96 @@ async function buildEurope() {
   );
 }
 
+function clipHalfPlane(poly, ax, ay, bx, by) {
+  const mx = (ax + bx) / 2;
+  const my = (ay + by) / 2;
+  const nx = ax - bx;
+  const ny = ay - by;
+  const side = (p) => (p[0] - mx) * nx + (p[1] - my) * ny;
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const cur = poly[i];
+    const nxt = poly[(i + 1) % poly.length];
+    const sc = side(cur);
+    const sn = side(nxt);
+    if (sc >= 0) out.push(cur);
+    if ((sc >= 0) !== (sn >= 0)) {
+      const t = sc / (sc - sn);
+      out.push([cur[0] + t * (nxt[0] - cur[0]), cur[1] + t * (nxt[1] - cur[1])]);
+    }
+  }
+  return out;
+}
+
+function buildLondonZones() {
+  console.log('Building london-zones.geo.json (46 bounded Voronoi landmark zones)...');
+  const ldnPath = path.join(rootDir, 'src', 'data', 'londonLandmarks.ts');
+  const txt = fs.readFileSync(ldnPath, 'utf8');
+  const ids = [...txt.matchAll(/id:\s*'(ldn-[^']+)'/g)].map((m) => m[1]);
+  const names = [...txt.matchAll(/nameJa:\s*'([^']+)'/g)].map((m) => m[1]);
+  const coords = [...txt.matchAll(/coords:\s*\[([^\]]+)\]/g)].map((m) =>
+    m[1].split(',').map((v) => Number(v.trim()))
+  );
+
+  if (ids.length !== coords.length || ids.length !== names.length || ids.length === 0) {
+    throw new Error(`Parsed London landmark mismatch: ids=${ids.length}, names=${names.length}, coords=${coords.length}`);
+  }
+
+  const originLng = -0.12;
+  const originLat = 51.5;
+  const cosLat = Math.cos((originLat * Math.PI) / 180);
+  const kmPerDegLat = 111.32;
+  const kmPerDegLng = kmPerDegLat * cosLat;
+  const toKm = ([lng, lat]) => [(lng - originLng) * kmPerDegLng, (lat - originLat) * kmPerDegLat];
+  const fromKm = ([x, y]) => [originLng + x / kmPerDegLng, originLat + y / kmPerDegLat];
+
+  const pts = coords.map(toKm);
+  const RADIUS_KM = 1.75;
+  const SIDES = 32;
+
+  const features = ids.map((id, i) => {
+    const p = pts[i];
+    let poly = [];
+    for (let k = 0; k < SIDES; k++) {
+      const ang = (k / SIDES) * Math.PI * 2;
+      poly.push([p[0] + RADIUS_KM * Math.cos(ang), p[1] + RADIUS_KM * Math.sin(ang)]);
+    }
+    for (let j = 0; j < pts.length; j++) {
+      if (i === j) continue;
+      poly = clipHalfPlane(poly, p[0], p[1], pts[j][0], pts[j][1]);
+      if (poly.length < 3) {
+        throw new Error(`Empty London Voronoi zone for ${id}`);
+      }
+    }
+    const ring = poly.map(fromKm);
+    ring.push([ring[0][0], ring[0][1]]);
+    const fixedGeom = normalizeGeometryWinding({ type: 'Polygon', coordinates: [ring] });
+    const area = geoArea(fixedGeom);
+    if (!Number.isFinite(area) || area <= 0 || area > Math.PI) {
+      throw new Error(`Invalid London zone geometry area for ${id}: ${area}`);
+    }
+    return {
+      type: 'Feature',
+      id,
+      properties: {
+        id,
+        name: names[i],
+        centroid: coords[i],
+      },
+      geometry: cleanGeometryRings(fixedGeom, 5),
+    };
+  });
+
+  const out = { type: 'FeatureCollection', features };
+  const outPath = path.join(geoOutDir, 'london-zones.geo.json');
+  fs.writeFileSync(outPath, JSON.stringify(out));
+  console.log(
+    `  -> Wrote ${features.length} London landmark zones (${(
+      fs.statSync(outPath).size / 1024
+    ).toFixed(1)} KB)`
+  );
+}
+
 async function buildLondon() {
   console.log('Fetching London 33 Boroughs GeoJSON...');
   const url = 'https://raw.githubusercontent.com/radoi90/housequest-data/master/london_boroughs.geojson';
@@ -1026,6 +1155,8 @@ async function buildLondon() {
     ).toFixed(1)} KB)`
   );
   console.log('London geoBounds:', geoBounds(out));
+
+  buildLondonZones();
 }
 
 await buildWorld();

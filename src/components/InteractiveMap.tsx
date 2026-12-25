@@ -18,6 +18,7 @@ import { Dices, Maximize2, Minus, Plus } from 'lucide-react';
 import worldGeoRaw from '../data/geo/world.geo.json';
 import europeGeoRaw from '../data/geo/europe.geo.json';
 import londonBoroughsRaw from '../data/geo/london-boroughs.geo.json';
+import londonZonesRaw from '../data/geo/london-zones.geo.json';
 import { LONDON_PARKS, RIVER_THAMES_COORDS } from '../data/londonGeography';
 import { LONDON_LANDMARKS } from '../data/londonLandmarks';
 import { EUROPE_CITIES } from '../data/europeCities';
@@ -48,6 +49,10 @@ const europeGeo = europeGeoRaw as unknown as FeatureCollection<
 const londonGeo = londonBoroughsRaw as unknown as FeatureCollection<
   Geometry,
   { name: string; centroid: [number, number] }
+>;
+const londonZonesGeo = londonZonesRaw as unknown as FeatureCollection<
+  Geometry,
+  { id: string; name: string; centroid: [number, number] }
 >;
 
 const EXTRA_WORLD_CALLOUTS: Array<{ id: string; coords: [number, number] }> = [
@@ -151,7 +156,7 @@ const PRIORITY_LONDON = new Set([
 
 const PRIORITY_WORLD = new Set([
   // East & Southeast Asia sub-regions
-  'jp-kanto', 'jp-kansai', 'jp-hokkaido', 'jp-okinawa',
+  'jp-tokyo', 'jp-kyoto', 'jp-osaka', 'jp-hokkaido', 'jp-fukuoka', 'jp-okinawa',
   'kr-seoul', 'tw-north',
   'cn-beijing', 'cn-shanghai', 'cn-hk-macau', 'cn-sichuan',
   'vn-north', 'vn-central', 'vn-south',
@@ -234,22 +239,6 @@ function statusStroke(
   return '#CFC7B8';
 }
 
-function getBoroughTint(stat?: BoroughStat): string {
-  if (!stat || stat.either === 0) return '#F5F2E9';
-  const ratio = Math.min(1, stat.either / stat.total);
-  const alpha = 0.08 + ratio * 0.16;
-  if (stat.both > 0 && stat.both >= stat.kaori && stat.both >= stat.me) {
-    return `rgba(124, 58, 237, ${alpha.toFixed(2)})`;
-  }
-  if (stat.kaori > stat.me) {
-    return `rgba(225, 73, 94, ${alpha.toFixed(2)})`;
-  }
-  if (stat.me > stat.kaori) {
-    return `rgba(43, 122, 232, ${alpha.toFixed(2)})`;
-  }
-  return `rgba(124, 58, 237, ${alpha.toFixed(2)})`;
-}
-
 function getMedallionColors(status: ConquestStatus) {
   if (status === 'both') {
     return { bg: '#7C3AED', border: '#FFFFFF', stroke: '#FFFFFF', accent: '#FDE047' };
@@ -318,7 +307,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   londonCategory,
   records,
   profile,
-  boroughStats,
+  boroughStats: _boroughStats,
   selectedId,
   flyTarget,
   onSelectPlace,
@@ -390,16 +379,22 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     if (mode === 'london') {
       const proj = geoMercator().fitExtent(
         [
-          [34, 48],
-          [LOGICAL_W - 34, LOGICAL_H - 42],
+          [46, 62],
+          [LOGICAL_W - 46, LOGICAL_H - 46],
         ],
-        londonGeo
+        londonZonesGeo
       );
       const pathGen = geoPath(proj);
       const boroughs = londonGeo.features.map((f) => ({
         name: f.properties.name,
         d: pathGen(f) || '',
         centroid: proj(f.properties.centroid) || [0, 0],
+      }));
+      const landmarkById = Object.fromEntries(LONDON_LANDMARKS.map((lm) => [lm.id, lm]));
+      const zones = londonZonesGeo.features.map((f) => ({
+        id: f.properties.id,
+        category: landmarkById[f.properties.id]?.category,
+        d: pathGen(f) || '',
       }));
       const thamesLine: Feature = {
         type: 'Feature',
@@ -419,7 +414,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         ...lm,
         xy: proj(lm.coords) || [0, 0],
       }));
-      return { kind: 'london' as const, proj, boroughs, thamesPath, parks, landmarks };
+      return { kind: 'london' as const, proj, boroughs, zones, thamesPath, parks, landmarks };
     }
 
     if (mode === 'europe') {
@@ -1175,7 +1170,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             ref={geoGroupRef}
             transform={`translate(${initialMapping.totalTx.toFixed(2)}, ${initialMapping.totalTy.toFixed(2)}) scale(${initialMapping.totalScale.toFixed(5)})`}
           >
-            {/* LONDON TERRAIN */}
+            {/* LONDON TERRAIN (Neutral 33-Borough Backdrop + Parks + 46 Fillable Landmark Zones + Thames) */}
             {mapGeometry.kind === 'london' && (
               <g>
                 {mapGeometry.boroughs.map((b) => (
@@ -1183,10 +1178,11 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                     key={b.name}
                     d={b.d}
                     className="london-borough"
-                    fill={getBoroughTint(boroughStats[b.name])}
-                    stroke="#CFC7B8"
-                    strokeWidth={0.9}
+                    fill="#F5F2E9"
+                    stroke="#DCD5C7"
+                    strokeWidth={0.75}
                     vectorEffect="non-scaling-stroke"
+                    pointerEvents="none"
                   />
                 ))}
 
@@ -1196,11 +1192,61 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                     d={pk.d}
                     fill="var(--london-park)"
                     stroke="var(--london-park-stroke)"
-                    strokeWidth={0.75}
+                    strokeWidth={0.7}
                     vectorEffect="non-scaling-stroke"
                     pointerEvents="none"
                   />
                 ))}
+
+                {mapGeometry.zones.map((z) => {
+                  const rec = records[z.id];
+                  const status = getConquestStatus(rec);
+                  const hasFlag = Boolean(rec?.kaoriFlag || rec?.meFlag);
+                  const mutualFlag = Boolean(rec?.kaoriFlag && rec?.meFlag);
+                  const isSelected = selectedId === z.id;
+                  const isHovered = hoverId === z.id;
+                  const matchesCat = londonCategory === 'all' || z.category === londonCategory;
+                  const fill =
+                    status !== 'none' || hasFlag
+                      ? statusFill(status, hasFlag, mutualFlag)
+                      : '#FFFDF8';
+                  const fillOpacity = !matchesCat
+                    ? 0.15
+                    : status !== 'none'
+                      ? 0.82
+                      : hasFlag
+                        ? 0.76
+                        : 0.42;
+                  const stroke =
+                    isSelected || isHovered
+                      ? '#1E242B'
+                      : status !== 'none'
+                        ? '#FFFFFF'
+                        : hasFlag
+                          ? '#D97706'
+                          : '#B7AE9D';
+                  return (
+                    <path
+                      key={z.id}
+                      d={z.d}
+                      data-place-id={z.id}
+                      className={`geo-land london-zone ${isSelected ? 'selected' : ''}`}
+                      fill={fill}
+                      fillOpacity={fillOpacity}
+                      stroke={stroke}
+                      strokeWidth={isSelected ? 1.8 : isHovered ? 1.5 : 0.85}
+                      strokeOpacity={matchesCat ? 1 : 0.3}
+                      vectorEffect="non-scaling-stroke"
+                      pointerEvents={matchesCat ? 'auto' : 'none'}
+                      onPointerEnter={() => setHoverId(z.id)}
+                      onPointerLeave={() => setHoverId((cur) => (cur === z.id ? null : cur))}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleTapSelect(z.id);
+                      }}
+                    />
+                  );
+                })}
 
                 <path
                   d={mapGeometry.thamesPath}
@@ -1279,7 +1325,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               </g>
             )}
 
-            {/* WORLD TERRAIN (150 Countries + 51 US States + 87 Sub-Regions) */}
+            {/* WORLD TERRAIN (150 Countries + 51 US States + 47 Japan Prefectures + 79 Sub-Regions) */}
             {mapGeometry.kind === 'world' && (
               <g>
                 <path
@@ -1363,7 +1409,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                   key={`ov-${item.id}`}
                   data-lx={item.lx}
                   data-ly={item.ly}
-                  data-place-id={mapGeometry.kind === 'london' || item.isCallout ? item.id : undefined}
+                  data-place-id={item.isCallout ? item.id : undefined}
+                  data-marker-id={item.id}
                   transform={`translate(${item.sx.toFixed(1)}, ${item.sy.toFixed(1)})`}
                   className={isInteractiveOverlay ? 'pin-hit-group' : undefined}
                   pointerEvents={isInteractiveOverlay ? 'auto' : 'none'}

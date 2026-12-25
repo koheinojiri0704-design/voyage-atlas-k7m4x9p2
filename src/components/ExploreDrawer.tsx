@@ -117,7 +117,7 @@ export const ExploreDrawer: React.FC<ExploreDrawerProps> = ({
 
   const modeTitle =
     mode === 'london'
-      ? 'ロンドン名所を探す'
+      ? `ロンドン名所エリアを探す（${LONDON_LANDMARKS.length}エリア）`
       : mode === 'europe'
         ? `ヨーロッパ＆周辺地域を探す（${EUROPE_CITIES.length}地域）`
         : `世界の国・主要エリアを探す（${WORLD_COUNTRIES.length}地域）`;

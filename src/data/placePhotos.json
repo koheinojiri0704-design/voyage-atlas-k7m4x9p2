@@ -556,7 +556,7 @@
     "portrait": true
   },
   "724": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/SF_maig_2_cropped.jpg/960px-SF_maig_2_cropped.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg/960px-Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "サグラダ・ファミリア（スペイン）",
     "wiki": "https://en.wikipedia.org/wiki/Sagrada_Fam%C3%ADlia",
     "portrait": true
@@ -572,7 +572,7 @@
     "wiki": "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB"
   },
   "732": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Dakhla%2C_Western_Sahara_%2811%29.jpg/960px-Dakhla%2C_Western_Sahara_%2811%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Dakhla_kathKirche_20221024_181750.jpg/960px-Dakhla_kathKirche_20221024_181750.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "大西洋とサハラ砂漠のラグーン（西サハラ）",
     "wiki": "https://en.wikipedia.org/wiki/Dakhla,_Western_Sahara"
   },
@@ -992,7 +992,7 @@
     "wiki": "https://en.wikipedia.org/wiki/York_Minster"
   },
   "eu-edinburgh": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Edinburgh_Castle_from_Esplanade_20211019.jpg/960px-Edinburgh_Castle_from_Esplanade_20211019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Edinburgh_Castle_-_aerial_-_2025-04-19_01_%28cropped%29.jpg/960px-Edinburgh_Castle_-_aerial_-_2025-04-19_01_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "エディンバラ城",
     "wiki": "https://en.wikipedia.org/wiki/Edinburgh_Castle"
   },
@@ -1083,7 +1083,7 @@
     "wiki": "https://en.wikipedia.org/wiki/Cit%C3%A9_de_Carcassonne"
   },
   "eu-barcelona": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/SF_maig_2_cropped.jpg/960px-SF_maig_2_cropped.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg/960px-Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "サグラダ・ファミリア",
     "wiki": "https://en.wikipedia.org/wiki/Sagrada_Fam%C3%ADlia",
     "portrait": true
@@ -2051,48 +2051,6 @@
     "caption": "ハルビン氷祭り＆東北",
     "wiki": "https://en.wikipedia.org/wiki/Harbin_International_Ice_and_Snow_Sculpture_Festival"
   },
-  "jp-hokkaido": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/SapporoCity_Skylines2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-    "caption": "小樽運河＆北海道の絶景",
-    "wiki": "https://en.wikipedia.org/wiki/Sapporo"
-  },
-  "jp-tohoku": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/%E9%8A%80%E5%B1%B1%E6%B8%A9%E6%B3%89_Ginzan_Onsen_%287809473788%29.jpg/960px-%E9%8A%80%E5%B1%B1%E6%B8%A9%E6%B3%89_Ginzan_Onsen_%287809473788%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "銀山温泉の雪景色＆東北",
-    "wiki": "https://en.wikipedia.org/wiki/Ginzan_Onsen"
-  },
-  "jp-kanto": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sensoji_2023.jpg/960px-Sensoji_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "東京・浅草＆関東エリア",
-    "wiki": "https://en.wikipedia.org/wiki/Sens%C5%8D-ji"
-  },
-  "jp-chubu": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg/960px-View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "富士山＆白川郷・金沢",
-    "wiki": "https://en.wikipedia.org/wiki/Mount_Fuji"
-  },
-  "jp-kansai": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Kiyomizu.jpg/960px-Kiyomizu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "京都・清水寺＆関西エリア",
-    "wiki": "https://en.wikipedia.org/wiki/Kiyomizu-dera"
-  },
-  "jp-chugoku-shikoku": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/%E6%B5%B7%E4%B8%8A%E3%81%AA%E3%82%8B%E5%8E%B3%E5%B3%B6%E7%A5%9E%E7%A4%BE%E3%81%AE%E9%B3%A5%E5%B1%85.jpg/960px-%E6%B5%B7%E4%B8%8A%E3%81%AA%E3%82%8B%E5%8E%B3%E5%B3%B6%E7%A5%9E%E7%A4%BE%E3%81%AE%E9%B3%A5%E5%B1%85.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "宮島・厳島神社＆瀬戸内",
-    "wiki": "https://en.wikipedia.org/wiki/Itsukushima_Shrine",
-    "portrait": true
-  },
-  "jp-kyushu": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Yufuin_and_Mount_Yufu.jpg/960px-Yufuin_and_Mount_Yufu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "高千穂峡＆九州の温泉郷",
-    "wiki": "https://en.wikipedia.org/wiki/Yufuin_Onsen",
-    "portrait": true
-  },
-  "jp-okinawa": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Kabira-Bay-Kabira-park-2019.jpg/960px-Kabira-Bay-Kabira-park-2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "caption": "川平湾＆沖縄・離島の海",
-    "wiki": "https://en.wikipedia.org/wiki/Kabira_Bay"
-  },
   "kr-seoul": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg/960px-%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "ソウル・景福宮（韓国）",
@@ -2395,6 +2353,245 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Russky_Bridge_%28October_2024%29-0_2.jpg/960px-Russky_Bridge_%28October_2024%29-0_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "caption": "ウラジオストク＆カムチャツカ火山",
     "wiki": "https://en.wikipedia.org/wiki/Russky_Bridge"
+  },
+  "jp-hokkaido": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/SapporoCity_Skylines2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "caption": "北海道・小樽運河",
+    "wiki": "https://en.wikipedia.org/wiki/Sapporo"
+  },
+  "jp-aomori": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Hirosaki-castle_Aomori_with_Sakura_blossoms.jpg/960px-Hirosaki-castle_Aomori_with_Sakura_blossoms.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "青森・弘前城",
+    "wiki": "https://en.wikipedia.org/wiki/Hirosaki_Castle"
+  },
+  "jp-iwate": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/230728_Chusonji_Hiraizumi_Iwate_pref_Japan01s3.jpg/960px-230728_Chusonji_Hiraizumi_Iwate_pref_Japan01s3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "岩手・中尊寺金色堂",
+    "wiki": "https://en.wikipedia.org/wiki/Ch%C5%ABson-ji"
+  },
+  "jp-miyagi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/211030_Kameshima_Matsushima_Miyagi_pref_Japan01n.jpg/960px-211030_Kameshima_Matsushima_Miyagi_pref_Japan01n.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "宮城・松島湾",
+    "wiki": "https://en.wikipedia.org/wiki/Matsushima"
+  },
+  "jp-akita": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Bukeyashiki_Street_in_Kakunodate_20060506.jpg/960px-Bukeyashiki_Street_in_Kakunodate_20060506.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "秋田・角館武家屋敷",
+    "wiki": "https://en.wikipedia.org/wiki/Kakunodate,_Akita"
+  },
+  "jp-yamagata": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/%E9%8A%80%E5%B1%B1%E6%B8%A9%E6%B3%89_Ginzan_Onsen_%287809473788%29.jpg/960px-%E9%8A%80%E5%B1%B1%E6%B8%A9%E6%B3%89_Ginzan_Onsen_%287809473788%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "山形・銀山温泉",
+    "wiki": "https://en.wikipedia.org/wiki/Ginzan_Onsen"
+  },
+  "jp-fukushima": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/%E8%8B%A5%E6%9D%BE%E5%9F%8E%EF%BC%88%E9%B6%B4%E3%83%B6%E5%9F%8E%EF%BC%8920220917-P1003471.jpg/960px-%E8%8B%A5%E6%9D%BE%E5%9F%8E%EF%BC%88%E9%B6%B4%E3%83%B6%E5%9F%8E%EF%BC%8920220917-P1003471.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "福島・会津若松城（鶴ヶ城）",
+    "wiki": "https://en.wikipedia.org/wiki/Aizuwakamatsu_Castle"
+  },
+  "jp-ibaraki": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Kairaku-en%2C_Ibaraki_24.jpg/960px-Kairaku-en%2C_Ibaraki_24.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "茨城・偕楽園",
+    "wiki": "https://en.wikipedia.org/wiki/Kairaku-en"
+  },
+  "jp-tochigi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/200801_Nikko_Tosho-gu_Nikko_Japan03s3.jpg/960px-200801_Nikko_Tosho-gu_Nikko_Japan03s3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "栃木・日光東照宮",
+    "wiki": "https://en.wikipedia.org/wiki/Nikk%C5%8D_T%C5%8Dsh%C5%8D-g%C5%AB"
+  },
+  "jp-gunma": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Bath_in_kusatsu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "caption": "群馬・草津温泉",
+    "wiki": "https://en.wikipedia.org/wiki/Kusatsu_Onsen"
+  },
+  "jp-saitama": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Alley_in_Kawagoe.jpg/960px-Alley_in_Kawagoe.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "埼玉・小江戸川越",
+    "wiki": "https://en.wikipedia.org/wiki/Kawagoe"
+  },
+  "jp-chiba": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Naritasan-Shinshoji-Temple.Great-Main-Hall.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "caption": "千葉・成田山新勝寺",
+    "wiki": "https://en.wikipedia.org/wiki/Narita-san"
+  },
+  "jp-tokyo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sensoji_2023.jpg/960px-Sensoji_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "東京・浅草寺",
+    "wiki": "https://en.wikipedia.org/wiki/Sens%C5%8D-ji"
+  },
+  "jp-kanagawa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Minato_Mirai_In_Blue.jpg/960px-Minato_Mirai_In_Blue.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "神奈川・横浜みなとみらい",
+    "wiki": "https://en.wikipedia.org/wiki/Minato_Mirai_21"
+  },
+  "jp-niigata": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/MapSado.png/960px-MapSado.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "新潟・佐渡島",
+    "wiki": "https://en.wikipedia.org/wiki/Sado_Island"
+  },
+  "jp-toyama": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Murodoh.jpg/960px-Murodoh.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "富山・立山黒部アルペンルート",
+    "wiki": "https://en.wikipedia.org/wiki/Tateyama_Kurobe_Alpine_Route"
+  },
+  "jp-ishikawa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Stone_lantern_Kenrokuen.jpg/960px-Stone_lantern_Kenrokuen.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "石川・金沢 兼六園",
+    "wiki": "https://en.wikipedia.org/wiki/Kenroku-en"
+  },
+  "jp-fukui": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Japan_Tojinbo02n4592.jpg/960px-Japan_Tojinbo02n4592.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "福井・東尋坊",
+    "wiki": "https://en.wikipedia.org/wiki/T%C5%8Djinb%C5%8D"
+  },
+  "jp-yamanashi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg/960px-View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "山梨・富士山＆河口湖",
+    "wiki": "https://en.wikipedia.org/wiki/Mount_Fuji"
+  },
+  "jp-nagano": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Matsumoto_Castle_Keep_Tower.jpg/960px-Matsumoto_Castle_Keep_Tower.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "長野・松本城",
+    "wiki": "https://en.wikipedia.org/wiki/Matsumoto_Castle"
+  },
+  "jp-gifu": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Shirakawa-go_%282017-07-22%29.jpg/960px-Shirakawa-go_%282017-07-22%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "岐阜・白川郷合掌造り",
+    "wiki": "https://en.wikipedia.org/wiki/Shirakawa_Village"
+  },
+  "jp-shizuoka": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Mihojapan.jpg/960px-Mihojapan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "静岡・三保の松原と富士山",
+    "wiki": "https://en.wikipedia.org/wiki/Miho_no_Matsubara",
+    "portrait": true
+  },
+  "jp-aichi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Burg_Nagoya_Mai_2026.jpg/960px-Burg_Nagoya_Mai_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "愛知・名古屋城",
+    "wiki": "https://en.wikipedia.org/wiki/Nagoya_Castle"
+  },
+  "jp-mie": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Naiku_04.jpg/960px-Naiku_04.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "三重・伊勢神宮",
+    "wiki": "https://en.wikipedia.org/wiki/Ise_Shrine"
+  },
+  "jp-shiga": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Hikone_Castle_November_2016_-02.jpg/960px-Hikone_Castle_November_2016_-02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "滋賀・彦根城",
+    "wiki": "https://en.wikipedia.org/wiki/Hikone_Castle"
+  },
+  "jp-kyoto": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Kiyomizu.jpg/960px-Kiyomizu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "京都・清水寺",
+    "wiki": "https://en.wikipedia.org/wiki/Kiyomizu-dera"
+  },
+  "jp-osaka": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Osaka_Castle_03bs3200.jpg/960px-Osaka_Castle_03bs3200.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "大阪・大阪城",
+    "wiki": "https://en.wikipedia.org/wiki/Osaka_Castle"
+  },
+  "jp-hyogo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Himeji_castle_in_may_2015.jpg/960px-Himeji_castle_in_may_2015.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "兵庫・姫路城",
+    "wiki": "https://en.wikipedia.org/wiki/Himeji_Castle"
+  },
+  "jp-nara": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/T%C5%8Ddai-ji_Kon-d%C5%8D.jpg/960px-T%C5%8Ddai-ji_Kon-d%C5%8D.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "奈良・東大寺大仏殿",
+    "wiki": "https://en.wikipedia.org/wiki/T%C5%8Ddai-ji"
+  },
+  "jp-wakayama": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Kumano_Kodo_World_heritage_Nachi-no-taki_%E7%86%8A%E9%87%8E%E5%8F%A4%E9%81%93_%E9%82%A3%E6%99%BA%E5%A4%A7%E6%BB%9D10.JPG/960px-Kumano_Kodo_World_heritage_Nachi-no-taki_%E7%86%8A%E9%87%8E%E5%8F%A4%E9%81%93_%E9%82%A3%E6%99%BA%E5%A4%A7%E6%BB%9D10.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "和歌山・那智の滝",
+    "wiki": "https://en.wikipedia.org/wiki/Nachi_Falls",
+    "portrait": true
+  },
+  "jp-tottori": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Tottori-Sakyu_Tottori_Japan.JPG/960px-Tottori-Sakyu_Tottori_Japan.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "鳥取・鳥取砂丘",
+    "wiki": "https://en.wikipedia.org/wiki/Tottori_Sand_Dunes"
+  },
+  "jp-shimane": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Izumo-taisha14bs4592.jpg/960px-Izumo-taisha14bs4592.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "島根・出雲大社",
+    "wiki": "https://en.wikipedia.org/wiki/Izumo-taisha"
+  },
+  "jp-okayama": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/250505_Korakuen_Okayama_Japan06s3.jpg/960px-250505_Korakuen_Okayama_Japan06s3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "岡山・倉敷美観地区",
+    "wiki": "https://en.wikipedia.org/wiki/K%C5%8Draku-en"
+  },
+  "jp-hiroshima": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Itsukushima_Shrine_Torii_Gate_%2813890465459%29.jpg/960px-Itsukushima_Shrine_Torii_Gate_%2813890465459%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "広島・宮島 厳島神社",
+    "wiki": "https://en.wikipedia.org/wiki/Itsukushima_Shrine"
+  },
+  "jp-yamaguchi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Kintaikyox2.jpg/960px-Kintaikyox2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "山口・岩国 錦帯橋",
+    "wiki": "https://en.wikipedia.org/wiki/Kintai_Bridge"
+  },
+  "jp-tokushima": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/NarutoStraitFlow.jpg/960px-NarutoStraitFlow.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "徳島・鳴門の渦潮",
+    "wiki": "https://en.wikipedia.org/wiki/Naruto_whirlpools"
+  },
+  "jp-kagawa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Ritsurin_park16s3200.jpg/960px-Ritsurin_park16s3200.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "香川・栗林公園",
+    "wiki": "https://en.wikipedia.org/wiki/Ritsurin_Garden"
+  },
+  "jp-ehime": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Dogo_onsen_honkan_long_exposure.jpg/960px-Dogo_onsen_honkan_long_exposure.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "愛媛・道後温泉本館",
+    "wiki": "https://en.wikipedia.org/wiki/D%C5%8Dgo_Onsen"
+  },
+  "jp-kochi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Kochi_Castle_2025.jpg/960px-Kochi_Castle_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "高知・高知城",
+    "wiki": "https://en.wikipedia.org/wiki/K%C5%8Dchi_Castle",
+    "portrait": true
+  },
+  "jp-fukuoka": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/20100719_Dazaifu_Tenmangu_Shrine_3328.jpg/960px-20100719_Dazaifu_Tenmangu_Shrine_3328.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "福岡・太宰府天満宮",
+    "wiki": "https://en.wikipedia.org/wiki/Dazaifu_Tenmang%C5%AB"
+  },
+  "jp-saga": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Yoshinogari_Ancient_Ruins_2008.jpg/960px-Yoshinogari_Ancient_Ruins_2008.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "佐賀・吉野ヶ里遺跡",
+    "wiki": "https://en.wikipedia.org/wiki/Yoshinogari_site"
+  },
+  "jp-nagasaki": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Glover_House.jpg/960px-Glover_House.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "長崎・グラバー園",
+    "wiki": "https://en.wikipedia.org/wiki/Glover_Garden"
+  },
+  "jp-kumamoto": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Kumamoto_Castle_Keep_Tower_20221022-3.jpg/960px-Kumamoto_Castle_Keep_Tower_20221022-3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "熊本・熊本城",
+    "wiki": "https://en.wikipedia.org/wiki/Kumamoto_Castle"
+  },
+  "jp-oita": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Yufuin_and_Mount_Yufu.jpg/960px-Yufuin_and_Mount_Yufu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "大分・由布院温泉",
+    "wiki": "https://en.wikipedia.org/wiki/Yufuin_Onsen",
+    "portrait": true
+  },
+  "jp-miyazaki": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/2021-01-07_Aoshima_Island_%28Miyazaki%29Aerial_photography%E9%9D%92%E5%B3%B6_%28%E5%AE%AE%E5%B4%8E%E7%9C%8C%29DJI_0246_%282%29%E7%A9%BA%E6%92%AE.jpg/960px-2021-01-07_Aoshima_Island_%28Miyazaki%29Aerial_photography%E9%9D%92%E5%B3%B6_%28%E5%AE%AE%E5%B4%8E%E7%9C%8C%29DJI_0246_%282%29%E7%A9%BA%E6%92%AE.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "宮崎・高千穂峡",
+    "wiki": "https://en.wikipedia.org/wiki/Aoshima,_Miyazaki"
+  },
+  "jp-kagoshima": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Sakurajima55.jpg/960px-Sakurajima55.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "鹿児島・桜島",
+    "wiki": "https://en.wikipedia.org/wiki/Sakurajima"
+  },
+  "jp-okinawa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Kabira-Bay-Kabira-park-2019.jpg/960px-Kabira-Bay-Kabira-park-2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "caption": "沖縄・石垣島 川平湾",
+    "wiki": "https://en.wikipedia.org/wiki/Kabira_Bay"
   },
   "040": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Hallstatt_-_Zentrum_.JPG/960px-Hallstatt_-_Zentrum_.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",

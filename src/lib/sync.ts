@@ -73,7 +73,13 @@ export const DEFAULT_FIREBASE_CONFIG: FirebaseConfigData = {
 export const DEFAULT_SHARED_ROOM_SALT = 'kaori-kohei-atlas-fe2de-v1';
 
 export const LEGACY_WORLD_ID_MAP: Record<string, string> = {
-  '392': 'jp-kanto',
+  '392': 'jp-tokyo',
+  'jp-tohoku': 'jp-miyagi',
+  'jp-kanto': 'jp-tokyo',
+  'jp-chubu': 'jp-aichi',
+  'jp-kansai': 'jp-kyoto',
+  'jp-chugoku-shikoku': 'jp-hiroshima',
+  'jp-kyushu': 'jp-fukuoka',
   '410': 'kr-seoul',
   '158': 'tw-north',
   '764': 'th-bangkok',
@@ -161,9 +167,9 @@ export function createSampleState(): VoyageState {
       'eu-reykjavik': { kaoriFlag: true, meFlag: true, memo: '冬のオーロラ＆ブルーラグーン計画', updatedAt: now - 2500 },
       'eu-dubrovnik': { kaoriFlag: true, updatedAt: now - 2000 },
 
-      // World + Split Regions + US States samples
-      'jp-kanto': { kaori: true, me: true, updatedAt: now - 1500 },
-      'jp-kansai': { kaori: true, me: true, updatedAt: now - 1450 },
+      // World + Split Regions + Japan Prefectures + US States samples
+      'jp-tokyo': { kaori: true, me: true, updatedAt: now - 1500 },
+      'jp-kyoto': { kaori: true, me: true, updatedAt: now - 1450 },
       '826': { kaori: true, me: true, updatedAt: now - 1400 },
       '250': { kaori: true, me: true, updatedAt: now - 1300 },
       '528': { kaori: true, me: true, updatedAt: now - 1200 },
